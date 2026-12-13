@@ -1,0 +1,159 @@
+"""DraftPlan operations (SRS FR-10..FR-17; SDD CD-3, SD-2, SM-1).
+
+Converts ORM rows into conflict-engine dataclasses and keeps the plan state machine up to date.
+"""
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session, selectinload
+
+from app import models
+from app.services import catalogue_service as cat
+from app.services import conflict_engine as ce
+from app.services import prerequisite_validator as pv
+from app.services.errors import Conflict, Forbidden, NotFound, ServiceUnavailable, ValidationFailed
+
+
+def to_section_info(s: models.CourseSection) -> ce.SectionInfo:
+    return ce.SectionInfo(
+        section_id=s.id, course_code=s.course.code, section_code=s.section_code,
+        title=s.course.title, seats=s.available_seats,
+        slots=[ce.Slot.of(m.day_of_week, m.start_time, m.end_time) for m in s.meetings],
+    )
+
+
+def get_plan(db: Session, plan_id: int, user: models.User) -> models.DraftPlan:
+    plan = (db.query(models.DraftPlan).filter_by(id=plan_id)
+            .options(selectinload(models.DraftPlan.entries)
+                     .selectinload(models.PlannedSection.section)
+                     .selectinload(models.CourseSection.meetings),
+                     selectinload(models.DraftPlan.entries)
+                     .selectinload(models.PlannedSection.section)
+                     .selectinload(models.CourseSection.course))
+            .first())
+    if plan is None:
+        raise NotFound("Plan not found.")
+    if plan.owner_id != user.id:
+        raise Forbidden("You do not have access to this plan.")  # FR-04, NFR-SEC-02
+    return plan
+
+
+def plan_sections(plan: models.DraftPlan) -> list[ce.SectionInfo]:
+    return [to_section_info(e.section) for e in plan.entries]
+
+
+def refresh_status(plan: models.DraftPlan):
+    """SM-1: Empty -> Valid Draft <-> Has Conflicts. Editing a shared/reviewed plan returns it to draft."""
+    infos = plan_sections(plan)
+    if not infos:
+        plan.status = "empty"
+    elif ce.detect_conflicts(infos).conflicts:
+        plan.status = "has_conflicts"
+    else:
+        plan.status = "valid_draft"
+
+
+def create_plan(db: Session, user: models.User, semester: str) -> models.DraftPlan:
+    if not semester or not semester.strip():  # BUG-07
+        raise ValidationFailed("Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}])
+    plan = models.DraftPlan(owner_id=user.id, semester=semester.strip(), status="empty")
+    db.add(plan)
+    db.commit()
+    db.refresh(plan)
+    return plan
+
+
+def add_section(db: Session, user: models.User, plan_id: int, section_id: int, force: bool = False):
+    plan = get_plan(db, plan_id, user)
+    section = cat.get_section(db, user.id, section_id)
+    current = plan_sections(plan)
+    if any(s.section_id == section_id for s in current):
+        raise Conflict(f"{section.course.code}-{section.section_code} is already in your plan.")
+    same_course = [s for s in current if s.course_code == section.course.code]
+    if same_course:
+        raise Conflict(f"{section.course.code} is already in your plan as section "
+                       f"{same_course[0].section_code}. Remove it first to switch sections.")
+
+    new = to_section_info(section)
+    clashes = [c for other in current for c in ce.conflicts_between(new, other)]
+    if clashes and not force:
+        siblings = [to_section_info(s) for s in section.course.sections]
+        alts = ce.find_alternatives(new, current, siblings)
+        raise Conflict("This section overlaps with your plan.", {
+            "conflicts": [c.to_dict() for c in clashes],
+            "alternatives": [alt_to_dict(a) for a in alts],
+        })
+    try:
+        plan.entries.append(models.PlannedSection(section_id=section.id, section=section))
+        refresh_status(plan)
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise Conflict("This section is already in your plan.") from exc
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise ServiceUnavailable("Could not update the plan. Your saved plan is unchanged.") from exc
+    return plan, [c.to_dict() for c in clashes]
+
+
+def remove_section(db: Session, user: models.User, plan_id: int, section_id: int):
+    plan = get_plan(db, plan_id, user)
+    entry = next((e for e in plan.entries if e.section_id == section_id), None)
+    if entry is None:
+        raise NotFound("That section is not in this plan.")
+    plan.entries.remove(entry)
+    refresh_status(plan)
+    db.commit()
+    return plan
+
+
+def alt_to_dict(a: ce.SectionInfo) -> dict:
+    return {"section_id": a.section_id, "course": a.course_code, "section": a.section_code,
+            "available_seats": a.seats,
+            "meetings": [{"day": s.day, "start": ce.fmt(s.start), "end": ce.fmt(s.end)} for s in a.slots]}
+
+
+def conflict_report(plan: models.DraftPlan) -> dict:
+    result = ce.detect_conflicts(plan_sections(plan))
+    return {
+        "plan_id": plan.id,
+        "conflict_free": result.is_conflict_free,
+        "conflicts": [c.to_dict() for c in result.conflicts],
+        "time_unavailable": [{"section_id": s.section_id, "course": s.course_code, "section": s.section_code,
+                              "message": f"{s.label} has no meeting times; it cannot be checked for conflicts."}
+                             for s in result.time_unavailable],
+    }
+
+
+def timetable(plan: models.DraftPlan) -> dict:
+    infos = plan_sections(plan)
+    result = ce.detect_conflicts(infos)
+    clashing = {c.section_a.section_id for c in result.conflicts} | {c.section_b.section_id for c in result.conflicts}
+    days: dict[str, list] = {d: [] for d in ce.DAY_ORDER}
+    credits = 0
+    for e in plan.entries:
+        s = e.section
+        credits += s.course.credits or 0
+        for m in s.meetings:
+            days[m.day_of_week].append({
+                "section_id": s.id, "course": s.course.code, "title": s.course.title,
+                "section": s.section_code, "start": m.start_time, "end": m.end_time,
+                "location": m.location, "conflict": s.id in clashing,
+            })
+    for d in days:
+        days[d].sort(key=lambda x: x["start"])
+    return {
+        "plan_id": plan.id, "semester": plan.semester, "status": plan.status,
+        "total_credits": credits, "course_count": len(plan.entries),
+        "days": {d: v for d, v in days.items() if v or d in ("MON", "TUE", "WED", "THU", "FRI")},
+        "time_unavailable": [s.label for s in result.time_unavailable],
+    }
+
+
+def history_of(user: models.User) -> dict[str, str]:
+    return pv.best_grades([(c.course_code, c.grade) for c in user.completed_courses])
+
+
+def prerequisite_warnings(plan: models.DraftPlan, user: models.User) -> list[dict]:
+    planned = {e.section.course.code: [pv.Requirement(p.required_code, p.min_grade)
+                                       for p in e.section.course.prerequisites]
+               for e in plan.entries}
+    return [w.to_dict() for w in pv.unmet_warnings(planned, history_of(user))]

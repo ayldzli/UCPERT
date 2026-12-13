@@ -1,0 +1,35 @@
+name: backend-tests
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ucpert_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install (exact versions from uv.lock; Python from .python-version)
+        run: uv sync --locked
+      - name: Unit + API tests on SQLite
+        run: uv run pytest --cov=app --cov-fail-under=80
+      - name: Same tests on PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test
+        run: uv run pytest -q

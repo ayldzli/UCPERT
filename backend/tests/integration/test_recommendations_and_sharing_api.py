@@ -1,0 +1,79 @@
+"""API tests – GET /recommendations/electives and advisor sharing (US-15, UC-2, FR-04)."""
+import pytest
+
+pytestmark = pytest.mark.integration
+
+
+def test_elective_suggestions_respect_prereqs_and_rank_by_interest(client, student):
+    r = client.get("/recommendations/electives", params={"interests": "ai"}, headers=student)
+    assert r.status_code == 200
+    codes = [s["code"] for s in r.json()["suggestions"]]
+    assert codes[0] == "CS318"           # ai interest + builds on CS112
+    assert "CS341" not in codes          # needs CS201 and MATH221
+    assert all(s["reasons"] for s in r.json()["suggestions"])
+
+
+def test_elective_suggestions_skip_courses_that_clash_with_plan(api, client, student):
+    plan = api.new_plan(student)
+    api.add(student, plan, api.section_id(student, "MATH221"))          # TUE/THU 10:00-11:00
+    api.add(student, plan, api.section_id(student, "CS315"))            # THU 15:00-17:50
+    body = client.get("/recommendations/electives", params={"plan_id": plan}, headers=student).json()
+    psy = next(s for s in body["suggestions"] if s["code"] == "PSY101")
+    assert psy["fitting_sections"] == ["02"]                            # 01 clashes with MATH221
+    assert "CS315" not in [s["code"] for s in body["suggestions"]]      # already planned
+
+
+def test_elective_suggestions_unavailable_without_electives(api, client):
+    headers = api.headers_for()
+    api.upload_json(headers, {"courses": [{"code": "CS201", "title": "Data Structures"}]})
+    body = client.get("/recommendations/electives", headers=headers).json()
+    assert body["available"] is False and "No elective courses" in body["message"]
+
+
+def test_elective_suggestions_require_login(client):
+    assert client.get("/recommendations/electives").status_code == 401
+
+
+def test_share_and_advisor_review_flow(api, client, student):
+    # Arrange
+    advisor = api.headers_for(email="hoca@yildiz.edu.tr", role="advisor", full_name="Dr. Aydin")
+    plan = api.new_plan(student)
+    api.add(student, plan, api.section_id(student, "CS341"))
+    # Act – student shares, advisor reviews
+    share = client.post(f"/plans/{plan}/share", headers=student, json={"advisor_email": "hoca@yildiz.edu.tr"})
+    token = share.json()["share_token"]
+    view = client.get(f"/shared/{token}", headers=advisor)
+    review = client.post(f"/shared/{token}/review", headers=advisor, json={"comment": "Take CS201 first."})
+    # Assert
+    assert share.status_code == 201 and share.json()["status"] == "shared"
+    assert view.status_code == 200 and view.json()["student"]["student_number"] == "21011001"
+    assert len(view.json()["prerequisite_warnings"]) == 2
+    assert review.json()["status"] == "reviewed"
+
+
+def test_shared_plan_not_visible_to_other_advisor_or_after_revoke(api, client, student):
+    api.headers_for(email="hoca@yildiz.edu.tr", role="advisor")
+    other_adv = api.headers_for(email="other@yildiz.edu.tr", role="advisor")
+    plan = api.new_plan(student)
+    api.add(student, plan, api.section_id(student, "CS201"))
+    token = client.post(f"/plans/{plan}/share", headers=student,
+                        json={"advisor_email": "hoca@yildiz.edu.tr"}).json()["share_token"]
+    assert client.get(f"/shared/{token}", headers=other_adv).status_code == 403
+    assert client.get(f"/shared/{token}", headers=student).status_code == 403   # students are not advisors
+    assert client.delete(f"/plans/{plan}/share/{token}", headers=student).status_code == 204
+    advisor = api.headers_for(email="hoca2@yildiz.edu.tr", role="advisor")
+    assert client.get(f"/shared/{token}", headers=advisor).status_code == 404
+
+
+def test_cannot_share_empty_plan_or_with_unknown_advisor(api, client, student):
+    plan = api.new_plan(student)
+    assert client.post(f"/plans/{plan}/share", headers=student,
+                       json={"advisor_email": "x@yildiz.edu.tr"}).status_code == 400
+    api.add(student, plan, api.section_id(student, "CS201"))
+    assert client.post(f"/plans/{plan}/share", headers=student,
+                       json={"advisor_email": "x@yildiz.edu.tr"}).status_code == 404
+
+
+def test_advisor_cannot_use_student_endpoints(api, client):
+    advisor = api.headers_for(email="hoca@yildiz.edu.tr", role="advisor")
+    assert client.post("/plans", headers=advisor, json={"semester": "Fall 2026"}).status_code == 403

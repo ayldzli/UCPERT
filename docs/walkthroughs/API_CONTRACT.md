@@ -1,0 +1,279 @@
+# UCPERT API contract (backend v0.4 – D4)
+
+All examples below are **real responses** captured from the backend with the sample curriculum.
+The live, always-current version is the OpenAPI page at `http://localhost:8000/docs`.
+
+## Basics
+
+| Item | Value |
+|---|---|
+| Base URL (local) | `http://localhost:8000` (frontend reads it from `NEXT_PUBLIC_API_URL`) |
+| Auth | `Authorization: Bearer <access_token>` on every endpoint except `/auth/register`, `/auth/login`, `/health` |
+| Body format | JSON, except curriculum upload (multipart form, field name `file`) |
+| Times | `"HH:MM"` 24-hour strings, e.g. `"09:00"`, `"14:15"` |
+| Days | `"MON" "TUE" "WED" "THU" "FRI" "SAT" "SUN"` |
+| Roles | `student` (default) or `advisor`. Student endpoints return **403** for advisors and vice versa |
+
+### Error shape (every 4xx/5xx)
+
+```json
+{ "error": "Human-readable message to show the user.",
+  "details": [ { "field": "email", "message": "Enter a valid email address." } ] }
+```
+
+- `details` is optional. Usually a list of `{field, message}`.
+- **Exception:** the 409 "section overlaps" error has `details` as an **object** `{conflicts: [...], alternatives: [...]}` (see below).
+- Show `error` to the user; use `details[].field` to put messages next to form inputs.
+
+| Status | Meaning in UCPERT | Frontend should |
+|---|---|---|
+| 400 | Missing/invalid input | Show field messages |
+| 401 | Not logged in / session ended | Clear token, go to `/login` |
+| 403 | Logged in but not allowed (other student's plan, wrong role) | Show error, don't retry |
+| 404 | Not found (no curriculum uploaded yet, unknown section, …) | Show error; for "No curriculum uploaded yet" link to `/upload` |
+| 409 | Business rule conflict (duplicate, overlapping section, email taken) | Show error; for overlap open the conflict dialog |
+| 415 | Unsupported upload type | Show error |
+| 503 | Database problem | Show "try again" |
+
+---
+
+## Auth
+
+### `POST /auth/register` → 201
+```json
+// request
+{ "email": "ece@std.yildiz.edu.tr", "password": "Secret123!", "full_name": "Ece Yilmaz",
+  "role": "student", "student_number": "21011001", "department": "Computer Engineering" }
+// response 201
+{ "id": 1, "email": "ece@std.yildiz.edu.tr", "full_name": "Ece Yilmaz", "role": "student",
+  "student_number": "21011001", "department": "Computer Engineering" }
+```
+`role`, `student_number`, `department` are optional. Password ≥ 8 chars. Email is lower-cased.
+Errors: **400** (field list, e.g. below), **409** `"An account with this email already exists."`
+```json
+{ "error": "Registration details are invalid.",
+  "details": [ { "field": "email", "message": "Enter a valid email address." },
+               { "field": "password", "message": "Password must be at least 8 characters." } ] }
+```
+
+### `POST /auth/login` → 200
+```json
+// request
+{ "email": "ece@std.yildiz.edu.tr", "password": "Secret123!" }
+// response
+{ "access_token": "RRgnc3ny9NRLEPYPBuxQ9HVnUKTMis4JaiUsM9OniLg", "token_type": "bearer" }
+```
+Errors: **401** `{ "error": "Incorrect email or password." }` (same message for unknown email).
+Tokens expire after 12 hours.
+
+### `GET /auth/me` → 200
+Returns the same user object as register. **401** `{ "error": "Authentication required." }` without/invalid token.
+
+### `POST /auth/logout` → 204
+No body. The token stops working immediately.
+
+---
+
+## Curriculum
+
+### `POST /curriculum/upload` → 201 (multipart, field `file`)
+```json
+{ "upload_id": 3, "status": "active", "format": "JSON", "program": "Computer Engineering (B.Sc.)",
+  "course_count": 12, "completed_course_count": 3, "message": "Curriculum validated and ready to use." }
+```
+Accepted: `.json`, `.pdf` (`.xlsx` planned – see Backend Step 14). Max 5 MB.
+A failed upload **keeps the previous curriculum active**.
+```json
+// 400 – invalid content
+{ "error": "The curriculum is missing required data.",
+  "details": [ { "field": "courses[0].title", "message": "Course title is required." } ] }
+// 415 – wrong type
+{ "error": "Unsupported file type. Please upload a .json or .pdf curriculum file.",
+  "details": [ { "field": "file", "message": "'c.xlsx' is not JSON or PDF." } ] }
+```
+
+### `GET /curriculum/active` → 200
+```json
+{ "upload_id": 3, "filename": "c.json", "format": "JSON", "program": "Computer Engineering (B.Sc.)",
+  "status": "active", "course_count": 12 }
+```
+**404** `"No curriculum uploaded yet. Upload a JSON or PDF curriculum first."`
+
+---
+
+## Courses
+
+### `GET /courses?q=&electives_only=&limit=&offset=` → 200
+`q` matches code (spaces ignored, `"CS 20"` finds CS201) or title, case-insensitive. `limit` 1–200 (default 50).
+```json
+{ "total": 1,
+  "items": [
+    { "id": 5, "code": "PSY101", "title": "Introduction to Psychology", "credits": 3,
+      "is_elective": true, "category": "social", "prerequisites": [],
+      "sections": [
+        { "id": 6, "section": "01", "instructor": null, "available_seats": 20,
+          "meetings": [ { "day": "TUE", "start": "10:30", "end": "11:45", "location": null },
+                        { "day": "THU", "start": "10:30", "end": "11:45", "location": null } ],
+          "time_unavailable": false },
+        { "id": 7, "section": "02", "instructor": null, "available_seats": 14,
+          "meetings": [ { "day": "MON", "start": "12:00", "end": "12:50", "location": null },
+                        { "day": "WED", "start": "12:00", "end": "12:50", "location": null },
+                        { "day": "FRI", "start": "12:00", "end": "12:50", "location": null } ],
+          "time_unavailable": false } ] } ] }
+```
+- No matches: `{ "total": 0, "items": [], "message": "No courses match 'astrophysics'." }`
+- `prerequisites`: `[ { "code": "CS101", "min_grade": "DD" } ]`
+- `time_unavailable: true` (and `meetings: []`) → show "Time not published", never treat as conflict-free.
+- `available_seats: 0` → section is full. `null` → unknown.
+- **The id you add to a plan is the section `id`** (e.g. `6`), not the course id.
+- **404** if no curriculum uploaded.
+
+---
+
+## Plans
+
+Plan `status` values (SDD state machine SM-1): `empty`, `valid_draft`, `has_conflicts`, `shared`, `reviewed`.
+
+### `GET /plans` → 200 *(added in Backend Step 6)*
+```json
+[ { "id": 1, "semester": "Fall 2026", "status": "has_conflicts", "course_count": 4 } ]
+```
+Newest first. Empty list if the student has no plans.
+
+### `POST /plans` → 201
+```json
+// request
+{ "semester": "Fall 2026" }
+// response
+{ "id": 1, "semester": "Fall 2026", "status": "empty" }
+```
+**400** if `semester` missing or blank.
+
+### `GET /plans/{id}` → 200 – the weekly timetable
+```json
+{ "plan_id": 1, "semester": "Fall 2026", "status": "has_conflicts", "total_credits": 13, "course_count": 4,
+  "days": {
+    "MON": [],
+    "TUE": [
+      { "section_id": 5, "course": "MATH221", "title": "Calculus II", "section": "01",
+        "start": "10:00", "end": "11:00", "location": null, "conflict": true },
+      { "section_id": 6, "course": "PSY101", "title": "Introduction to Psychology", "section": "01",
+        "start": "10:30", "end": "11:45", "location": null, "conflict": true } ],
+    "WED": [
+      { "section_id": 9, "course": "CS341", "title": "Introduction to Machine Learning", "section": "01",
+        "start": "14:00", "end": "16:50", "location": null, "conflict": false } ],
+    "THU": [ /* same two MATH221 / PSY101 blocks */ ],
+    "FRI": [] },
+  "time_unavailable": [ "HIST120-01" ] }
+```
+- `days` always has `MON`–`FRI`; `SAT`/`SUN` appear only if a class meets then. Blocks are sorted by `start`.
+- One block per meeting, so a course meeting 3 days appears 3 times.
+- `conflict: true` → draw it red **and** with a text/icon marker (not colour alone).
+- `time_unavailable` lists sections without times (show them under the grid).
+- **403** another student's plan, **404** unknown plan.
+
+### `POST /plans/{id}/sections` → 201
+```json
+// request
+{ "section_id": 6, "force": false }
+// response 201
+{ "plan": { /* same timetable object as GET /plans/{id} */ }, "conflicts": [] }
+```
+If `force: true` and it overlaps, it is added anyway: status becomes `has_conflicts` and `conflicts` lists the overlaps.
+
+**409 – overlaps (only when `force` is false). Nothing was added.**
+```json
+{ "error": "This section overlaps with your plan.",
+  "details": {
+    "conflicts": [
+      { "section_a": { "id": 6, "course": "PSY101", "section": "01" },
+        "section_b": { "id": 5, "course": "MATH221", "section": "01" },
+        "day": "TUE", "overlap_start": "10:30", "overlap_end": "11:00",
+        "message": "PSY101 and MATH221 overlap on TUE 10:30–11:00." },
+      { "...": "THU entry, same shape" } ],
+    "alternatives": [
+      { "section_id": 7, "course": "PSY101", "section": "02", "available_seats": 14,
+        "meetings": [ { "day": "MON", "start": "12:00", "end": "12:50" },
+                      { "day": "WED", "start": "12:00", "end": "12:50" },
+                      { "day": "FRI", "start": "12:00", "end": "12:50" } ] } ] } }
+```
+Other errors – **409 with no `details`**:
+- `"PSY101-01 is already in your plan."` (same section twice)
+- `"PSY101 is already in your plan as section 01. Remove it first to switch sections."` (other section of same course)
+- **404** unknown section / section not in your curriculum, **403** not your plan.
+
+**Switching section** = `DELETE` the old section, then `POST` the new one.
+
+### `DELETE /plans/{id}/sections/{section_id}` → 204
+No body. Re-fetch `GET /plans/{id}` afterwards. **404** if that section is not in the plan.
+
+### `GET /plans/{id}/conflicts` → 200
+```json
+{ "plan_id": 1, "conflict_free": false,
+  "conflicts": [ { "section_a": {"id":5,"course":"MATH221","section":"01"},
+                   "section_b": {"id":6,"course":"PSY101","section":"01"},
+                   "day": "TUE", "overlap_start": "10:30", "overlap_end": "11:00",
+                   "message": "MATH221 and PSY101 overlap on TUE 10:30–11:00." } ],
+  "time_unavailable": [ { "section_id": 13, "course": "HIST120", "section": "01",
+                          "message": "HIST120-01 has no meeting times; it cannot be checked for conflicts." } ] }
+```
+`conflict_free` is **false** if there are conflicts **or** any section has no times.
+
+### `GET /plans/{id}/sections/{section_id}/alternatives` → 200
+```json
+{ "section_id": 6,
+  "alternatives": [ { "section_id": 7, "course": "PSY101", "section": "02", "available_seats": 14,
+                      "meetings": [ { "day": "MON", "start": "12:00", "end": "12:50" } ] } ] }
+```
+None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS201 fits your current plan." }`
+
+### `GET /plans/{id}/prerequisites` → 200
+```json
+{ "plan_id": 1, "all_met": false,
+  "warnings": [
+    { "course": "CS341", "requires": "CS201", "min_grade": "DD", "reason": "not_taken", "actual_grade": null,
+      "message": "CS341 requires CS201, which you have not completed." } ] }
+```
+`reason`: `not_taken` or `grade_too_low` (then `actual_grade` is set, e.g. `"DD"`).
+
+---
+
+## Recommendations
+
+### `GET /recommendations/electives?plan_id=&interests=&limit=` → 200
+`interests`: comma-separated categories (`ai,software,social,arts`). `plan_id` optional – with it, only electives that fit the timetable are suggested. `limit` 1–20 (default 5).
+```json
+{ "available": true,
+  "suggestions": [
+    { "code": "CS318", "title": "Logic Programming", "category": "ai", "credits": 3, "score": 6,
+      "reasons": [ "Matches your interest in ai.", "Builds on a course you have completed.",
+                   "Fits your current timetable." ],
+      "fitting_sections": [ "01" ] } ] }
+```
+- No electives in curriculum: `{ "available": false, "message": "No elective courses are defined in your curriculum.", "suggestions": [] }`
+- `fitting_sections` currently holds section **codes**. From Backend Step 8 each suggestion also has
+  `fitting_section_ids: [10]` so the UI can add it directly. Until then, look the id up with `GET /courses?q=<code>`.
+
+---
+
+## Sharing with an advisor (FB stretch)
+
+| Endpoint | Who | Result |
+|---|---|---|
+| `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared" }`; 400 empty plan; 404 unknown advisor |
+| `DELETE /plans/{id}/share/{token}` | student | 204 |
+| `GET /shared/{token}` | advisor | 200 `{ "student": {"name","student_number"}, "timetable": {…}, "conflicts": {…}, "prerequisite_warnings": [ … ] }`; 403 not shared with you; 404 revoked |
+| `POST /shared/{token}/review` `{ "comment": "…" }` | advisor | 200 `{ "plan_id": 1, "status": "reviewed" }` |
+
+---
+
+## Quick demo data
+
+Fastest way to get a logged-in student with a ready plan (SQLite, wipes the local dev database):
+```bash
+cd backend
+uv run python performance/seed_perf_data.py 3
+# users student000@std.yildiz.edu.tr … student002@…, password LoadTest123!
+# student000 owns plan id 1 with 6 courses and a MATH221/PSY101 conflict
+uv run uvicorn app.main:app --reload
+```

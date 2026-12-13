@@ -85,3 +85,15 @@ def test_limit_is_respected():
         for i in range(8)
     ]
     assert len(recommend(candidates, {}, [], limit=3)) == 3
+
+
+def test_suggestion_includes_section_ids_matching_section_codes():
+    # Arrange – one elective with a fitting section (id 41) and a full section (id 42)
+    open_sec = section(41, "CS318", ("FRI", "13:00", "15:50"))
+    full_sec = SectionInfo(42, "CS318", "02", [Slot.of("MON", "08:00", "08:50")], seats=0)
+    candidate = ElectiveCandidate("CS318", "Logic Programming", "ai", 3, [Requirement("CS112")], [open_sec, full_sec])
+    # Act
+    result = recommend([candidate], HISTORY, [])
+    # Assert – ids line up with the codes, and the full section is in neither list
+    assert result[0].fitting_sections == ["01"]
+    assert result[0].fitting_section_ids == [41]

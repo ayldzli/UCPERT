@@ -24,6 +24,23 @@ def test_elective_suggestions_skip_courses_that_clash_with_plan(api, client, stu
     assert "CS315" not in [s["code"] for s in body["suggestions"]]  # already planned
 
 
+def test_elective_suggestion_section_id_can_be_added_to_plan(api, client, student):
+    # Arrange
+    plan = api.new_plan(student)
+    body = client.get("/recommendations/electives", params={"plan_id": plan, "interests": "ai"}, headers=student).json()
+    first = body["suggestions"][0]
+    # Assert – ids are ints and line up with the section codes
+    assert isinstance(first["fitting_section_ids"], list) and all(
+        isinstance(i, int) for i in first["fitting_section_ids"]
+    )
+    assert len(first["fitting_section_ids"]) == len(first["fitting_sections"])
+    # Act – the id goes straight into the add-section endpoint (what the planner's "Add" button does)
+    r = api.add(student, plan, first["fitting_section_ids"][0])
+    # Assert
+    assert r.status_code == 201
+    assert any(b["course"] == first["code"] for day in r.json()["plan"]["days"].values() for b in day)
+
+
 def test_elective_suggestions_unavailable_without_electives(api, client):
     headers = api.headers_for()
     api.upload_json(headers, {"courses": [{"code": "CS201", "title": "Data Structures"}]})

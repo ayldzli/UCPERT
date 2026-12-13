@@ -248,11 +248,11 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
     { "code": "CS318", "title": "Logic Programming", "category": "ai", "credits": 3, "score": 6,
       "reasons": [ "Matches your interest in ai.", "Builds on a course you have completed.",
                    "Fits your current timetable." ],
-      "fitting_sections": [ "01" ] } ] }
+      "fitting_sections": [ "01" ], "fitting_section_ids": [ 10 ] } ] }
 ```
 - No electives in curriculum: `{ "available": false, "message": "No elective courses are defined in your curriculum.", "suggestions": [] }`
-- `fitting_sections` currently holds section **codes**. From Backend Step 8 each suggestion also has
-  `fitting_section_ids: [10]` so the UI can add it directly. Until then, look the id up with `GET /courses?q=<code>`.
+- `fitting_sections` holds section **codes** (for display); `fitting_section_ids` holds the matching section **ids**
+  in the same order – post one to `POST /plans/{id}/sections` to add the elective.
 
 ---
 

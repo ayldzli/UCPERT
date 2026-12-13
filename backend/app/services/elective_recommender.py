@@ -29,6 +29,7 @@ class Suggestion:
     score: int
     reasons: list[str]
     fitting_sections: list[str]
+    fitting_section_ids: list[int]  # same order as fitting_sections; post one to /plans/{id}/sections
 
     def to_dict(self) -> dict:
         return self.__dict__.copy()
@@ -85,7 +86,16 @@ def recommend(
         else:
             reasons.append("Meeting times not published yet.")
         out.append(
-            Suggestion(c.code, c.title, c.category, c.credits, score, reasons, [s.section_code for s in fitting])
+            Suggestion(
+                c.code,
+                c.title,
+                c.category,
+                c.credits,
+                score,
+                reasons,
+                [s.section_code for s in fitting],
+                [s.section_id for s in fitting],
+            )
         )
 
     out.sort(key=lambda s: (-s.score, s.code))

@@ -3,6 +3,7 @@
 Uses PBKDF2-HMAC-SHA256 from the standard library, so no extra native dependency is needed.
 Stored format: pbkdf2_sha256$<iterations>$<salt_hex>$<hash_hex>
 """
+
 import hashlib
 import hmac
 import secrets
@@ -25,9 +26,7 @@ def verify_password(password: str, stored: str) -> bool:
         algorithm, iterations, salt_hex, hash_hex = stored.split("$")
         if algorithm != ALGORITHM:
             return False
-        digest = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations)
-        )
+        digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations))
     except (ValueError, AttributeError, TypeError):
         return False
     return hmac.compare_digest(digest.hex(), hash_hex)

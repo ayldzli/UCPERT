@@ -1,4 +1,5 @@
 """API tests – POST /curriculum/upload and GET /courses (US-04..US-07, FR-05..FR-09)."""
+
 import io
 
 import pytest
@@ -18,15 +19,19 @@ def test_upload_valid_json_returns_201(api, sample_curriculum):
 def test_upload_valid_pdf_returns_201(api, client):
     headers = api.headers_for()
     pdf = make_pdf(["CS201 | Data Structures | 4 | core | prereq: CS101 | 01 | MON 09:00-09:50 | 35"])
-    r = client.post("/curriculum/upload", headers=headers,
-                    files={"file": ("curriculum.pdf", io.BytesIO(pdf), "application/pdf")})
+    r = client.post(
+        "/curriculum/upload", headers=headers, files={"file": ("curriculum.pdf", io.BytesIO(pdf), "application/pdf")}
+    )
     assert r.status_code == 201 and r.json()["format"] == "PDF"
 
 
 def test_upload_unsupported_type_returns_415(api, client):
     headers = api.headers_for()
-    r = client.post("/curriculum/upload", headers=headers,
-                    files={"file": ("plan.xlsx", io.BytesIO(b"PK\x03\x04"), "application/vnd.ms-excel")})
+    r = client.post(
+        "/curriculum/upload",
+        headers=headers,
+        files={"file": ("plan.xlsx", io.BytesIO(b"PK\x03\x04"), "application/vnd.ms-excel")},
+    )
     assert r.status_code == 415
     assert ".json or .pdf" in r.json()["error"]
 
@@ -48,8 +53,7 @@ def test_upload_without_file_returns_400(api, client):
 
 
 def test_upload_requires_login(client, sample_curriculum):
-    r = client.post("/curriculum/upload",
-                    files={"file": ("c.json", io.BytesIO(b"{}"), "application/json")})
+    r = client.post("/curriculum/upload", files={"file": ("c.json", io.BytesIO(b"{}"), "application/json")})
     assert r.status_code == 401
 
 
@@ -68,8 +72,9 @@ def test_catalogue_lists_courses_with_sections(client, student):
     assert cs201["sections"][0]["meetings"][0] == {"day": "MON", "start": "09:00", "end": "09:50", "location": None}
 
 
-@pytest.mark.parametrize("q, expected", [("cs201", ["CS201"]), ("CS 20", ["CS201"]),
-                                         ("psych", ["PSY101"]), ("history", ["HIST120"])])
+@pytest.mark.parametrize(
+    "q, expected", [("cs201", ["CS201"]), ("CS 20", ["CS201"]), ("psych", ["PSY101"]), ("history", ["HIST120"])]
+)
 def test_search_by_code_or_name(client, student, q, expected):
     body = client.get("/courses", params={"q": q}, headers=student).json()
     assert [c["code"] for c in body["items"]] == expected

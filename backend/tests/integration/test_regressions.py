@@ -1,4 +1,5 @@
 """Regression tests for defects found during D4 testing (see Defect Report, section 5.3)."""
+
 import pytest
 
 pytestmark = pytest.mark.integration
@@ -14,8 +15,10 @@ def test_bug03_prerequisites_as_plain_string_is_rejected(api):
 
 def test_bug04_meeting_that_is_not_an_object_returns_400_not_500(api):
     headers = api.headers_for()
-    r = api.upload_json(headers, {"courses": [{"code": "CS201", "title": "DS",
-                                               "sections": [{"section": "01", "meetings": ["MON 9-10"]}]}]})
+    r = api.upload_json(
+        headers,
+        {"courses": [{"code": "CS201", "title": "DS", "sections": [{"section": "01", "meetings": ["MON 9-10"]}]}]},
+    )
     assert r.status_code == 400
     assert r.json()["details"][0]["field"] == "courses[0].sections[0].meetings[0]"
 
@@ -37,8 +40,9 @@ def test_bug04_wrong_container_types_get_one_clear_error(api, field, value):
 
 def test_bug05_boolean_seats_rejected(api):
     headers = api.headers_for()
-    r = api.upload_json(headers, {"courses": [{"code": "CS201", "title": "DS",
-                                               "sections": [{"section": "01", "seats": True}]}]})
+    r = api.upload_json(
+        headers, {"courses": [{"code": "CS201", "title": "DS", "sections": [{"section": "01", "seats": True}]}]}
+    )
     assert r.status_code == 400
 
 

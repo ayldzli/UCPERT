@@ -3,6 +3,7 @@
 The user and session repositories are replaced with unittest.mock objects,
 so these tests never touch a database.
 """
+
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -37,6 +38,7 @@ def service(users, sessions):
 
 # ---------- password hashing ----------
 
+
 def test_password_is_hashed_not_stored_in_plain_text():
     hashed = security.hash_password("Secret123!", iterations=1000)
     assert "Secret123!" not in hashed
@@ -60,6 +62,7 @@ def test_hash_rejects_empty_password():
 
 
 # ---------- register ----------
+
 
 def test_register_success_normalises_email_and_hashes_password(service, users):
     # Act
@@ -96,9 +99,9 @@ def test_register_database_error_becomes_service_unavailable(service, users):
 
 # ---------- login / session ----------
 
+
 def stored_user(password="Secret123!"):
-    return SimpleNamespace(id=7, email="ece@std.yildiz.edu.tr",
-                           password_hash=security.hash_password(password, 1000))
+    return SimpleNamespace(id=7, email="ece@std.yildiz.edu.tr", password_hash=security.hash_password(password, 1000))
 
 
 def test_login_with_valid_credentials_creates_session(service, users, sessions):
@@ -110,8 +113,9 @@ def test_login_with_valid_credentials_creates_session(service, users, sessions):
     assert timedelta(minutes=59) < expires - datetime.utcnow() <= timedelta(hours=1)
 
 
-@pytest.mark.parametrize("email, password", [("ece@std.yildiz.edu.tr", "wrong-pass"),
-                                             ("nobody@std.yildiz.edu.tr", "Secret123!")])
+@pytest.mark.parametrize(
+    "email, password", [("ece@std.yildiz.edu.tr", "wrong-pass"), ("nobody@std.yildiz.edu.tr", "Secret123!")]
+)
 def test_login_rejects_wrong_password_and_unknown_email_with_same_message(service, users, sessions, email, password):
     users.get_by_email.side_effect = lambda e: stored_user() if e == "ece@std.yildiz.edu.tr" else None
     with pytest.raises(Unauthorized, match="Incorrect email or password"):
@@ -125,11 +129,15 @@ def test_login_database_error(service, users):
         service.login("ece@std.yildiz.edu.tr", "Secret123!")
 
 
-@pytest.mark.parametrize("session", [
-    None,
-    SimpleNamespace(revoked=True, expires_at=datetime.utcnow() + timedelta(hours=1), user="u"),
-    SimpleNamespace(revoked=False, expires_at=datetime.utcnow() - timedelta(seconds=1), user="u"),
-], ids=["unknown", "revoked", "expired"])
+@pytest.mark.parametrize(
+    "session",
+    [
+        None,
+        SimpleNamespace(revoked=True, expires_at=datetime.utcnow() + timedelta(hours=1), user="u"),
+        SimpleNamespace(revoked=False, expires_at=datetime.utcnow() - timedelta(seconds=1), user="u"),
+    ],
+    ids=["unknown", "revoked", "expired"],
+)
 def test_resolve_rejects_invalid_sessions(service, sessions, session):
     sessions.get.return_value = session
     with pytest.raises(Unauthorized):
@@ -137,8 +145,9 @@ def test_resolve_rejects_invalid_sessions(service, sessions, session):
 
 
 def test_resolve_returns_user_for_valid_session(service, sessions):
-    sessions.get.return_value = SimpleNamespace(revoked=False, user="the-user",
-                                                expires_at=datetime.utcnow() + timedelta(minutes=5))
+    sessions.get.return_value = SimpleNamespace(
+        revoked=False, user="the-user", expires_at=datetime.utcnow() + timedelta(minutes=5)
+    )
     assert service.resolve("tok") == "the-user"
 
 

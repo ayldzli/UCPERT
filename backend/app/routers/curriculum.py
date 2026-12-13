@@ -23,14 +23,25 @@ async def upload(file: UploadFile = File(...), db: Session = Depends(get_db), us
         cat.record_failed_upload(db, user, file.filename or "upload", fmt, e.message)
         raise
     up = cat.store_curriculum(db, user, file.filename, fmt, parsed)
-    return {"upload_id": up.id, "status": up.status, "format": fmt, "program": up.program,
-            "course_count": len(parsed["courses"]),
-            "completed_course_count": len(parsed["completed_courses"]),
-            "message": "Curriculum validated and ready to use."}
+    return {
+        "upload_id": up.id,
+        "status": up.status,
+        "format": fmt,
+        "program": up.program,
+        "course_count": len(parsed["courses"]),
+        "completed_course_count": len(parsed["completed_courses"]),
+        "message": "Curriculum validated and ready to use.",
+    }
 
 
 @router.get("/active")
 def active(db: Session = Depends(get_db), user=Depends(current_student)):
     up = cat.require_active_upload(db, user.id)
-    return {"upload_id": up.id, "filename": up.filename, "format": up.file_format,
-            "program": up.program, "status": up.status, "course_count": len(up.courses)}
+    return {
+        "upload_id": up.id,
+        "filename": up.filename,
+        "format": up.file_format,
+        "program": up.program,
+        "status": up.status,
+        "course_count": len(up.courses),
+    }

@@ -2,6 +2,7 @@
 
 Database sessions are replaced with MagicMock so failure paths can be forced.
 """
+
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -17,14 +18,19 @@ pytestmark = pytest.mark.unit
 
 def orm_section(sid, code, section, meetings, credits=3):
     course = SimpleNamespace(code=code, title=code, credits=credits, prerequisites=[])
-    return SimpleNamespace(id=sid, course=course, section_code=section, available_seats=10,
-                           meetings=[SimpleNamespace(day_of_week=d, start_time=s, end_time=e, location=None)
-                                     for d, s, e in meetings])
+    return SimpleNamespace(
+        id=sid,
+        course=course,
+        section_code=section,
+        available_seats=10,
+        meetings=[SimpleNamespace(day_of_week=d, start_time=s, end_time=e, location=None) for d, s, e in meetings],
+    )
 
 
 def plan_with(*sections):
-    return SimpleNamespace(id=1, semester="Fall 2026", status="empty",
-                           entries=[SimpleNamespace(section=s) for s in sections])
+    return SimpleNamespace(
+        id=1, semester="Fall 2026", status="empty", entries=[SimpleNamespace(section=s) for s in sections]
+    )
 
 
 def test_status_empty_valid_and_conflict_transitions():
@@ -63,8 +69,9 @@ def test_timetable_groups_by_day_flags_conflicts_and_sums_credits():
 
 def test_get_plan_denies_other_students():
     db = MagicMock()
-    db.query.return_value.filter_by.return_value.options.return_value.first.return_value = \
-        SimpleNamespace(id=5, owner_id=99)
+    db.query.return_value.filter_by.return_value.options.return_value.first.return_value = SimpleNamespace(
+        id=5, owner_id=99
+    )
     with pytest.raises(Forbidden):
         ps.get_plan(db, 5, SimpleNamespace(id=1))
 
@@ -82,9 +89,21 @@ def test_store_curriculum_rolls_back_on_database_error():
     db.query.return_value.filter_by.return_value = []
     db.commit.side_effect = OperationalError("COMMIT", {}, Exception("disk full"))
     user = SimpleNamespace(id=1, completed_courses=[])
-    data = {"program": "CE", "completed_courses": [], "courses": [
-        {"code": "CS201", "title": "DS", "credits": 4, "is_elective": False, "category": None,
-         "prerequisites": [], "sections": []}]}
+    data = {
+        "program": "CE",
+        "completed_courses": [],
+        "courses": [
+            {
+                "code": "CS201",
+                "title": "DS",
+                "credits": 4,
+                "is_elective": False,
+                "category": None,
+                "prerequisites": [],
+                "sections": [],
+            }
+        ],
+    }
     # Act / Assert
     with pytest.raises(ServiceUnavailable, match="previous data is unchanged"):
         cat.store_curriculum(db, user, "c.json", "JSON", data)

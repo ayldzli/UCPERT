@@ -2,6 +2,7 @@
 
 Never commit real credentials: set DATABASE_URL in your shell or a local .env file.
 """
+
 import os
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./ucpert_dev.db")

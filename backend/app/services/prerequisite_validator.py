@@ -2,10 +2,10 @@
 
 Uses the Turkish university letter-grade scale (AA highest ... FF fail).
 """
+
 from dataclasses import dataclass
 
-GRADE_POINTS = {"AA": 4.0, "BA": 3.5, "BB": 3.0, "CB": 2.5, "CC": 2.0,
-                "DC": 1.5, "DD": 1.0, "FD": 0.5, "FF": 0.0}
+GRADE_POINTS = {"AA": 4.0, "BA": 3.5, "BB": 3.0, "CB": 2.5, "CC": 2.0, "DC": 1.5, "DD": 1.0, "FD": 0.5, "FF": 0.0}
 PASSING_GRADE = "DD"
 
 
@@ -27,11 +27,18 @@ class UnmetPrerequisite:
         if self.reason == "not_taken":
             msg = f"{self.course_code} requires {self.required_code}, which you have not completed."
         else:
-            msg = (f"{self.course_code} requires {self.required_code} with at least {self.min_grade}; "
-                   f"your grade is {self.actual_grade}.")
-        return {"course": self.course_code, "requires": self.required_code,
-                "min_grade": self.min_grade, "reason": self.reason,
-                "actual_grade": self.actual_grade, "message": msg}
+            msg = (
+                f"{self.course_code} requires {self.required_code} with at least {self.min_grade}; "
+                f"your grade is {self.actual_grade}."
+            )
+        return {
+            "course": self.course_code,
+            "requires": self.required_code,
+            "min_grade": self.min_grade,
+            "reason": self.reason,
+            "actual_grade": self.actual_grade,
+            "message": msg,
+        }
 
 
 def meets(grade: str | None, min_grade: str) -> bool:
@@ -41,8 +48,7 @@ def meets(grade: str | None, min_grade: str) -> bool:
     return GRADE_POINTS[grade] >= floor
 
 
-def check_course(course_code: str, requirements: list[Requirement],
-                 history: dict[str, str]) -> list[UnmetPrerequisite]:
+def check_course(course_code: str, requirements: list[Requirement], history: dict[str, str]) -> list[UnmetPrerequisite]:
     """history maps course code -> best letter grade obtained."""
     unmet = []
     for req in requirements:

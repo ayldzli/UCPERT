@@ -1,4 +1,5 @@
 """Unit tests – Curriculum parser/validator (FR-05, FR-06, NFR-REL-03, NFR-USA-03)."""
+
 import copy
 import io
 import json
@@ -31,8 +32,7 @@ def make_pdf(lines: list[str]) -> bytes:
 
 def test_valid_json_is_parsed_and_normalised(sample_curriculum):
     # Act
-    fmt, data = parse_and_validate("curriculum.json", "application/json",
-                                   json.dumps(sample_curriculum).encode())
+    fmt, data = parse_and_validate("curriculum.json", "application/json", json.dumps(sample_curriculum).encode())
     # Assert
     assert fmt == "JSON"
     assert len(data["courses"]) == 12
@@ -41,9 +41,10 @@ def test_valid_json_is_parsed_and_normalised(sample_curriculum):
     assert data["completed_courses"][0] == {"code": "CS101", "grade": "BB"}
 
 
-@pytest.mark.parametrize("filename, ctype", [("schedule.xlsx", "application/vnd.ms-excel"),
-                                             ("notes.txt", "text/plain"),
-                                             ("image.png", "image/png")])
+@pytest.mark.parametrize(
+    "filename, ctype",
+    [("schedule.xlsx", "application/vnd.ms-excel"), ("notes.txt", "text/plain"), ("image.png", "image/png")],
+)
 def test_unsupported_file_type_is_rejected(filename, ctype):
     with pytest.raises(UnsupportedFormat) as e:
         parse_and_validate(filename, ctype, b"some bytes")
@@ -75,14 +76,20 @@ def test_reports_every_problem_with_its_location(sample_curriculum):
     doc["courses"][3]["sections"][0]["meetings"][0].update(start="11:00", end="10:00")
     doc["courses"][4]["sections"][0]["meetings"][0]["day"] = "FUNDAY"
     doc["courses"][5]["credits"] = -3
-    doc["courses"].append(copy.deepcopy(doc["courses"][6]))   # duplicate CS341
+    doc["courses"].append(copy.deepcopy(doc["courses"][6]))  # duplicate CS341
     # Act
     with pytest.raises(ValidationFailed) as e:
         validate_curriculum(doc)
     # Assert – each error points at the exact field so the student can fix the file
-    assert {"courses[0].title", "courses[1].code", "courses[2].sections[0].meetings[0].start",
-            "courses[3].sections[0].meetings[0]", "courses[4].sections[0].meetings[0].day",
-            "courses[5].credits", "courses[12].code"} <= fields(e)
+    assert {
+        "courses[0].title",
+        "courses[1].code",
+        "courses[2].sections[0].meetings[0].start",
+        "courses[3].sections[0].meetings[0]",
+        "courses[4].sections[0].meetings[0].day",
+        "courses[5].credits",
+        "courses[12].code",
+    } <= fields(e)
 
 
 def test_bad_completed_course_grade(sample_curriculum):
@@ -100,14 +107,16 @@ def test_section_without_meetings_is_allowed(sample_curriculum):
 
 def test_pdf_layout_is_parsed():
     # Arrange
-    pdf = make_pdf([
-        "PROGRAM: Computer Engineering",
-        "CODE | Title | Credits | Type | Prerequisites | Section | Meetings | Seats",
-        "CS201 | Data Structures | 4 | core | prereq: CS101 | 01 | MON 09:00-09:50; WED 09:00-09:50 | 35",
-        "CS201 | Data Structures | 4 | core | prereq: CS101 | 02 | TUE 15:00-16:50 | 0",
-        "CS318 | Logic Programming | 3 | elective:ai | prereq: CS112, MATH121 | 01 | FRI 13:00-15:50 | 25",
-        "HIST120 | World History | 3 | elective:social | prereq: - | 01 | - | 9",
-    ])
+    pdf = make_pdf(
+        [
+            "PROGRAM: Computer Engineering",
+            "CODE | Title | Credits | Type | Prerequisites | Section | Meetings | Seats",
+            "CS201 | Data Structures | 4 | core | prereq: CS101 | 01 | MON 09:00-09:50; WED 09:00-09:50 | 35",
+            "CS201 | Data Structures | 4 | core | prereq: CS101 | 02 | TUE 15:00-16:50 | 0",
+            "CS318 | Logic Programming | 3 | elective:ai | prereq: CS112, MATH121 | 01 | FRI 13:00-15:50 | 25",
+            "HIST120 | World History | 3 | elective:social | prereq: - | 01 | - | 9",
+        ]
+    )
     # Act
     fmt, data = parse_and_validate("curriculum.pdf", "application/pdf", pdf)
     # Assert
@@ -115,8 +124,12 @@ def test_pdf_layout_is_parsed():
     assert data["program"] == "Computer Engineering"
     by_code = {c["code"]: c for c in data["courses"]}
     assert len(by_code["CS201"]["sections"]) == 2
-    assert by_code["CS201"]["sections"][0]["meetings"][1] == {"day": "WED", "start": "09:00",
-                                                              "end": "09:50", "location": None}
+    assert by_code["CS201"]["sections"][0]["meetings"][1] == {
+        "day": "WED",
+        "start": "09:00",
+        "end": "09:50",
+        "location": None,
+    }
     assert by_code["CS318"]["is_elective"] and by_code["CS318"]["category"] == "ai"
     assert [p["code"] for p in by_code["CS318"]["prerequisites"]] == ["CS112", "MATH121"]
     assert by_code["HIST120"]["sections"][0]["meetings"] == []

@@ -10,6 +10,7 @@ Run headless (from backend/, server already running on :8000):
 
 Success criteria: p95 < 200 ms for GET /plans/{id}/conflicts at 50 concurrent users, error rate < 1 %.
 """
+
 import itertools
 import random
 import threading
@@ -28,8 +29,11 @@ class Student(HttpUser):
     def on_start(self):
         with _lock:
             n = next(_ids) % SEEDED_STUDENTS
-        r = self.client.post("/auth/login", json={"email": f"student{n:03d}@std.yildiz.edu.tr",
-                                                  "password": PASSWORD}, name="POST /auth/login")
+        r = self.client.post(
+            "/auth/login",
+            json={"email": f"student{n:03d}@std.yildiz.edu.tr", "password": PASSWORD},
+            name="POST /auth/login",
+        )
         self.client.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
         # Student n owns plan n+1 (seed order)
         self.plan_id = n + 1
@@ -46,15 +50,20 @@ class Student(HttpUser):
 
     @task(1)
     def search(self):
-        self.client.get("/courses", params={"q": random.choice(["cs", "math", "psy", "econ", "data"])},
-                        name="GET /courses?q=")
+        self.client.get(
+            "/courses", params={"q": random.choice(["cs", "math", "psy", "econ", "data"])}, name="GET /courses?q="
+        )
 
     @task(1)
     def try_add_conflicting_section(self):
         # CS315-01 (THU 15:00-17:50) overlaps ECON101 (THU 14:00-15:15) in the seeded plan:
         # the server runs the conflict engine + alternative lookup and must answer 409 (not added).
-        with self.client.post(f"/plans/{self.plan_id}/sections", json={"section_id": self.clashing_section},
-                              name="POST /plans/{id}/sections", catch_response=True) as r:
+        with self.client.post(
+            f"/plans/{self.plan_id}/sections",
+            json={"section_id": self.clashing_section},
+            name="POST /plans/{id}/sections",
+            catch_response=True,
+        ) as r:
             if r.status_code == 409:
                 r.success()
             else:

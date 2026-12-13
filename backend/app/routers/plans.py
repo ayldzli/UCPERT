@@ -22,8 +22,10 @@ class AddSectionIn(BaseModel):
 
 @router.get("")
 def list_plans(db: Session = Depends(get_db), user=Depends(current_student)):
-    return [{"id": p.id, "semester": p.semester, "status": p.status, "course_count": len(p.entries)}
-            for p in ps.list_plans(db, user)]
+    return [
+        {"id": p.id, "semester": p.semester, "status": p.status, "course_count": len(p.entries)}
+        for p in ps.list_plans(db, user)
+    ]
 
 
 @router.post("", status_code=201)
@@ -59,8 +61,9 @@ def alternatives(plan_id: int, section_id: int, db: Session = Depends(get_db), u
     plan = ps.get_plan(db, plan_id, user)
     section = cat.get_section(db, user.id, section_id)
     target = ps.to_section_info(section)
-    alts = ce.find_alternatives(target, ps.plan_sections(plan),
-                                [ps.to_section_info(s) for s in section.course.sections])
+    alts = ce.find_alternatives(
+        target, ps.plan_sections(plan), [ps.to_section_info(s) for s in section.course.sections]
+    )
     body = {"section_id": section_id, "alternatives": [ps.alt_to_dict(a) for a in alts]}
     if not alts:
         body["message"] = f"No other section of {section.course.code} fits your current plan."

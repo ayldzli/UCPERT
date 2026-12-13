@@ -1,5 +1,6 @@
 """API tests – draft plans, timetable, conflicts, alternatives, prerequisites
 (US-08..US-14, FR-10..FR-17, NFR-SEC-02)."""
+
 import pytest
 
 pytestmark = pytest.mark.integration
@@ -36,7 +37,9 @@ def test_add_conflicting_section_returns_409_with_details_and_alternative(api, s
     assert r.status_code == 409
     details = r.json()["details"]
     assert {(c["day"], c["overlap_start"], c["overlap_end"]) for c in details["conflicts"]} == {
-        ("TUE", "10:30", "11:00"), ("THU", "10:30", "11:00")}
+        ("TUE", "10:30", "11:00"),
+        ("THU", "10:30", "11:00"),
+    }
     assert [a["section"] for a in details["alternatives"]] == ["02"]
 
 
@@ -107,8 +110,8 @@ def test_alternatives_none_available_message(api, client, student, plan):
 
 
 def test_prerequisite_warnings(api, client, student, plan):
-    api.add(student, plan, api.section_id(student, "CS201"))     # CS101 passed -> OK
-    api.add(student, plan, api.section_id(student, "CS341"))     # needs CS201 and MATH221 -> unmet
+    api.add(student, plan, api.section_id(student, "CS201"))  # CS101 passed -> OK
+    api.add(student, plan, api.section_id(student, "CS341"))  # needs CS201 and MATH221 -> unmet
     body = client.get(f"/plans/{plan}/prerequisites", headers=student).json()
     assert body["all_met"] is False
     assert {(w["course"], w["requires"]) for w in body["warnings"]} == {("CS341", "CS201"), ("CS341", "MATH221")}
@@ -130,6 +133,7 @@ def test_student_cannot_add_section_from_another_students_curriculum(api, studen
 
 
 # ---------- GET /plans (Backend Step 6) ----------
+
 
 def test_list_plans_returns_own_plans_newest_first(api, client, student):
     # Arrange

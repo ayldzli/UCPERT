@@ -3,6 +3,7 @@
 Integration tests use a fresh in-memory SQLite database per test by default (fast, isolated).
 Set TEST_DATABASE_URL=postgresql://... to run the same tests against a PostgreSQL test database.
 """
+
 import io
 import json
 import os
@@ -72,10 +73,12 @@ class Api:
     def __init__(self, client):
         self.c = client
 
-    def register(self, email="ece@std.yildiz.edu.tr", password="Secret123!", role="student",
-                 full_name="Ece Yilmaz", **extra):
-        return self.c.post("/auth/register", json={"email": email, "password": password,
-                                                   "full_name": full_name, "role": role, **extra})
+    def register(
+        self, email="ece@std.yildiz.edu.tr", password="Secret123!", role="student", full_name="Ece Yilmaz", **extra
+    ):
+        return self.c.post(
+            "/auth/register", json={"email": email, "password": password, "full_name": full_name, "role": role, **extra}
+        )
 
     def login(self, email="ece@std.yildiz.edu.tr", password="Secret123!"):
         return self.c.post("/auth/login", json={"email": email, "password": password})
@@ -87,20 +90,21 @@ class Api:
 
     def upload_json(self, headers, doc, filename="curriculum.json"):
         data = json.dumps(doc).encode() if isinstance(doc, dict) else doc
-        return self.c.post("/curriculum/upload", headers=headers,
-                           files={"file": (filename, io.BytesIO(data), "application/json")})
+        return self.c.post(
+            "/curriculum/upload", headers=headers, files={"file": (filename, io.BytesIO(data), "application/json")}
+        )
 
     def section_id(self, headers, code, section="01"):
-        course = next(c for c in self.c.get(f"/courses?q={code}", headers=headers).json()["items"]
-                      if c["code"] == code)
+        course = next(c for c in self.c.get(f"/courses?q={code}", headers=headers).json()["items"] if c["code"] == code)
         return next(s["id"] for s in course["sections"] if s["section"] == section)
 
     def new_plan(self, headers, semester="Fall 2026"):
         return self.c.post("/plans", headers=headers, json={"semester": semester}).json()["id"]
 
     def add(self, headers, plan_id, section_id, force=False):
-        return self.c.post(f"/plans/{plan_id}/sections", headers=headers,
-                           json={"section_id": section_id, "force": force})
+        return self.c.post(
+            f"/plans/{plan_id}/sections", headers=headers, json={"section_id": section_id, "force": force}
+        )
 
 
 @pytest.fixture

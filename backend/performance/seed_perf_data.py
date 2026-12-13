@@ -4,7 +4,7 @@ and a 6-course draft plan (one known conflict, so the conflict engine does real 
 Usage (from backend/):
     DATABASE_URL=postgresql+psycopg://postgres@localhost/ucpert_perf uv run python performance/seed_perf_data.py 60
 """
-import json
+
 import sys
 from pathlib import Path
 
@@ -33,9 +33,16 @@ def main(n: int):
         cat.store_curriculum(db, user, "sample.json", "JSON", data)
         plan = ps.create_plan(db, user, "Fall 2026")
         for code, sec in PLAN:
-            section = (db.query(models.CourseSection).join(models.Course)
-                       .filter(models.Course.code == code, models.CourseSection.section_code == sec,
-                               models.Course.upload_id == cat.active_upload(db, user.id).id).one())
+            section = (
+                db.query(models.CourseSection)
+                .join(models.Course)
+                .filter(
+                    models.Course.code == code,
+                    models.CourseSection.section_code == sec,
+                    models.Course.upload_id == cat.active_upload(db, user.id).id,
+                )
+                .one()
+            )
             ps.add_section(db, user, plan.id, section.id, force=True)
     db.close()
     print(f"Seeded {n} students, each with a {len(PLAN)}-course plan.")

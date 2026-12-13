@@ -2,6 +2,7 @@
 
 Converts ORM rows into conflict-engine dataclasses and keeps the plan state machine up to date.
 """
+
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
@@ -14,21 +15,29 @@ from app.services.errors import Conflict, Forbidden, NotFound, ServiceUnavailabl
 
 def to_section_info(s: models.CourseSection) -> ce.SectionInfo:
     return ce.SectionInfo(
-        section_id=s.id, course_code=s.course.code, section_code=s.section_code,
-        title=s.course.title, seats=s.available_seats,
+        section_id=s.id,
+        course_code=s.course.code,
+        section_code=s.section_code,
+        title=s.course.title,
+        seats=s.available_seats,
         slots=[ce.Slot.of(m.day_of_week, m.start_time, m.end_time) for m in s.meetings],
     )
 
 
 def get_plan(db: Session, plan_id: int, user: models.User) -> models.DraftPlan:
-    plan = (db.query(models.DraftPlan).filter_by(id=plan_id)
-            .options(selectinload(models.DraftPlan.entries)
-                     .selectinload(models.PlannedSection.section)
-                     .selectinload(models.CourseSection.meetings),
-                     selectinload(models.DraftPlan.entries)
-                     .selectinload(models.PlannedSection.section)
-                     .selectinload(models.CourseSection.course))
-            .first())
+    plan = (
+        db.query(models.DraftPlan)
+        .filter_by(id=plan_id)
+        .options(
+            selectinload(models.DraftPlan.entries)
+            .selectinload(models.PlannedSection.section)
+            .selectinload(models.CourseSection.meetings),
+            selectinload(models.DraftPlan.entries)
+            .selectinload(models.PlannedSection.section)
+            .selectinload(models.CourseSection.course),
+        )
+        .first()
+    )
     if plan is None:
         raise NotFound("Plan not found.")
     if plan.owner_id != user.id:
@@ -53,16 +62,20 @@ def refresh_status(plan: models.DraftPlan):
 
 def list_plans(db: Session, user: models.User) -> list[models.DraftPlan]:
     """The student's own plans, newest first (entries pre-loaded so counting them costs no extra queries)."""
-    return (db.query(models.DraftPlan)
-            .filter(models.DraftPlan.owner_id == user.id)
-            .options(selectinload(models.DraftPlan.entries))
-            .order_by(models.DraftPlan.id.desc())
-            .all())
+    return (
+        db.query(models.DraftPlan)
+        .filter(models.DraftPlan.owner_id == user.id)
+        .options(selectinload(models.DraftPlan.entries))
+        .order_by(models.DraftPlan.id.desc())
+        .all()
+    )
 
 
 def create_plan(db: Session, user: models.User, semester: str) -> models.DraftPlan:
     if not semester or not semester.strip():  # BUG-07
-        raise ValidationFailed("Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}])
+        raise ValidationFailed(
+            "Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}]
+        )
     plan = models.DraftPlan(owner_id=user.id, semester=semester.strip(), status="empty")
     db.add(plan)
     db.commit()
@@ -78,18 +91,23 @@ def add_section(db: Session, user: models.User, plan_id: int, section_id: int, f
         raise Conflict(f"{section.course.code}-{section.section_code} is already in your plan.")
     same_course = [s for s in current if s.course_code == section.course.code]
     if same_course:
-        raise Conflict(f"{section.course.code} is already in your plan as section "
-                       f"{same_course[0].section_code}. Remove it first to switch sections.")
+        raise Conflict(
+            f"{section.course.code} is already in your plan as section "
+            f"{same_course[0].section_code}. Remove it first to switch sections."
+        )
 
     new = to_section_info(section)
     clashes = [c for other in current for c in ce.conflicts_between(new, other)]
     if clashes and not force:
         siblings = [to_section_info(s) for s in section.course.sections]
         alts = ce.find_alternatives(new, current, siblings)
-        raise Conflict("This section overlaps with your plan.", {
-            "conflicts": [c.to_dict() for c in clashes],
-            "alternatives": [alt_to_dict(a) for a in alts],
-        })
+        raise Conflict(
+            "This section overlaps with your plan.",
+            {
+                "conflicts": [c.to_dict() for c in clashes],
+                "alternatives": [alt_to_dict(a) for a in alts],
+            },
+        )
     try:
         plan.entries.append(models.PlannedSection(section_id=section.id, section=section))
         refresh_status(plan)
@@ -115,9 +133,13 @@ def remove_section(db: Session, user: models.User, plan_id: int, section_id: int
 
 
 def alt_to_dict(a: ce.SectionInfo) -> dict:
-    return {"section_id": a.section_id, "course": a.course_code, "section": a.section_code,
-            "available_seats": a.seats,
-            "meetings": [{"day": s.day, "start": ce.fmt(s.start), "end": ce.fmt(s.end)} for s in a.slots]}
+    return {
+        "section_id": a.section_id,
+        "course": a.course_code,
+        "section": a.section_code,
+        "available_seats": a.seats,
+        "meetings": [{"day": s.day, "start": ce.fmt(s.start), "end": ce.fmt(s.end)} for s in a.slots],
+    }
 
 
 def conflict_report(plan: models.DraftPlan) -> dict:
@@ -126,9 +148,15 @@ def conflict_report(plan: models.DraftPlan) -> dict:
         "plan_id": plan.id,
         "conflict_free": result.is_conflict_free,
         "conflicts": [c.to_dict() for c in result.conflicts],
-        "time_unavailable": [{"section_id": s.section_id, "course": s.course_code, "section": s.section_code,
-                              "message": f"{s.label} has no meeting times; it cannot be checked for conflicts."}
-                             for s in result.time_unavailable],
+        "time_unavailable": [
+            {
+                "section_id": s.section_id,
+                "course": s.course_code,
+                "section": s.section_code,
+                "message": f"{s.label} has no meeting times; it cannot be checked for conflicts.",
+            }
+            for s in result.time_unavailable
+        ],
     }
 
 
@@ -142,16 +170,26 @@ def timetable(plan: models.DraftPlan) -> dict:
         s = e.section
         credits += s.course.credits or 0
         for m in s.meetings:
-            days[m.day_of_week].append({
-                "section_id": s.id, "course": s.course.code, "title": s.course.title,
-                "section": s.section_code, "start": m.start_time, "end": m.end_time,
-                "location": m.location, "conflict": s.id in clashing,
-            })
+            days[m.day_of_week].append(
+                {
+                    "section_id": s.id,
+                    "course": s.course.code,
+                    "title": s.course.title,
+                    "section": s.section_code,
+                    "start": m.start_time,
+                    "end": m.end_time,
+                    "location": m.location,
+                    "conflict": s.id in clashing,
+                }
+            )
     for d in days:
         days[d].sort(key=lambda x: x["start"])
     return {
-        "plan_id": plan.id, "semester": plan.semester, "status": plan.status,
-        "total_credits": credits, "course_count": len(plan.entries),
+        "plan_id": plan.id,
+        "semester": plan.semester,
+        "status": plan.status,
+        "total_credits": credits,
+        "course_count": len(plan.entries),
         "days": {d: v for d, v in days.items() if v or d in ("MON", "TUE", "WED", "THU", "FRI")},
         "time_unavailable": [s.label for s in result.time_unavailable],
     }
@@ -162,7 +200,8 @@ def history_of(user: models.User) -> dict[str, str]:
 
 
 def prerequisite_warnings(plan: models.DraftPlan, user: models.User) -> list[dict]:
-    planned = {e.section.course.code: [pv.Requirement(p.required_code, p.min_grade)
-                                       for p in e.section.course.prerequisites]
-               for e in plan.entries}
+    planned = {
+        e.section.course.code: [pv.Requirement(p.required_code, p.min_grade) for p in e.section.course.prerequisites]
+        for e in plan.entries
+    }
     return [w.to_dict() for w in pv.unmet_warnings(planned, history_of(user))]

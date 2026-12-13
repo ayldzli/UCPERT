@@ -18,9 +18,10 @@ Finish and merge Step 14 as early as possible – Frontend B Step 9 waits for it
 React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`) (end-to-end).
 
 ### Step 1 · Install tools
-- **Do:** install Node.js **LTS** (20 or newer; check `node -v`), Git, Python 3.12+, VS Code with the ESLint,
+- **Do:** install Node.js **LTS** (20 or newer; check `node -v`), Git, install **uv** (Windows PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`;
+  macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`) – uv also installs Python for you, VS Code with the ESLint,
   Prettier and Tailwind CSS IntelliSense extensions.
-- **Done when:** `node -v`, `npm -v`, `git --version`, `python --version` all print versions.
+- **Done when:** `node -v`, `npm -v`, `git --version`, `uv --version` all print versions.
 
 ### Step 2 · Clone and set your git identity
 - **Do:**
@@ -31,8 +32,8 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
 
 ### Step 3 · Run the backend and try the API
 - **Do:**
-  1. `cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
-  2. `uvicorn app.main:app --reload` → open `http://localhost:8000/docs`.
+  1. `cd backend && uv sync` (no virtual environment to activate)
+  2. `uv run uvicorn app.main:app --reload` → open `http://localhost:8000/docs`.
   3. In `/docs` use "Try it out": `POST /auth/register`, then `POST /auth/login` and copy `access_token`.
      Protected endpoints show an `authorization` header field – paste `Bearer <token>` into it.
      Upload `docs/curriculum_template.json` with `POST /curriculum/upload`, then `GET /courses` with `q=cs`.

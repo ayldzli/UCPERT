@@ -272,8 +272,8 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 Fastest way to get a logged-in student with a ready plan (SQLite, wipes the local dev database):
 ```bash
 cd backend
-python performance/seed_perf_data.py 3
+uv run python performance/seed_perf_data.py 3
 # users student000@std.yildiz.edu.tr … student002@…, password LoadTest123!
 # student000 owns plan id 1 with 6 courses and a MATH221/PSY101 conflict
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```

@@ -20,5 +20,6 @@ alternative sections, prerequisite warnings and rule-based elective suggestions,
 4. Frontend must look like `docs/design_idea.pdf` and is **mobile-first** (see "Design rules" in the walkthrough README).
 
 ## Checks before every commit
-- Backend (`backend/`): `ruff check . && ruff format --check . && python -m pytest`
+- Backend (`backend/`): `uv run ruff check . && uv run ruff format --check . && uv run pytest`
+  (Python deps are managed with uv: `uv sync`, `uv add`, `uv run`; never `pip install`; commit `uv.lock`.)
 - Frontend (`frontend/`): `npm run lint && npm run format:check && npm run typecheck && npm run test`

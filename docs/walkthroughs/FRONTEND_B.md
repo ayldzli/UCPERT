@@ -25,8 +25,9 @@ and Find courses / panels move to a right-hand column. Check every step at 390 p
 You prepare pure TypeScript logic, mock data and component designs, then move them in at Step 9.
 
 ### Step 1 · Install tools
-- **Do:** Node.js **LTS** (20+), Git, Python 3.12+, VS Code with ESLint, Prettier, Tailwind CSS IntelliSense.
-- **Done when:** `node -v`, `git --version`, `python --version` print versions.
+- **Do:** Node.js **LTS** (20+), Git, install **uv** (Windows PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`;
+  macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`) – uv also installs Python for you, VS Code with ESLint, Prettier, Tailwind CSS IntelliSense.
+- **Done when:** `node -v`, `git --version`, `uv --version` print versions.
 
 ### Step 2 · Clone and set your git identity
 - **Do:** `git clone https://github.com/ayldzli/UCPERT.git && cd UCPERT`; `git config user.name "<your name>"`;
@@ -35,10 +36,10 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 
 ### Step 3 · Run the backend with demo data and explore the planner API
 - **Do:**
-  1. `cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
-  2. `python performance/seed_perf_data.py 3` → users `student000@std.yildiz.edu.tr` … with password `LoadTest123!`;
+  1. `cd backend && uv sync` (no virtual environment to activate)
+  2. `uv run python performance/seed_perf_data.py 3` → users `student000@std.yildiz.edu.tr` … with password `LoadTest123!`;
      student000 owns **plan 1** with 6 courses and a MATH221/PSY101 conflict.
-  3. `uvicorn app.main:app --reload`, open `/docs`, log in as student000, paste `Bearer <token>` into the
+  3. `uv run uvicorn app.main:app --reload`, open `/docs`, log in as student000, paste `Bearer <token>` into the
      `authorization` field of each call and try: `GET /plans/1`, `GET /plans/1/conflicts`,
      `GET /plans/1/sections/{id}/alternatives` (PSY101-01's section id from the timetable),
      `GET /plans/1/prerequisites`, `GET /recommendations/electives?plan_id=1&interests=ai`.

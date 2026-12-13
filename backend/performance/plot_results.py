@@ -1,5 +1,5 @@
 """Turn Locust's stats-history CSV into the report charts and a per-step summary table.
-Usage (from backend/): python performance/plot_results.py performance/results/ucpert_stats_history.csv
+Usage (from backend/): uv run python performance/plot_results.py performance/results/ucpert_stats_history.csv
 """
 import csv, json, statistics, sys
 from collections import defaultdict

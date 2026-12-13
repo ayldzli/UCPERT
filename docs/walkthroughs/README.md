@@ -96,7 +96,7 @@ PR into `dev` → CI green + **1 teammate approval** → squash-merge → delete
    Commit history is part of how individual work is graded. Small commits, clear messages
    (`feat(planner): highlight conflicting blocks`, `test(api): add 409 conflict case`).
 5. **Never push to `dev` or `main` directly.** Always a PR.
-6. **Before every push:** run your lint and tests locally (backend: `ruff check . && python -m pytest`;
+6. **Before every push:** run your lint and tests locally (backend: `uv run ruff check . && uv run pytest`;
    frontend: `npm run lint && npm run test`). Do not push red.
 7. **No secrets, no real student data.** No passwords, tokens or `.env` files in git. Use only the sample curriculum
    (`docs/curriculum_template.json`) and fake users. Do not paste real student data into AI tools (D1 Responsible-AI plan).
@@ -104,8 +104,9 @@ PR into `dev` → CI green + **1 teammate approval** → squash-merge → delete
    must be able to explain their own code in a demo.
 9. **Do not add new libraries** beyond those named in your walkthrough without telling the team.
    (Icons: use `lucide-react` for the ⚠, →, ⌄, + and search icons the design shows.)
-10. **Windows users:** run commands in Git Bash or PowerShell; replace `source .venv/bin/activate` with
-    `.venv\Scripts\activate`.
+10. **Python tooling is uv.** Never `pip install` into the backend: use `uv sync` to install, `uv run …` to run,
+    `uv add` / `uv add --dev` to add a dependency, and commit `pyproject.toml` + `uv.lock` together.
+    Windows users: run commands in PowerShell or Git Bash; with `uv run` nothing needs activating.
 
 ---
 

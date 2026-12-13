@@ -2,7 +2,7 @@
 and a 6-course draft plan (one known conflict, so the conflict engine does real work).
 
 Usage (from backend/):
-    DATABASE_URL=postgresql+psycopg://postgres@localhost/ucpert_perf python performance/seed_perf_data.py 60
+    DATABASE_URL=postgresql+psycopg://postgres@localhost/ucpert_perf uv run python performance/seed_perf_data.py 60
 """
 import json
 import sys

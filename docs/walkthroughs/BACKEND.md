@@ -5,7 +5,7 @@
 
 > **AI agent instructions:** do exactly one step at a time, in order. Run the "Done when" check, show the output
 > to your human, and wait for confirmation before the next step. Do not edit anything under `frontend/`.
-> Every behaviour change needs a test. Run `ruff check . && python -m pytest` in `backend/` before every commit
+> Every behaviour change needs a test. Run `uv run ruff check . && uv run pytest` in `backend/` before every commit
 > (Ruff from Step 7 on).
 
 Current state: FastAPI backend implementing the SDD (auth, curriculum JSON/PDF upload, catalogue, plans, conflict engine,
@@ -23,11 +23,14 @@ on local branch `feature/backend-d4-tests`.
 
 ### Step 2 · Run everything locally once
 - **Do:**
-  1. `cd backend && python -m venv .venv && source .venv/bin/activate` (Windows: `.venv\Scripts\activate`)
-  2. `pip install -r requirements-dev.txt`
-  3. `python -m pytest` → expect **135 passed**.
-  4. `python -m pytest --cov=app --cov-report=term-missing` → expect ~97 %.
-  5. `uvicorn app.main:app --reload`, open `http://localhost:8000/docs`, register a user, log in, upload
+  1. Install **uv** once (see `backend/README.md` → Setup): Windows PowerShell
+     `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`, then reopen the terminal and
+     check `uv --version`.
+  2. `cd backend && uv sync` – installs the Python version from `.python-version` and the exact versions in `uv.lock`.
+     No virtual environment to activate.
+  3. `uv run pytest` → expect **135 passed** and no warnings about `httpx`.
+  4. `uv run pytest --cov=app --cov-report=term-missing` → expect ~97 %.
+  5. `uv run uvicorn app.main:app --reload`, open `http://localhost:8000/docs`, register a user, log in, upload
      `docs/curriculum_template.json`, search courses. Stop the server.
   6. Delete the generated `ucpert_dev.db` if you don't need it (it is git-ignored).
 - **Done when:** all tests pass on your machine and you have clicked through the API once.
@@ -92,7 +95,7 @@ on local branch `feature/backend-d4-tests`.
 ### Step 7 · Add Ruff (lint + format)
 - **Branch:** `feature/backend-ruff`
 - **Do:**
-  1. Create `backend/pyproject.toml`:
+  1. Add the Ruff settings to the existing `backend/pyproject.toml`:
      ```toml
      [tool.ruff]
      line-length = 120
@@ -106,14 +109,14 @@ on local branch `feature/backend-d4-tests`.
      "tests/**" = ["S105", "S106"]   # hard-coded test passwords are fake
      "performance/**" = ["S311"]     # random in load test is fine
      ```
-  2. Add `ruff>=0.6` to `requirements-dev.txt`.
-  3. `ruff check .` – read the findings. Fix with `ruff check . --fix`, fix the rest by hand.
+  2. `uv add --dev ruff` (updates `pyproject.toml` and `uv.lock` – commit both).
+  3. `uv run ruff check .` – read the findings. Fix with `uv run ruff check . --fix`, fix the rest by hand.
      Do **not** silence a rule unless you can explain why in a comment.
-  4. `ruff format .` then `git diff --stat` (formatting only).
-  5. `python -m pytest` – still 135+ passed.
-  6. Screenshot `ruff check . && ruff format --check .` showing "All checks passed!" →
+  4. `uv run ruff format .` then `git diff --stat` (formatting only).
+  5. `uv run pytest` – still 135+ passed.
+  6. Screenshot `uv run ruff check . && uv run ruff format --check .` showing "All checks passed!" →
      `docs/d4_evidence/ruff_clean.png`.
-- **Done when:** `ruff check .` and `ruff format --check .` both pass and tests are green.
+- **Done when:** `uv run ruff check .` and `uv run ruff format --check .` both pass and tests are green.
 
 ### Step 8 · Return section ids in elective suggestions ⟶ needed by Frontend B Step 24
 - **Branch:** `feature/backend-ruff` (same PR) or its own
@@ -131,7 +134,7 @@ on local branch `feature/backend-d4-tests`.
   1. In `.github/workflows/backend-tests.yml`:
      - `on.pull_request.paths: ["backend/**", ".github/workflows/backend-tests.yml"]`
      - keep `push: branches: [main, dev]`
-     - add a step before tests: `name: Lint` → `run: ruff check . && ruff format --check .`
+     - add a step after `uv sync --locked` and before the tests: `name: Lint` → `run: uv run ruff check . && uv run ruff format --check .`
   2. Keep both test steps (SQLite with `--cov-fail-under=80`, then PostgreSQL).
 - **Done when:** the PR shows the Lint step and both test steps green.
 
@@ -186,7 +189,7 @@ on local branch `feature/backend-d4-tests`.
 - **Branch:** `feature/backend-excel-upload`
 - **Note:** Excel is a feature **beyond the SRS** (the SRS stays unchanged). Say so in the report (Step 26).
 - **Do:**
-  1. Add `openpyxl>=3.1` to `requirements.txt`.
+  1. `uv add openpyxl` (runtime dependency; commit `pyproject.toml` + `uv.lock`).
   2. In `app/services/curriculum_parser.py`:
      - `detect_format`: `.xlsx` filename or content type
        `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` → `"XLSX"`.
@@ -234,7 +237,8 @@ on local branch `feature/backend-d4-tests`.
   3. Put in your shell profile / a git-ignored `.env`:
      `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_db`
   4. Run the API on PostgreSQL and click through `/docs` once.
-  5. `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test python -m pytest`
+  5. `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test uv run pytest`
+     (PowerShell: `$env:TEST_DATABASE_URL="…"; uv run pytest`)
 - **Done when:** all tests pass on your local PostgreSQL.
 
 ### Step 18 · Finish the SDD walk-through (steps 2–7)
@@ -255,11 +259,11 @@ on local branch `feature/backend-d4-tests`.
 - **Depends:** Step 12, Step 17
 - **Do:**
   1. `createdb -U postgres ucpert_perf`;
-     `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_perf python performance/seed_perf_data.py 60`
-  2. Start the API with the same `DATABASE_URL`: `uvicorn app.main:app --port 8000 --workers 2`
+     `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_perf uv run python performance/seed_perf_data.py 60`
+  2. Start the API with the same `DATABASE_URL`: `uv run uvicorn app.main:app --port 8000 --workers 2`
      **Set `LOGIN_RATE_LIMIT=1000` for the load test** (60 users log in from one IP).
-  3. Second terminal: `locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html`
-  4. `python performance/plot_results.py performance/results/ucpert_stats_history.csv`
+  3. Second terminal: `uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html`
+  4. `uv run python performance/plot_results.py performance/results/ucpert_stats_history.csv`
   5. Write down your machine (CPU, RAM, OS) – it goes into section 4.3.
 - **Done when:** new `response_time_vs_users.png`, `timeline.png`, `step_summary.json` exist; p95 at 50 users < 200 ms.
 
@@ -275,7 +279,7 @@ on local branch `feature/backend-d4-tests`.
 ### Step 21 · Property-based tests with Hypothesis (conflict engine)
 - **Branch:** `feature/backend-extra-tests`
 - **Do:**
-  1. Add `hypothesis>=6` to `requirements-dev.txt`.
+  1. `uv add --dev hypothesis`.
   2. `tests/unit/test_conflict_engine_properties.py` with strategies for `Slot` (day from DAYS, start 0–1380,
      length 10–240 minutes) and properties:
      - overlap is symmetric;
@@ -289,10 +293,10 @@ on local branch `feature/backend-d4-tests`.
 
 ### Step 22 · API fuzzing with Schemathesis
 - **Do:**
-  1. `pip install schemathesis` (dev only).
+  1. `uv add --dev schemathesis`.
   2. Run the API locally (SQLite), log in, copy a token.
-  3. `schemathesis run http://localhost:8000/openapi.json -H "Authorization: Bearer <token>" --checks all`
-     (check the current CLI flags with `schemathesis run --help`).
+  3. `uv run schemathesis run http://localhost:8000/openapi.json -H "Authorization: Bearer <token>" --checks all`
+     (check the current CLI flags with `uv run schemathesis run --help`).
   4. Every **500** it finds is a real bug: reproduce with a normal pytest test, fix, add BUG-xx.
      4xx findings caused by the schema (e.g. undocumented 409) → add `responses=` to the route decorators.
   5. Save the final summary output to `docs/d4_evidence/schemathesis.log` + screenshot.
@@ -300,24 +304,26 @@ on local branch `feature/backend-d4-tests`.
 
 ### Step 23 · Dependency, licence and security scan (D1 Responsible-AI promise)
 - **Do:**
-  1. `pip install pip-audit pip-licenses bandit`
-  2. `pip-audit -r requirements.txt` – no known vulnerabilities (or upgrade).
-  3. `pip-licenses --from=mixed --format=markdown > docs/d4_evidence/licenses.md` – check no GPL in runtime deps.
-  4. `bandit -r app -ll` – no medium/high findings.
+  1. Run the tools without adding them to the project, using `uvx` (comes with uv):
+  2. `uv export --no-dev --format requirements-txt > /tmp/req.txt` then `uvx pip-audit -r /tmp/req.txt` –
+     no known vulnerabilities (or `uv lock --upgrade-package <name>`).
+  3. `uv run --with pip-licenses pip-licenses --from=mixed --format=markdown > ../docs/d4_evidence/licenses.md` –
+     check no GPL in runtime deps.
+  4. `uvx bandit -r app -ll` – no medium/high findings.
   5. Screenshot all three.
 - **Done when:** three clean outputs saved.
 
 ### Step 24 · Requirements traceability matrix
 - **Do:** create the table for report section 3 (or an appendix): one row per FR-01…FR-18 and per NFR
   (PER, SEC, USA, REL, MAI, COM) → user story → TC-ids → automated test names → status (Pass / Planned / Out of scope).
-  Frontend NFRs (USA-01, COM-02) point to FA/FB tests. Use `python -m pytest --collect-only -q` for test names.
+  Frontend NFRs (USA-01, COM-02) point to FA/FB tests. Use `uv run pytest --collect-only -q` for test names.
 - **Done when:** every SRS requirement has a row; none is silently missing.
 
 ### Step 25 · (Optional) one Gherkin showcase feature
-- **Do:** `pip install pytest-bdd`; `tests/features/schedule_conflicts.feature` with 4–6 scenarios copied from SRS
+- **Do:** `uv add --dev pytest-bdd`; `tests/features/schedule_conflicts.feature` with 4–6 scenarios copied from SRS
   US-11…US-13 acceptance criteria (Given/When/Then); step definitions in `tests/bdd/test_schedule_conflicts.py`
   reusing the `api`/`student` fixtures. Keep all existing pytest tests.
-- **Done when:** scenarios pass inside `python -m pytest`; skip entirely if short on time.
+- **Done when:** scenarios pass inside `uv run pytest`; skip entirely if short on time.
 
 ### Step 26 · Write report sections 1 and 2.1–2.3
 - **File:** `docs/d4_report/report.html`
@@ -329,7 +335,7 @@ on local branch `feature/backend-d4-tests`.
 ### Step 27 · Update sections 4.1–4.3 and 5.2
 - **Do:**
   1. 4.1: add the Sharing Service and the rate limiter as components; add the Hypothesis property tests; update counts
-     from `python -m pytest --collect-only -q`.
+     from `uv run pytest --collect-only -q`.
   2. 4.2: add `GET /plans`, `.xlsx` upload, 429 login rows.
   3. 4.3 / 5.2: replace numbers and charts with your Step 19/Step 20 run; state your machine specs.
 - **Done when:** no number in the report comes from the old run.
@@ -342,7 +348,7 @@ on local branch `feature/backend-d4-tests`.
 
 ### Step 29 · Fresh test logs and screenshots
 - **Do:**
-  1. `python -m pytest tests/unit -v`, `python -m pytest tests/integration -v`, and the PostgreSQL coverage run;
+  1. `uv run pytest tests/unit -v`, `uv run pytest tests/integration -v`, and the PostgreSQL coverage run;
      screenshot each terminal (real screenshots from your machine).
   2. Collect: unit, API, coverage, Ruff, CI run, PR checks, branch protection, Locust summary, charts,
      Schemathesis, pip-audit/bandit → into `docs/d4_evidence/`.
@@ -355,7 +361,7 @@ on local branch `feature/backend-d4-tests`.
 - **Done when:** no frontend PR waits more than ~2 hours for your review.
 
 ### Step 31 · Final full run on `dev`
-- **Do:** `git checkout dev && git pull`; backend: Ruff + full tests on SQLite and PostgreSQL; frontend:
+- **Do:** `git checkout dev && git pull`; backend: `uv sync`, Ruff + full tests on SQLite and PostgreSQL; frontend:
   `npm ci && npm run lint && npm run test`; click through the whole app once (login → upload → planner).
 - **Done when:** everything green; any failure is fixed via PR before continuing.
 

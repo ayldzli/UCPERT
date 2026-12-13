@@ -1,44 +1,69 @@
 # UCPERT backend (FastAPI)
 
-## Setup
-```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-```
+Dependencies are managed with **[uv](https://docs.astral.sh/uv/)**: `pyproject.toml` lists them, `uv.lock` pins the
+exact versions everyone (and CI) uses, and `.python-version` says which Python to use (uv downloads it if needed).
+There is no virtual environment to activate – prefix commands with `uv run`.
+
+## Setup (once)
+1. Install uv:
+   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+     (or `winget install --id astral-sh.uv -e`)
+   - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Close and reopen the terminal, then check `uv --version`.
+2. Install everything:
+   ```bash
+   cd backend
+   uv sync          # creates .venv with the right Python and the exact locked versions
+   ```
 
 ## Run the API
 ```bash
 # SQLite (no setup needed):
-uvicorn app.main:app --reload
-# PostgreSQL:
-export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/ucpert_db
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
+# PostgreSQL – set DATABASE_URL first:
+#   PowerShell:   $env:DATABASE_URL="postgresql+psycopg://USER:PASSWORD@localhost:5432/ucpert_db"
+#   macOS/Linux:  export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/ucpert_db
+uv run uvicorn app.main:app --reload
 ```
 Interactive API docs: http://localhost:8000/docs
 
 ## Tests (Assignment 4)
 ```bash
-python -m pytest                                   # all 135 tests (unit + API), in-memory SQLite
-python -m pytest -m unit                           # unit tests only
-python -m pytest -m integration                    # API tests only
-python -m pytest --cov=app --cov-report=term-missing
-TEST_DATABASE_URL=postgresql+psycopg://postgres@localhost/ucpert_test python -m pytest   # on PostgreSQL
+uv run pytest                                      # all 135 tests (unit + API), in-memory SQLite
+uv run pytest -m unit                              # unit tests only
+uv run pytest -m integration                       # API tests only
+uv run pytest -v                                   # one line per test
+uv run pytest --cov=app --cov-report=term-missing  # with coverage
+# On PostgreSQL (empty database ucpert_test must exist):
+#   PowerShell:   $env:TEST_DATABASE_URL="postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_test"; uv run pytest
+#   macOS/Linux:  TEST_DATABASE_URL=postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_test uv run pytest
 ```
+
+## Adding or removing a dependency
+```bash
+uv add openpyxl            # runtime dependency
+uv add --dev hypothesis    # test/dev-only dependency
+uv remove some-package
+```
+This updates both `pyproject.toml` and `uv.lock` – **commit both files**. Never edit `uv.lock` by hand.
+After pulling someone else's change to `uv.lock`, run `uv sync`.
 
 ## Load test (Locust)
 ```bash
-export DATABASE_URL=postgresql+psycopg://postgres@localhost/ucpert_perf
-python performance/seed_perf_data.py 60           # 60 students, each with a 6-course plan
-uvicorn app.main:app --port 8000 --workers 2
-# in a second terminal:
-locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless \
+# PowerShell: $env:DATABASE_URL="postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_perf"
+export DATABASE_URL=postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_perf
+uv run python performance/seed_perf_data.py 60    # 60 students, each with a 6-course plan
+uv run uvicorn app.main:app --port 8000 --workers 2
+# in a second terminal (same backend folder):
+uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless \
        --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html
-python performance/plot_results.py performance/results/ucpert_stats_history.csv
+uv run python performance/plot_results.py performance/results/ucpert_stats_history.csv
 ```
 
 ## Layout
 ```
+pyproject.toml       dependencies (+ tool settings)      uv.lock   exact pinned versions
+.python-version      Python version for uv               pytest.ini, .coveragerc
 app/
   main.py            FastAPI app, error handlers
   models.py          SQLAlchemy models (SDD CD-1..CD-3)

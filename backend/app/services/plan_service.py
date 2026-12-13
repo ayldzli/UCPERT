@@ -51,6 +51,15 @@ def refresh_status(plan: models.DraftPlan):
         plan.status = "valid_draft"
 
 
+def list_plans(db: Session, user: models.User) -> list[models.DraftPlan]:
+    """The student's own plans, newest first (entries pre-loaded so counting them costs no extra queries)."""
+    return (db.query(models.DraftPlan)
+            .filter(models.DraftPlan.owner_id == user.id)
+            .options(selectinload(models.DraftPlan.entries))
+            .order_by(models.DraftPlan.id.desc())
+            .all())
+
+
 def create_plan(db: Session, user: models.User, semester: str) -> models.DraftPlan:
     if not semester or not semester.strip():  # BUG-07
         raise ValidationFailed("Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}])

@@ -127,3 +127,36 @@ def test_student_cannot_add_section_from_another_students_curriculum(api, studen
     api.upload_json(other, sample_curriculum)
     foreign_section = api.section_id(other, "CS201")
     assert api.add(student, plan, foreign_section).status_code == 404
+
+
+# ---------- GET /plans (Backend Step 6) ----------
+
+def test_list_plans_returns_own_plans_newest_first(api, client, student):
+    # Arrange
+    first = api.new_plan(student, "Fall 2026")
+    second = api.new_plan(student, "Spring 2027")
+    api.add(student, first, api.section_id(student, "CS201"))
+    # Act
+    r = client.get("/plans", headers=student)
+    # Assert
+    assert r.status_code == 200
+    assert r.json() == [
+        {"id": second, "semester": "Spring 2027", "status": "empty", "course_count": 0},
+        {"id": first, "semester": "Fall 2026", "status": "valid_draft", "course_count": 1},
+    ]
+
+
+def test_list_plans_empty_for_new_student(api, client):
+    headers = api.headers_for(email="new@std.yildiz.edu.tr")
+    r = client.get("/plans", headers=headers)
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_list_plans_excludes_other_students(api, client, student, sample_curriculum):
+    api.new_plan(student)
+    other = api.headers_for(email="mert@std.yildiz.edu.tr")
+    assert client.get("/plans", headers=other).json() == []
+
+
+def test_list_plans_requires_login(client):
+    assert client.get("/plans").status_code == 401

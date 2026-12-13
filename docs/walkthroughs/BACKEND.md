@@ -1,0 +1,368 @@
+# Backend walkthrough – Steps 1–32
+
+**Owner:** backend developer · **Area:** `backend/`, `.github/workflows/backend-tests.yml`, `docs/`
+**Read first:** [README.md](README.md) (rules + who waits for whom) and [API_CONTRACT.md](API_CONTRACT.md).
+
+> **AI agent instructions:** do exactly one step at a time, in order. Run the "Done when" check, show the output
+> to your human, and wait for confirmation before the next step. Do not edit anything under `frontend/`.
+> Every behaviour change needs a test. Run `ruff check . && python -m pytest` in `backend/` before every commit
+> (Ruff from Step 7 on).
+
+Current state: FastAPI backend implementing the SDD (auth, curriculum JSON/PDF upload, catalogue, plans, conflict engine,
+prerequisites, electives, advisor sharing), 135 tests (78 unit + 57 API), 97 % coverage, Locust load test,
+on local branch `feature/backend-d4-tests`.
+
+### Step 1 · Set your git identity and fix the commit author
+- **Branch:** `feature/backend-d4-tests`
+- **Do:**
+  1. `git config --global user.name "<your name>"` and `git config --global user.email "<email used on GitHub>"`.
+  2. The D4 commit was made with a placeholder author. Re-author it as you:
+     `git commit --amend --reset-author --no-edit`
+  3. `git log -2 --format='%an <%ae> %s'` – the top commit must show your name.
+- **Done when:** the D4 commit shows your GitHub name and email.
+
+### Step 2 · Run everything locally once
+- **Do:**
+  1. `cd backend && python -m venv .venv && source .venv/bin/activate` (Windows: `.venv\Scripts\activate`)
+  2. `pip install -r requirements-dev.txt`
+  3. `python -m pytest` → expect **135 passed**.
+  4. `python -m pytest --cov=app --cov-report=term-missing` → expect ~97 %.
+  5. `uvicorn app.main:app --reload`, open `http://localhost:8000/docs`, register a user, log in, upload
+     `docs/curriculum_template.json`, search courses. Stop the server.
+  6. Delete the generated `ucpert_dev.db` if you don't need it (it is git-ignored).
+- **Done when:** all tests pass on your machine and you have clicked through the API once.
+
+### Step 3 · Bring `dev` up to date and push your branch
+- **Branch:** `feature/backend-d4-tests`
+- **Note:** `dev` (and a branch called `feature`) already exist on GitHub but point at an old October commit, behind
+  `main`. `dev` must start from the current `main`.
+- **Do:**
+  1. `git fetch origin`
+  2. Fast-forward `dev` to `main` (it is an ancestor, so nothing is lost):
+     `git push origin origin/main:dev` – if it is refused, check with `git log origin/dev..origin/main` and
+     `git log origin/main..origin/dev` (the second must be empty) before doing anything else.
+  3. The old `feature` branch duplicates the old `dev`: after checking `git log origin/main..origin/feature` is empty,
+     delete it: `git push origin --delete feature`.
+  4. `git checkout feature/backend-d4-tests && git rebase origin/dev` (should be a no-op).
+  5. `git push -u origin feature/backend-d4-tests`.
+- **Done when:** on GitHub, `dev` shows the same latest commit as `main`, and `feature/backend-d4-tests` is visible.
+
+### Step 4 · Open the backend PR into `dev`
+- **Do:**
+  1. On GitHub: New pull request, base `dev` ← compare `feature/backend-d4-tests`.
+  2. Title: `D4: FastAPI backend, unit/API tests, load test, TPI draft`.
+  3. Description: what is included (link `backend/README.md`), how to run tests, and the walkthrough link
+     `docs/walkthroughs/README.md`.
+  4. Wait for the `backend-tests` workflow to finish – it must be green.
+  5. Ask one teammate to approve (they can approve once they have finished their Step 3), then **squash and merge**.
+- **Done when:** the PR is merged into `dev` with a green check.
+
+### Step 5 · Turn on branch protection
+- **Depends:** Step 4
+- **Do:**
+  1. GitHub → Settings → Branches → Add branch protection rule (or Rules → Rulesets), pattern `dev`:
+     - Require a pull request before merging, **1 approval**
+     - Require status checks to pass → select `test` (from backend-tests). Add the frontend check after Frontend A Step 14.
+     - Block force pushes, do not allow deletions.
+  2. Repeat for `main`.
+  3. Screenshot the settings page → save as `docs/d4_evidence/branch_protection.png`.
+  4. Post in the group chat: "dev is ready – start Frontend A Step 4 / Frontend B Step 4 tomorrow; read docs/walkthroughs/README.md".
+- **Done when:** a direct `git push origin dev` is rejected, and the team has the message.
+
+### Step 6 · Add `GET /plans` (list my plans) ⟶ needed by Frontend B Step 13 – do this first after Step 5
+- **Branch:** `feature/backend-plans-list`
+- **Why:** the planner page must find the student's existing plan; today there is no list endpoint.
+- **Do:**
+  1. **Test first** – in `tests/integration/test_plans_api.py` add:
+     - `test_list_plans_returns_own_plans_newest_first` – create 2 plans, `GET /plans` → 200, list of 2,
+       newest first, each item has `id, semester, status, course_count`.
+     - `test_list_plans_empty` – new student → `[]`.
+     - `test_list_plans_excludes_other_students` – student B sees none of A's plans.
+     - `test_list_plans_requires_login` – 401.
+  2. Run them → they fail (404/405).
+  3. In `app/services/plan_service.py` add `list_plans(db, user)` returning plans for `owner_id == user.id`
+     ordered by `id desc`.
+  4. In `app/routers/plans.py` add `@router.get("")` returning
+     `[{"id", "semester", "status", "course_count": len(plan.entries)}]`. Use `selectinload(DraftPlan.entries)`
+     to avoid one query per plan.
+  5. Run the full suite.
+  6. PR → `dev`, tell Frontend B it's merged.
+- **Done when:** 4 new tests pass, PR merged, API_CONTRACT.md section "GET /plans" matches the real response.
+
+### Step 7 · Add Ruff (lint + format)
+- **Branch:** `feature/backend-ruff`
+- **Do:**
+  1. Create `backend/pyproject.toml`:
+     ```toml
+     [tool.ruff]
+     line-length = 120
+     target-version = "py312"
+
+     [tool.ruff.lint]
+     select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
+     ignore = ["S101"]          # assert is fine in tests
+
+     [tool.ruff.lint.per-file-ignores]
+     "tests/**" = ["S105", "S106"]   # hard-coded test passwords are fake
+     "performance/**" = ["S311"]     # random in load test is fine
+     ```
+  2. Add `ruff>=0.6` to `requirements-dev.txt`.
+  3. `ruff check .` – read the findings. Fix with `ruff check . --fix`, fix the rest by hand.
+     Do **not** silence a rule unless you can explain why in a comment.
+  4. `ruff format .` then `git diff --stat` (formatting only).
+  5. `python -m pytest` – still 135+ passed.
+  6. Screenshot `ruff check . && ruff format --check .` showing "All checks passed!" →
+     `docs/d4_evidence/ruff_clean.png`.
+- **Done when:** `ruff check .` and `ruff format --check .` both pass and tests are green.
+
+### Step 8 · Return section ids in elective suggestions ⟶ needed by Frontend B Step 24
+- **Branch:** `feature/backend-ruff` (same PR) or its own
+- **Do:**
+  1. Test first: in `tests/integration/test_recommendations_and_sharing_api.py` assert each suggestion has
+     `fitting_section_ids` (list of ints) and that the id can be posted to `/plans/{id}/sections` (201).
+  2. In `elective_recommender.Suggestion` add `fitting_section_ids: list[int]` filled from `s.section_id`.
+  3. Unit test in `tests/unit/test_elective_recommender.py` that ids line up with `fitting_sections`.
+  4. Update API_CONTRACT.md (remove the "until then" note).
+- **Done when:** tests pass and Frontend B is told the field exists.
+
+### Step 9 · Update the CI workflow (paths + Ruff)
+- **Branch:** same PR as Step 7
+- **Do:**
+  1. In `.github/workflows/backend-tests.yml`:
+     - `on.pull_request.paths: ["backend/**", ".github/workflows/backend-tests.yml"]`
+     - keep `push: branches: [main, dev]`
+     - add a step before tests: `name: Lint` → `run: ruff check . && ruff format --check .`
+  2. Keep both test steps (SQLite with `--cov-fail-under=80`, then PostgreSQL).
+- **Done when:** the PR shows the Lint step and both test steps green.
+
+### Step 10 · Merge and capture CI evidence
+- **Depends:** Step 7 … Step 9
+- **Do:**
+  1. Get 1 approval, squash-merge into `dev`.
+  2. Screenshot the PR page with green checks + approval → `docs/d4_evidence/pr_checks.png`.
+  3. Screenshot Actions → the run's job log with Lint/Tests steps → `docs/d4_evidence/ci_run.png`.
+- **Done when:** both screenshots saved (commit them in the next PR).
+
+### Step 11 · Move sharing logic into a Sharing Service (SDD Fig. 1 gap)
+- **Branch:** `feature/backend-sharing-service`
+- **Do:**
+  1. Create `app/services/sharing_service.py` with `SharingService(db)` methods:
+     `share(plan, student, advisor_email)`, `revoke(plan_id, token, student)`, `verified(token, advisor)`,
+     `submit_review(token, advisor, comment)`. Move the logic out of `app/routers/sharing.py`;
+     routers only parse input and call the service.
+  2. Unit tests `tests/unit/test_sharing_service.py` with a `MagicMock` db (like
+     `test_plan_and_catalogue_services.py`): empty plan → ValidationFailed; unknown advisor → NotFound;
+     revoked token → NotFound; wrong advisor → Forbidden; review sets status `reviewed`.
+  3. Existing API tests must pass unchanged (behaviour must not change).
+- **Done when:** ≥5 new unit tests, all API tests unchanged and green. You now have **7** unit-tested components.
+
+### Step 12 · Rate-limit the login endpoint (SDD Fig. 1 gap, helps BUG-10)
+- **Branch:** `feature/backend-rate-limit`
+- **Do:**
+  1. Write `app/services/rate_limiter.py`: an in-memory sliding-window limiter (no new library):
+     `RateLimiter(max_attempts=5, window_seconds=60)`, method `hit(key) -> bool`, using a `dict[str, deque[float]]`
+     and `time.monotonic()`; make the clock injectable for tests.
+  2. Apply it to `POST /auth/login` only, keyed by client IP (`request.client.host`). When over the limit raise a
+     new `TooManyRequests(ServiceError)` with `status_code = 429` and message
+     `"Too many login attempts. Try again in a minute."`; add header `Retry-After: 60`.
+  3. Settings in `app/config.py`: `LOGIN_RATE_LIMIT` (default 5), `LOGIN_RATE_WINDOW` (60). In `tests/conftest.py`
+     reset the limiter between tests so existing tests are not affected.
+  4. Tests: unit (5 hits allowed, 6th blocked, allowed again after window using a fake clock);
+     API (6 rapid wrong logins → last one 429 with the error shape).
+  5. Note in `backend/README.md`: the limiter is per worker process; a shared store (e.g. Redis) would be needed for
+     multiple servers – acceptable for this release.
+  6. Update API_CONTRACT.md: add 429 to `/auth/login`.
+- **Done when:** tests pass; the load-test login spike (BUG-10) is re-checked in Step 20.
+
+### Step 13 · Record SDD deviations
+- **Branch:** any open backend branch
+- **Do:** create `docs/d4_evidence/sdd_conformance.md` with one table row per SDD element and its status. Start with
+  the Step-1 results: gateway (CORS ✅, rate limit ✅ after Step 12, HTTPS/proxy = deployment), services ✅,
+  Sharing Service ✅ after Step 11, **upload buffer = deliberate deviation** (file validated in memory, only valid data
+  stored; satisfies AD-1 "keep existing data"), CI/linting ✅ after Step 9.
+- **Done when:** the file exists; Step 18 extends it.
+
+### Step 14 · Excel (.xlsx) curriculum upload – parser
+- **Branch:** `feature/backend-excel-upload`
+- **Note:** Excel is a feature **beyond the SRS** (the SRS stays unchanged). Say so in the report (Step 26).
+- **Do:**
+  1. Add `openpyxl>=3.1` to `requirements.txt`.
+  2. In `app/services/curriculum_parser.py`:
+     - `detect_format`: `.xlsx` filename or content type
+       `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` → `"XLSX"`.
+       Do **not** detect by the `PK` magic bytes (a .docx also starts with `PK`).
+     - `parse_xlsx_bytes(data)`: open with `openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)`,
+       first sheet; find the header row whose first cell is `Code` (case-insensitive); columns in this order:
+       `Code | Title | Credits | Type | Prerequisites | Section | Meetings | Seats` – the same layout as the PDF format
+       (`Type` = `core` or `elective[:category]`, `Prerequisites` = `CS101, MATH121` or `-`,
+       `Meetings` = `MON 09:00-09:50; WED 09:00-09:50` or `-`).
+       Skip empty rows. Group rows by code into courses with sections (reuse `_parse_meetings`).
+       Optional second sheet `Completed` with columns `Code | Grade`.
+     - Corrupt file → `ValidationFailed("The Excel file could not be read.")`.
+     - Keep row numbers: store the first row number of each course; when `validate_curriculum` raises, rewrite
+       `courses[i]...` fields to `Row <n>: ...` so students can find the cell.
+  3. `parse_and_validate` dispatches `"XLSX"` to the new parser. Update the 415 message to
+     ".json, .pdf or .xlsx".
+- **Done when:** a hand-made .xlsx uploads through `/docs` and the catalogue shows its courses.
+
+### Step 15 · Excel tests + move the "unsupported type" example
+- **Depends:** Step 14
+- **Do:**
+  1. In `tests/unit/test_curriculum_parser.py` add a helper `make_xlsx(rows, completed=None)` (build with openpyxl
+     in memory) and tests: valid workbook parsed (sections grouped, meetings split); header row not first;
+     empty rows skipped; bad time reported with `Row n`; corrupt bytes → "could not be read"; `Completed` sheet read.
+  2. API test: upload `.xlsx` → 201 `format: "XLSX"`.
+  3. Replace `.xlsx` as the *unsupported* example everywhere with `.docx`
+     (`test_unsupported_file_type_is_rejected` parametrize, `test_upload_unsupported_type_returns_415`).
+  4. Run full suite + Ruff.
+- **Done when:** ≥6 new Excel tests pass, no test still treats .xlsx as unsupported.
+
+### Step 16 · Excel template + docs
+- **Depends:** Step 14
+- **Do:**
+  1. Add `backend/scripts/make_excel_template.py` that converts `docs/curriculum_template.json` to
+     `docs/curriculum_template.xlsx` (so the two templates never drift). Run it, commit the .xlsx.
+  2. Document the Excel layout in the parser docstring and `backend/README.md`.
+  3. Update API_CONTRACT.md "Accepted" line. Tell Frontend A to add `.xlsx` to the upload `accept` attribute.
+  4. PR → `dev`.
+- **Done when:** template uploads successfully; PR merged.
+
+### Step 17 · Develop on PostgreSQL locally
+- **Do:**
+  1. Install PostgreSQL 16 (Windows/macOS installer, or `docker run -d --name ucpert-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`).
+  2. `createdb -U postgres ucpert_db` and `createdb -U postgres ucpert_test` (or via pgAdmin).
+  3. Put in your shell profile / a git-ignored `.env`:
+     `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_db`
+  4. Run the API on PostgreSQL and click through `/docs` once.
+  5. `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test python -m pytest`
+- **Done when:** all tests pass on your local PostgreSQL.
+
+### Step 18 · Finish the SDD walk-through (steps 2–7)
+- **Do:** for each SDD section add rows to `docs/d4_evidence/sdd_conformance.md`:
+  1. **Use cases UC-1/UC-2** – each use case → endpoint(s) → test file.
+  2. **Class diagrams CD-1…CD-3** – each class/attribute/method → model or service. Known differences to record:
+     `Student`/`AcademicAdvisor` are one `User` table with a `role` column; `ConflictReport` is
+     `ConflictItem` in `conflict_engine.py`; `UploadStatus` stores `active | failed | superseded`.
+  3. **Sequence diagrams SD-1…SD-3** – check status codes (SD-1 uses 400; we add 415 for wrong type – record it).
+  4. **Activity diagrams AD-1…AD-3** – each decision diamond → which test covers it.
+  5. **State machines SM-1/SM-2** – SM-1 fully implemented (`refresh_status` + unit test); SM-2 `Uploaded/Validating`
+     are transient (not stored) – record it.
+  6. **Traceability table** – will become the matrix in Step 24.
+  7. If you find a real mismatch that is a bug, fix it with a test and add a BUG-xx row (Step 28).
+- **Done when:** every SDD figure has a row with ✅ or a written reason.
+
+### Step 19 · Re-run the load test on your machine
+- **Depends:** Step 12, Step 17
+- **Do:**
+  1. `createdb -U postgres ucpert_perf`;
+     `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_perf python performance/seed_perf_data.py 60`
+  2. Start the API with the same `DATABASE_URL`: `uvicorn app.main:app --port 8000 --workers 2`
+     **Set `LOGIN_RATE_LIMIT=1000` for the load test** (60 users log in from one IP).
+  3. Second terminal: `locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html`
+  4. `python performance/plot_results.py performance/results/ucpert_stats_history.csv`
+  5. Write down your machine (CPU, RAM, OS) – it goes into section 4.3.
+- **Done when:** new `response_time_vs_users.png`, `timeline.png`, `step_summary.json` exist; p95 at 50 users < 200 ms.
+
+### Step 20 · Investigate BUG-10 (login spike)
+- **Do:**
+  1. Look at `timeline.png`: are the p95 spikes still at each user ramp-up?
+  2. Try one mitigation and measure again: lower `PASSWORD_HASH_ITERATIONS` is **not** acceptable (security).
+     Acceptable: spread logins (`spawn_rate` 2 instead of 10 in `StepLoad`) to show the spike is caused by
+     simultaneous logins, and/or run with `--workers 4` if you have ≥4 cores.
+  3. Update BUG-10 status/description with what you measured (Open with explanation, or Fixed).
+- **Done when:** BUG-10 has a measured conclusion.
+
+### Step 21 · Property-based tests with Hypothesis (conflict engine)
+- **Branch:** `feature/backend-extra-tests`
+- **Do:**
+  1. Add `hypothesis>=6` to `requirements-dev.txt`.
+  2. `tests/unit/test_conflict_engine_properties.py` with strategies for `Slot` (day from DAYS, start 0–1380,
+     length 10–240 minutes) and properties:
+     - overlap is symmetric;
+     - a slot always overlaps itself;
+     - back-to-back slots (`a.end == b.start`) never overlap;
+     - slots on different days never overlap;
+     - `detect_conflicts` result has no duplicate pairs and every reported interval lies inside both slots;
+     - every alternative returned by `find_alternatives` fits the rest of the plan.
+  3. Mark them `@pytest.mark.unit`; keep `max_examples` default (100).
+- **Done when:** ≥5 property tests pass; mention "thousands of generated schedules" in section 4.1.
+
+### Step 22 · API fuzzing with Schemathesis
+- **Do:**
+  1. `pip install schemathesis` (dev only).
+  2. Run the API locally (SQLite), log in, copy a token.
+  3. `schemathesis run http://localhost:8000/openapi.json -H "Authorization: Bearer <token>" --checks all`
+     (check the current CLI flags with `schemathesis run --help`).
+  4. Every **500** it finds is a real bug: reproduce with a normal pytest test, fix, add BUG-xx.
+     4xx findings caused by the schema (e.g. undocumented 409) → add `responses=` to the route decorators.
+  5. Save the final summary output to `docs/d4_evidence/schemathesis.log` + screenshot.
+- **Done when:** the final run reports no server errors.
+
+### Step 23 · Dependency, licence and security scan (D1 Responsible-AI promise)
+- **Do:**
+  1. `pip install pip-audit pip-licenses bandit`
+  2. `pip-audit -r requirements.txt` – no known vulnerabilities (or upgrade).
+  3. `pip-licenses --from=mixed --format=markdown > docs/d4_evidence/licenses.md` – check no GPL in runtime deps.
+  4. `bandit -r app -ll` – no medium/high findings.
+  5. Screenshot all three.
+- **Done when:** three clean outputs saved.
+
+### Step 24 · Requirements traceability matrix
+- **Do:** create the table for report section 3 (or an appendix): one row per FR-01…FR-18 and per NFR
+  (PER, SEC, USA, REL, MAI, COM) → user story → TC-ids → automated test names → status (Pass / Planned / Out of scope).
+  Frontend NFRs (USA-01, COM-02) point to FA/FB tests. Use `python -m pytest --collect-only -q` for test names.
+- **Done when:** every SRS requirement has a row; none is silently missing.
+
+### Step 25 · (Optional) one Gherkin showcase feature
+- **Do:** `pip install pytest-bdd`; `tests/features/schedule_conflicts.feature` with 4–6 scenarios copied from SRS
+  US-11…US-13 acceptance criteria (Given/When/Then); step definitions in `tests/bdd/test_schedule_conflicts.py`
+  reusing the `api`/`student` fixtures. Keep all existing pytest tests.
+- **Done when:** scenarios pass inside `python -m pytest`; skip entirely if short on time.
+
+### Step 26 · Write report sections 1 and 2.1–2.3
+- **File:** `docs/d4_report/report.html`
+- **Do:** rewrite in your own words, updating facts that changed: tools (Ruff, Hypothesis, Schemathesis, pip-audit),
+  Excel as "beyond SRS", rate limiting, 7 unit-tested components, CI with Lint step, branch protection.
+  Leave section 2.4 to Frontend A.
+- **Done when:** sections read correctly and every number matches the latest logs.
+
+### Step 27 · Update sections 4.1–4.3 and 5.2
+- **Do:**
+  1. 4.1: add the Sharing Service and the rate limiter as components; add the Hypothesis property tests; update counts
+     from `python -m pytest --collect-only -q`.
+  2. 4.2: add `GET /plans`, `.xlsx` upload, 429 login rows.
+  3. 4.3 / 5.2: replace numbers and charts with your Step 19/Step 20 run; state your machine specs.
+- **Done when:** no number in the report comes from the old run.
+
+### Step 28 · Update the defect report (backend entries)
+- **Do:** keep BUG-01…BUG-10; update BUG-10; add every new bug found in Step 6…Step 24 as BUG-xx with severity and
+  status (frontend bugs start where Frontend B continues numbering – agree ranges: backend BUG-01…19,
+  frontend BUG-20+). Each fixed bug needs a regression test named `test_bugNN_...`.
+- **Done when:** defect table complete and consistent with tests.
+
+### Step 29 · Fresh test logs and screenshots
+- **Do:**
+  1. `python -m pytest tests/unit -v`, `python -m pytest tests/integration -v`, and the PostgreSQL coverage run;
+     screenshot each terminal (real screenshots from your machine).
+  2. Collect: unit, API, coverage, Ruff, CI run, PR checks, branch protection, Locust summary, charts,
+     Schemathesis, pip-audit/bandit → into `docs/d4_evidence/`.
+  3. Open a PR with the evidence + your report edits.
+- **Done when:** PR merged into `dev`.
+
+### Step 30 · Review teammates' PRs
+- **Do:** for each frontend PR: run it locally against your backend, check API usage matches API_CONTRACT.md,
+  check tests run, approve or request changes with concrete comments.
+- **Done when:** no frontend PR waits more than ~2 hours for your review.
+
+### Step 31 · Final full run on `dev`
+- **Do:** `git checkout dev && git pull`; backend: Ruff + full tests on SQLite and PostgreSQL; frontend:
+  `npm ci && npm run lint && npm run test`; click through the whole app once (login → upload → planner).
+- **Done when:** everything green; any failure is fixed via PR before continuing.
+
+### Step 32 · Merge `dev` → `main` and tag
+- **Do:**
+  1. PR `dev` → `main`, title `Release D4`, 1 approval, merge (merge commit, not squash).
+  2. `git checkout main && git pull && git tag -a v0.4-d4 -m "Assignment 4 submission" && git push origin v0.4-d4`.
+  3. Share the tag URL `https://github.com/ayldzli/UCPERT/tree/v0.4-d4` with the team.
+- **Done when:** tag visible on GitHub.
+

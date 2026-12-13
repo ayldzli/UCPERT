@@ -1,0 +1,241 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- UCPERT D4 report source. Edit this file directly, then open it in Chrome and Print > Save as PDF (A4, background graphics on). Images live in ../d4_evidence/. --><title>UCPERT D4 TPI</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #191919; }
+h1 { font-size: 20pt; margin: 0 0 4px; }
+h2 { font-size: 14pt; border-bottom: 2px solid #257de0; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 16px 0 6px; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9pt; }
+th, td { border: 1px solid #cfd6de; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eef4fb; }
+tr { page-break-inside: avoid; }
+table.tc td:nth-child(1) { white-space: nowrap; font-weight: bold; }
+table.tc { font-size: 8.4pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-radius: 4px; padding: 8px 10px; font-size: 8.1pt; line-height: 1.35; white-space: pre-wrap; page-break-inside: avoid; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.92em; }
+figure { margin: 10px 0 14px; page-break-inside: avoid; text-align: center; }
+figure img { border: 1px solid #dde3ea; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 4px; }
+.meta td { border: none; padding: 2px 8px 2px 0; font-size: 10pt; }
+.box { background: #f2f8ff; border-left: 4px solid #257de0; padding: 8px 12px; margin: 10px 0; }
+.comp { page-break-inside: avoid; }
+.pb { page-break-before: always; }
+.pass { color: #0a7a1c; font-weight: bold; }
+</style></head><body>
+
+<h1>UCPERT – Test Plan and Implementation (D4)</h1>
+<div style="font-size:11pt;color:#444;margin-bottom:10px">YZM2021 Principles of Software Engineering · Assignment 4</div>
+<table class="meta">
+<tr><td><b>Project</b></td><td>UCPERT – University Course Planner</td></tr>
+<tr><td><b>Team</b></td><td>@yusufabdblr · @egeerdgrl · @ayldzli</td></tr>
+<tr><td><b>Version / Date</b></td><td>1.0 · 16 December 2026</td></tr>
+<tr><td><b>Repository</b></td><td>https://github.com/ayldzli/UCPERT (backend tests in <code>backend/tests/</code>, load test in <code>backend/performance/</code>)</td></tr>
+</table>
+
+<div class="box"><b>Summary.</b> 135 automated tests (78 unit, 57 API) pass on both SQLite and PostgreSQL 16 with
+<b>97 % line coverage</b> of the backend. Six components are unit-tested and 13 endpoint groups are API-tested. A Locust load test of the
+conflict-check endpoint met the target: <b>p95 56 ms at 50 concurrent users</b> (target &lt; 200 ms) and
+99 ms at 100 users, with 0 errors in 9,151 requests. Testing found 10 defects; 9 are fixed with regression tests, and 1 is still open.</div>
+
+<h2>1. Introduction</h2>
+<h3>1.1 Purpose</h3>
+<p>This testing effort checks that the first release of UCPERT behaves as specified in the SRS (D2) and as designed in the SDD (D3).
+It focuses on the requirements a wrong answer would hurt most: time-conflict detection (D1 success criterion: 100 % accurate), prerequisite
+checking, curriculum validation, and access control over students' private plans. It also measures the
+response-time target NFR-PER-01 (conflict queries under 200 ms).</p>
+<h3>1.2 Scope</h3>
+<p><b>In scope (executed):</b> the FastAPI backend – Auth &amp; Access Service, Curriculum Service (JSON/PDF parser and validator), Catalogue Service,
+Conflict Engine with alternative sections, Prerequisite Validator, Elective Recommender, Sharing Service, and the PostgreSQL data layer.</p>
+<p><b>In scope (planned, not yet executable):</b> the Next.js frontend. It is not built yet, so its test cases (TC-31 to TC-33) are written below
+and will be automated with Playwright once the pages exist.</p>
+<p><b>Out of scope:</b> integration with official university automation and automatic course registration (SRS "Won't have"), graduation auditing,
+HTTPS/TLS configuration of the deployment server (NFR-SEC-05, checked at deployment), and cross-browser testing (NFR-COM-03, frontend phase).</p>
+<h3>1.3 Tools Used</h3>
+<table class=""><thead><tr><th>Purpose</th><th>Tool</th></tr></thead><tbody><tr><td>Unit &amp; API test runner</td><td>pytest 9.1, pytest-cov (coverage)</td></tr><tr><td>Mocking</td><td>unittest.mock (MagicMock, side_effect), SimpleNamespace stand-ins</td></tr><tr><td>API client</td><td>FastAPI TestClient (httpx) – real HTTP requests through routing, validation and error handlers</td></tr><tr><td>Databases</td><td>SQLite in-memory (default, per test) and PostgreSQL 16 test database</td></tr><tr><td>Load testing</td><td>Locust 2.48 (headless, CSV history), Uvicorn with 2 workers, PostgreSQL 16</td></tr><tr><td>Charts / fixtures</td><td>matplotlib (performance graphs), ReportLab (generates PDF curricula inside tests)</td></tr><tr><td>CI</td><td>GitHub Actions workflow <code>.github/workflows/backend-tests.yml</code> runs all tests on SQLite and PostgreSQL for every PR</td></tr></tbody></table>
+<h3>1.4 References</h3>
+<ul>
+<li>UCPERT Software Development Plan (D1) – <code>docs/UCPERT_D1_SDP.pdf</code></li>
+<li>UCPERT Software Requirements Specification (D2) v1.0, 10 Nov 2026 – https://github.com/ayldzli/UCPERT</li>
+<li>UCPERT Software Design Document (D3) v1.0, 02 Dec 2026 – https://github.com/ayldzli/UCPERT</li>
+<li>Test code: <code>backend/tests/</code> · Load test: <code>backend/performance/locustfile.py</code> · Raw logs: <code>docs/d4_evidence/</code></li>
+</ul>
+
+<h2>2. Test Strategy</h2>
+<h3>2.1 Unit Testing Strategy</h3>
+<p><b>Approach.</b> The business rules are written as plain Python functions and classes in <code>app/services/</code>, separate from the HTTP routers and the database
+(NFR-MAI-01). The conflict engine, prerequisite validator and elective recommender take simple dataclasses as input. This means each rule can be tested on its own with
+small, readable inputs. Tests follow Arrange–Act–Assert. Boundary cases go into parametrized tables (e.g. six overlap boundaries, ten grade/minimum pairs).
+Every component is tested for the success path, validation errors and, where it touches storage, database errors.</p>
+<p><b>Mocking.</b> Services that need storage receive their repositories through the constructor (<code>AuthService(users, sessions)</code>), and the
+tests pass in <code>MagicMock</code> objects. Database failures are forced with <code>side_effect = OperationalError(...)</code> to check that the
+user gets a clear 503 message and that a failed save rolls back without erasing earlier data (NFR-REL-04). UCPERT has no external API in this release,
+so the file parser is the only other boundary. Test PDFs are generated in memory with ReportLab, so no binary fixtures are needed.</p>
+<p><b>Coverage goal.</b> At least <b>80 % line coverage</b> overall, enforced in CI with <code>--cov-fail-under=80</code>, and 100 % for the
+conflict engine and prerequisite validator, because NFR-MAI-03 requires documented tests for that logic. <b>Achieved: 97 % overall; 100 % for both.</b></p>
+<h3>2.2 Integration / API Testing Strategy</h3>
+<p><b>Approach.</b> API tests send real HTTP requests through FastAPI's TestClient: routing, request validation, authentication dependencies, services and SQL all run.
+Each test registers its own users and uploads the sample curriculum (<code>tests/fixtures/sample_curriculum.json</code>, built from the courses in the
+design mock-up). For each endpoint the tests check the valid request, missing/invalid input (400), unauthenticated (401), wrong user (403), not found (404)
+and business-rule conflicts (409), and they check the response body as well as the status code.</p>
+<p><b>Environment.</b> By default each test gets a fresh <b>in-memory SQLite</b> database (fast and fully isolated). The same suite is also run against
+a real <b>PostgreSQL 16 test database</b> by setting <code>TEST_DATABASE_URL</code>. This second run found BUG-08, which SQLite could not show.</p>
+<h3>2.3 Performance Testing Strategy</h3>
+<p><b>Target.</b> <code>GET /plans/{id}/conflicts</code>, the critical read path behind the weekly planner (NFR-PER-01, SDD SD-2). The load mix also
+includes the timetable, catalogue search and a write that triggers the conflict engine (<code>POST /plans/{id}/sections</code> on a clashing section, expected 409).</p>
+<p><b>Success criteria.</b> At 50 concurrent users: p95 &lt; 200 ms for the conflicts endpoint and error rate &lt; 1 %. 75 and 100 users are run as a stress step to see where it degrades.</p>
+
+<h2>3. Test Cases</h2>
+<p>The cases cover the whole first release, including frontend cases that will run once the UI exists. The last column shows how each case is checked.</p>
+<table class="tc"><thead><tr><th>ID</th><th>Feature</th><th>Scenario</th><th>Steps</th><th>Expected Result</th><th>Executed by</th></tr></thead><tbody><tr><td>TC-01</td><td>Auth</td><td>Register with valid details</td><td>1. POST /auth/register with email, password (≥8), full name<br>2. Read response</td><td>201 Created; account returned without password/hash</td><td>Auto (API)</td></tr><tr><td>TC-02</td><td>Auth</td><td>Register with missing / invalid fields</td><td>1. Omit password and name, or send bad email & 3-char password</td><td>400; each bad field listed with a message</td><td>Auto (API, unit)</td></tr><tr><td>TC-03</td><td>Auth</td><td>Register with an email that already exists</td><td>1. Register ece@…<br>2. Register ECE@… again</td><td>409 Conflict; no second account</td><td>Auto (API, unit)</td></tr><tr><td>TC-04</td><td>Auth</td><td>Login with valid credentials</td><td>1. POST /auth/login with valid email/password</td><td>200; bearer token returned; session stored</td><td>Auto (API, unit)</td></tr><tr><td>TC-05</td><td>Auth</td><td>Login with wrong password / unknown email</td><td>1. POST /auth/login with wrong password<br>2. Repeat with unknown email</td><td>401 with identical message in both cases (no account enumeration)</td><td>Auto (API, unit)</td></tr><tr><td>TC-06</td><td>Auth</td><td>Logout ends session</td><td>1. Log in, call /auth/me<br>2. POST /auth/logout<br>3. Call /auth/me again</td><td>204, then 401 on the protected page</td><td>Auto (API)</td></tr><tr><td>TC-07</td><td>Security</td><td>Protected endpoint without / with fake token</td><td>1. GET /courses with no header<br>2. With 'Bearer made-up'</td><td>401 both times</td><td>Auto (API)</td></tr><tr><td>TC-08</td><td>Security</td><td>Password stored as one-way hash</td><td>1. Register<br>2. Inspect stored hash</td><td>PBKDF2-SHA256 string, unique salt, never plain text</td><td>Auto (unit)</td></tr><tr><td>TC-09</td><td>Curriculum</td><td>Upload valid JSON curriculum</td><td>1. Log in<br>2. Upload sample_curriculum.json</td><td>201; 12 courses, status active</td><td>Auto (API, unit)</td></tr><tr><td>TC-10</td><td>Curriculum</td><td>Upload valid PDF curriculum</td><td>1. Upload PDF in UCPERT row layout</td><td>201; format PDF; sections & times parsed</td><td>Auto (API, unit)</td></tr><tr><td>TC-11</td><td>Curriculum</td><td>Upload unsupported file type</td><td>1. Upload plan.xlsx</td><td>415; message lists .json/.pdf</td><td>Auto (API, unit)</td></tr><tr><td>TC-12</td><td>Curriculum</td><td>Upload file with missing/invalid data</td><td>1. Upload valid curriculum<br>2. Upload one with empty title, bad time, start ≥ end, duplicate code</td><td>400; every problem listed with its path (e.g. courses[2].sections[0].meetings[0].start); previous curriculum still active</td><td>Auto (API, unit)</td></tr><tr><td>TC-13</td><td>Curriculum</td><td>Re-upload supersedes old curriculum</td><td>1. Upload A<br>2. Upload B<br>3. Open catalogue</td><td>Only courses from B are listed</td><td>Auto (API)</td></tr><tr><td>TC-14</td><td>Catalogue</td><td>View catalogue</td><td>1. Upload curriculum<br>2. GET /courses</td><td>Courses with code, title, credits, sections, meeting times, seats</td><td>Auto (API)</td></tr><tr><td>TC-15</td><td>Catalogue</td><td>Search by code or name</td><td>1. Search 'cs201', 'CS 20', 'psych'</td><td>Matching courses only</td><td>Auto (API)</td></tr><tr><td>TC-16</td><td>Catalogue</td><td>Search with no matches / wildcard characters</td><td>1. Search 'astrophysics'<br>2. Search '%' and '_'</td><td>0 results and a no-results message</td><td>Auto (API)</td></tr><tr><td>TC-17</td><td>Plan</td><td>Add a course section</td><td>1. Create plan<br>2. Add CS201-01</td><td>201; timetable shows MON/WED/FRI; status valid_draft</td><td>Auto (API)</td></tr><tr><td>TC-18</td><td>Plan</td><td>Add the same section / a second section of the same course</td><td>1. Add CS201-01 twice<br>2. Add PSY101-01 then PSY101-02</td><td>409 with explanation; plan unchanged</td><td>Auto (API)</td></tr><tr><td>TC-19</td><td>Conflicts</td><td>Add an overlapping section</td><td>1. Add MATH221 (Tu/Th 10:00–11:00)<br>2. Add PSY101-01 (Tu/Th 10:30–11:45)</td><td>409; conflicts on TUE and THU 10:30–11:00; alternative PSY101-02 offered</td><td>Auto (API, unit)</td></tr><tr><td>TC-20</td><td>Conflicts</td><td>Back-to-back classes</td><td>1. Plan a class ending 11:00 and one starting 11:00</td><td>No conflict reported</td><td>Auto (unit)</td></tr><tr><td>TC-21</td><td>Conflicts</td><td>Missing meeting times</td><td>1. Add HIST120 (no times)<br>2. GET /plans/{id}/conflicts</td><td>No conflicts but conflict_free = false and section marked 'time unavailable'</td><td>Auto (API, unit)</td></tr><tr><td>TC-22</td><td>Plan</td><td>Remove a section</td><td>1. Force-add a clashing section<br>2. DELETE it</td><td>204; conflicts cleared; status back to valid_draft</td><td>Auto (API)</td></tr><tr><td>TC-23</td><td>Conflicts</td><td>Find alternative section</td><td>1. GET /plans/{id}/sections/{id}/alternatives</td><td>Non-clashing sections with seats; message if none</td><td>Auto (API, unit)</td></tr><tr><td>TC-24</td><td>Prerequisites</td><td>Unmet prerequisite warning</td><td>1. Add CS341 (needs CS201, MATH221) without CS201<br>2. GET /plans/{id}/prerequisites</td><td>Warnings naming each missing course; grade-too-low shows actual grade</td><td>Auto (API, unit)</td></tr><tr><td>TC-25</td><td>Electives</td><td>Rule-based elective suggestions</td><td>1. GET /recommendations/electives?interests=ai&amp;plan_id=…</td><td>Eligible electives only (prereqs met, fits timetable, seats); ranked with reasons</td><td>Auto (API, unit)</td></tr><tr><td>TC-26</td><td>Electives</td><td>Suggestions without elective data</td><td>1. Upload curriculum with no electives<br>2. Request suggestions</td><td>available = false and an explanation</td><td>Auto (API, unit)</td></tr><tr><td>TC-27</td><td>Access</td><td>Another student's plan</td><td>1. Student B opens / edits Student A's plan</td><td>403 Forbidden</td><td>Auto (API, unit)</td></tr><tr><td>TC-28</td><td>Advisor</td><td>Share plan and review</td><td>1. Student shares plan with advisor email<br>2. Advisor opens /shared/{token}<br>3. Advisor submits review</td><td>201 token; advisor sees timetable, conflicts, warnings; status reviewed</td><td>Auto (API)</td></tr><tr><td>TC-29</td><td>Advisor</td><td>Wrong advisor / revoked link</td><td>1. Other advisor opens token<br>2. Student revokes; advisor opens</td><td>403, then 404</td><td>Auto (API)</td></tr><tr><td>TC-30</td><td>Performance</td><td>Conflict check under load</td><td>1. Seed 60 students<br>2. Locust 10→100 users</td><td>p95 &lt; 200 ms at 50 users, error rate &lt; 1 %</td><td>Locust</td></tr><tr><td>TC-31</td><td>UI</td><td>Weekly timetable highlights conflicts in red</td><td>1. Open planner with a clashing plan</td><td>Clashing blocks red; 'Conflict details' banner (NFR-USA-02)</td><td>Planned (Playwright, frontend)</td></tr><tr><td>TC-32</td><td>UI</td><td>Responsive layout on mobile</td><td>1. Open planner at 390×844 viewport</td><td>All planning actions reachable without horizontal scroll (NFR-COM-02)</td><td>Planned (Playwright, frontend)</td></tr><tr><td>TC-33</td><td>UI</td><td>Upload flow with visible navigation</td><td>1. New user logs in<br>2. Uploads file from navigation</td><td>Confirmation or clear error shown (NFR-USA-04)</td><td>Planned (manual usability)</td></tr></tbody></table>
+
+<h2 class="pb">4. Test Implementation</h2>
+<p>Source code: <code>https://github.com/ayldzli/UCPERT/tree/main/backend/tests</code>. Run everything with <code>cd backend &amp;&amp; python -m pytest</code>.</p>
+<h3>4.1 Unit Tests (6 components, 78 tests)</h3>
+<div class="comp"><h3>Component: ConflictEngine</h3>
+<p><b>File:</b> <code>app/services/conflict_engine.py</code> · <b>Tests:</b> 14</p>
+<p><b>Scenarios tested:</b> Overlap boundaries (partial, nested, identical, back-to-back, one-minute gap, different day) as a parametrized table; exact overlap interval and message; disjoint schedule; three-way clash reports every pair; missing times never count as conflict-free (NFR-REL-01); alternatives exclude clashing, full and untimed sections; speed check (100 runs of a 12-section week, each &lt; 200 ms).</p>
+<p><b>Isolation:</b> None needed: the engine is pure functions over dataclasses, so tests build input directly.</p>
+<pre><code>def test_detects_conflict_and_reports_overlap_interval():
+    # Arrange - MATH221 and PSY101-01 from the UCPERT design idea
+    math = sec(1, &quot;MATH221&quot;, &quot;01&quot;, (&quot;TUE&quot;, &quot;10:00&quot;, &quot;11:00&quot;), (&quot;THU&quot;, &quot;10:00&quot;, &quot;11:00&quot;))
+    psy = sec(2, &quot;PSY101&quot;, &quot;01&quot;, (&quot;TUE&quot;, &quot;10:30&quot;, &quot;11:45&quot;), (&quot;THU&quot;, &quot;10:30&quot;, &quot;11:45&quot;))
+    cs = sec(3, &quot;CS201&quot;, &quot;01&quot;, (&quot;MON&quot;, &quot;09:00&quot;, &quot;09:50&quot;))
+    # Act
+    result = detect_conflicts([math, psy, cs])
+    # Assert - one conflict per overlapping meeting day, with the exact interval
+    assert [c.day for c in result.conflicts] == [&quot;TUE&quot;, &quot;THU&quot;]
+    first = result.conflicts[0].to_dict()
+    assert (first[&quot;overlap_start&quot;], first[&quot;overlap_end&quot;]) == (&quot;10:30&quot;, &quot;11:00&quot;)
+    assert not result.is_conflict_free</code></pre></div><div class="comp"><h3>Component: AuthService + password hashing</h3>
+<p><b>File:</b> <code>app/services/auth_service.py, security.py</code> · <b>Tests:</b> 21</p>
+<p><b>Scenarios tested:</b> Success (register normalises email and hashes password; login creates a session with the right expiry); validation error (every bad field listed); email already exists; wrong password and unknown email give the same message; expired / revoked / unknown session rejected; logout revokes; <b>database error</b> during register and login becomes a 503 ServiceUnavailable; malformed stored hashes rejected; unique salts.</p>
+<p><b>Isolation:</b> UserRepository and SessionRepository are replaced with <code>unittest.mock.MagicMock</code>; database failures are simulated with <code>side_effect = OperationalError(...)</code>.</p>
+<pre><code>def test_register_fails_if_email_already_exists(service, users):
+    # Arrange - mock the repository to return an existing user
+    users.get_by_email.return_value = SimpleNamespace(id=1, email=&quot;ece@std.yildiz.edu.tr&quot;)
+    # Act / Assert
+    with pytest.raises(Conflict, match=&quot;already exists&quot;):
+        service.register(&quot;ece@std.yildiz.edu.tr&quot;, &quot;Secret123!&quot;, &quot;Ece&quot;)
+    users.add.assert_not_called()
+
+def test_register_database_error_becomes_service_unavailable(service, users):
+    users.add.side_effect = OperationalError(&quot;INSERT&quot;, {}, Exception(&quot;connection lost&quot;))
+    with pytest.raises(ServiceUnavailable):
+        service.register(&quot;ece@std.yildiz.edu.tr&quot;, &quot;Secret123!&quot;, &quot;Ece&quot;)</code></pre></div><div class="comp"><h3>Component: Curriculum parser / validator</h3>
+<p><b>File:</b> <code>app/services/curriculum_parser.py</code> · <b>Tests:</b> 14</p>
+<p><b>Scenarios tested:</b> Valid JSON normalised; valid PDF (generated with ReportLab in the test) parsed into courses, sections and meetings; unsupported types (.xlsx, .txt, .png); empty file; malformed JSON; corrupt PDF; PDF with a bad time; PDF without course rows; seven simultaneous errors each reported with its exact location; bad completed-course grade.</p>
+<p><b>Isolation:</b> No database. PDFs are generated in memory so the test has no binary fixture files.</p>
+<pre><code>def test_reports_every_problem_with_its_location(sample_curriculum):
+    # Arrange - break several things at once
+    doc = copy.deepcopy(sample_curriculum)
+    doc[&quot;courses&quot;][0][&quot;title&quot;] = &quot;&quot;
+    doc[&quot;courses&quot;][2][&quot;sections&quot;][0][&quot;meetings&quot;][0][&quot;start&quot;] = &quot;25:00&quot;
+    doc[&quot;courses&quot;][3][&quot;sections&quot;][0][&quot;meetings&quot;][0].update(start=&quot;11:00&quot;, end=&quot;10:00&quot;)
+    doc[&quot;courses&quot;].append(copy.deepcopy(doc[&quot;courses&quot;][6]))   # duplicate CS341
+    # Act
+    with pytest.raises(ValidationFailed) as e:
+        validate_curriculum(doc)
+    # Assert - each error points at the exact field so the student can fix the file
+    assert {&quot;courses[0].title&quot;, &quot;courses[2].sections[0].meetings[0].start&quot;,
+            &quot;courses[3].sections[0].meetings[0]&quot;, &quot;courses[12].code&quot;} &lt;= fields(e)</code></pre></div><div class="comp"><h3>Component: PrerequisiteValidator</h3>
+<p><b>File:</b> <code>app/services/prerequisite_validator.py</code> · <b>Tests:</b> 16</p>
+<p><b>Scenarios tested:</b> Full Turkish letter-grade scale table (AA…FF, unknown grade, FD/FF fail even when minimum is FF); all met; course not taken; grade below a stricter minimum shows the actual grade; no prerequisites; warnings across a whole plan sorted by course; best grade kept when a course was repeated.</p>
+<p><b>Isolation:</b> None needed: history is passed in as a dictionary.</p>
+<pre><code>def test_reports_grade_below_minimum_with_actual_grade():
+    unmet = check_course(&quot;CS341&quot;, [Requirement(&quot;MATH221&quot;, &quot;CC&quot;)], {&quot;MATH221&quot;: &quot;DD&quot;})
+    assert unmet[0].reason == &quot;grade_too_low&quot;
+    assert unmet[0].actual_grade == &quot;DD&quot;
+    assert &quot;at least CC&quot; in unmet[0].to_dict()[&quot;message&quot;]</code></pre></div><div class="comp"><h3>Component: ElectiveRecommender</h3>
+<p><b>File:</b> <code>app/services/elective_recommender.py</code> · <b>Tests:</b> 7</p>
+<p><b>Scenarios tested:</b> Insufficient data; one call that must filter out an unmet-prerequisite course, a clashing course, a full course and an already-passed course; ranking by interest + prerequisite chain with reasons; course already in plan not suggested; untimed course suggested with a note; failed course can be suggested again; limit.</p>
+<p><b>Isolation:</b> Candidates and plan are plain dataclasses, so the recommender is tested without the catalogue or database.</p>
+<pre><code>def test_excludes_completed_unmet_prereq_clashing_and_full_courses():
+    # Arrange
+    plan = [section(1, &quot;MATH221&quot;, (&quot;TUE&quot;, &quot;10:00&quot;, &quot;11:00&quot;))]
+    candidates = [
+        elective(&quot;CS318&quot;, &quot;ai&quot;, prereqs=[&quot;CS112&quot;]),                               # eligible
+        elective(&quot;CS341&quot;, &quot;ai&quot;, prereqs=[&quot;CS201&quot;], sid=11),                        # prereq unmet
+        elective(&quot;PSY101&quot;, &quot;social&quot;, slots=[(&quot;TUE&quot;, &quot;10:30&quot;, &quot;11:45&quot;)], sid=12),   # clashes
+        elective(&quot;ART105&quot;, &quot;arts&quot;, seats=0, sid=13),                               # full
+        elective(&quot;CS101&quot;, &quot;core&quot;, sid=14),                                         # already passed
+    ]
+    # Act / Assert
+    assert [s.code for s in recommend(candidates, HISTORY, plan)] == [&quot;CS318&quot;]</code></pre></div><div class="comp"><h3>Component: PlanService &amp; CatalogueService</h3>
+<p><b>File:</b> <code>app/services/plan_service.py, catalogue_service.py</code> · <b>Tests:</b> 6</p>
+<p><b>Scenarios tested:</b> DraftPlan state machine (Empty → Valid Draft → Has Conflicts → Valid Draft, SDD SM-1); timetable grouping, conflict flags and credit total; other student's plan → Forbidden; plan not found; <b>database error while saving a curriculum rolls back</b> and keeps the old data (NFR-REL-04); catalogue before any upload.</p>
+<p><b>Isolation:</b> The SQLAlchemy session is a MagicMock whose <code>commit</code> raises <code>OperationalError</code>; ORM rows are SimpleNamespace stand-ins.</p>
+<pre><code>def test_store_curriculum_rolls_back_on_database_error():
+    # Arrange - commit fails half-way
+    db = MagicMock()
+    db.query.return_value.filter_by.return_value = []
+    db.commit.side_effect = OperationalError(&quot;COMMIT&quot;, {}, Exception(&quot;disk full&quot;))
+    user = SimpleNamespace(id=1, completed_courses=[])
+    # Act / Assert
+    with pytest.raises(ServiceUnavailable, match=&quot;previous data is unchanged&quot;):
+        cat.store_curriculum(db, user, &quot;c.json&quot;, &quot;JSON&quot;, data)
+    db.rollback.assert_called_once()</code></pre></div>
+
+<h3 class="pb">4.2 Integration / API Tests (13 endpoint groups, 57 tests)</h3>
+<table class=""><thead><tr><th>Endpoint</th><th>Scenarios verified (status code + body)</th></tr></thead><tbody><tr><td>POST /auth/register</td><td>201 valid · 400 missing fields · 400 invalid values · 409 duplicate email</td></tr><tr><td>POST /auth/login</td><td>200 token · 401 wrong password</td></tr><tr><td>POST /auth/logout, GET /auth/me</td><td>204 then 401 on reuse · 401 no token / fake token</td></tr><tr><td>POST /curriculum/upload</td><td>201 JSON · 201 PDF · 415 unsupported type · 400 missing fields (old data kept) · 400 no file · 401 not logged in · re-upload supersedes</td></tr><tr><td>GET /courses?q=</td><td>200 list with sections · search by code/name (4 cases) · no-results message · 404 before upload · isolation between students</td></tr><tr><td>POST /plans, GET /plans/{id}</td><td>201 created · 400 missing/blank semester · 403 other student</td></tr><tr><td>POST /plans/{id}/sections</td><td>201 added · 409 conflict + details + alternatives · 201 force → has_conflicts · 409 duplicate · 409 same course · 404 unknown section · 404 section from another student's curriculum · 403 other student</td></tr><tr><td>DELETE /plans/{id}/sections/{sid}</td><td>204 removed, conflicts recomputed · 404 not in plan</td></tr><tr><td>GET /plans/{id}/conflicts</td><td>conflict list · missing times flagged, conflict_free=false · 403 other student</td></tr><tr><td>GET /plans/{id}/sections/{sid}/alternatives</td><td>alternatives listed · none available message</td></tr><tr><td>GET /plans/{id}/prerequisites</td><td>unmet warnings per missing course</td></tr><tr><td>GET /recommendations/electives</td><td>200 ranked suggestions · clash-aware · unavailable without electives · 401</td></tr><tr><td>POST /plans/{id}/share, GET /shared/{token}, POST …/review, DELETE …/share/{token}</td><td>full share→view→review flow · 403 other advisor · 403 student · 404 after revoke · 400 empty plan · 404 unknown advisor · 403 advisor on student endpoint</td></tr></tbody></table>
+<p>Example – a conflicting section is rejected with the details a student needs (TC-19):</p>
+<pre><code>def test_add_conflicting_section_returns_409_with_details_and_alternative(api, student, plan):
+    # Arrange
+    api.add(student, plan, api.section_id(student, &quot;MATH221&quot;))
+    # Act
+    r = api.add(student, plan, api.section_id(student, &quot;PSY101&quot;, &quot;01&quot;))
+    # Assert
+    assert r.status_code == 409
+    details = r.json()[&quot;details&quot;]
+    assert {(c[&quot;day&quot;], c[&quot;overlap_start&quot;], c[&quot;overlap_end&quot;]) for c in details[&quot;conflicts&quot;]} == {
+        (&quot;TUE&quot;, &quot;10:30&quot;, &quot;11:00&quot;), (&quot;THU&quot;, &quot;10:30&quot;, &quot;11:00&quot;)}
+    assert [a[&quot;section&quot;] for a in details[&quot;alternatives&quot;]] == [&quot;02&quot;]</code></pre>
+<p>Example – a student cannot see or edit another student's plan (FR-04, NFR-SEC-02):</p>
+<pre><code>def test_other_student_cannot_read_or_edit_plan(api, client, student, plan, sample_curriculum):
+    other = api.headers_for(email=&quot;mert@std.yildiz.edu.tr&quot;)
+    api.upload_json(other, sample_curriculum)
+    assert client.get(f&quot;/plans/{plan}&quot;, headers=other).status_code == 403
+    assert client.get(f&quot;/plans/{plan}/conflicts&quot;, headers=other).status_code == 403
+    assert api.add(other, plan, api.section_id(other, &quot;CS201&quot;)).status_code == 403</code></pre>
+<p>Evidence: terminal output in section 5.1 and <code>docs/d4_evidence/integration_tests_sqlite.log</code>.</p>
+
+<h3>4.3 Performance Test (1 critical flow)</h3>
+<ul>
+<li><b>Tool:</b> Locust 2.48 – script <code>backend/performance/locustfile.py</code>; data seeding <code>seed_perf_data.py</code>; charts <code>plot_results.py</code>.</li>
+<li><b>Data:</b> 60 seeded students, each with the 12-course curriculum and a 6-course plan containing a real conflict (MATH221 / PSY101), so the engine does real work.</li>
+<li><b>Scenario:</b> each virtual user logs in once, then repeats: check conflicts (weight 6), view timetable (2), search catalogue (1), try to add a clashing section (1, expects 409); think time 0.5–1.5 s.
+Step load: 10 → 25 → 50 (60 s, target) → 75 → 100 users, 3 minutes in total.</li>
+<li><b>Environment:</b> one Linux VM with 2 vCPU, Python 3.13, Uvicorn with 2 workers, PostgreSQL 16 on the same machine, and Locust also on that machine.
+This is harsher than production, because the load generator takes CPU away from the server.</li>
+</ul>
+<table class=""><thead><tr><th>Concurrent users</th><th>Total throughput (req/s)</th><th>Conflicts p50 (ms)</th><th>Conflicts p95 – typical (ms)</th><th>Conflicts p95 – worst 10 s (ms)</th><th>Errors</th></tr></thead><tbody><tr><td>10</td><td>9.8</td><td>18</td><td>25</td><td>26</td><td>0 %</td></tr><tr><td>25</td><td>24.9</td><td>18</td><td>29</td><td>31</td><td>0 %</td></tr><tr><td>50</td><td>48.8</td><td>20</td><td>39</td><td>56</td><td>0 %</td></tr><tr><td>75</td><td>73.4</td><td>25</td><td>59</td><td>65</td><td>0 %</td></tr><tr><td>100</td><td>96.0</td><td>34</td><td>90</td><td>99</td><td>0 %</td></tr></tbody></table>
+<p><b>Whole run, conflicts endpoint:</b> 5,343 requests, average 32 ms, median 23 ms, p95 80 ms, p99 170 ms, max 336 ms, 0 failures.
+<b>All endpoints:</b> 9,151 requests, 50.7 req/s average, 0.00 % error rate. <span class="pass">Result: PASS</span> – at 50 users, p95 is 56 ms
+against a 200 ms target, and even at 100 users it stays at 99 ms. The steady-state windows exclude the first 10 s of each step.
+During those first seconds, p95 briefly reached ~190 ms while new users were logging in (see Fig. 2 and BUG-10).</p>
+
+<h2 class="pb">5. Test Execution Report</h2>
+<table class=""><thead><tr><th>Suite</th><th>Tests</th><th>Passed</th><th>Failed</th><th>Database</th><th>Time</th></tr></thead><tbody><tr><td>Unit tests</td><td>78</td><td>78</td><td>0</td><td>none (mocked)</td><td>0.3 s</td></tr><tr><td>API / integration tests</td><td>57</td><td>57</td><td>0</td><td>SQLite in-memory</td><td>7.1 s</td></tr><tr><td>Full suite + coverage</td><td>135</td><td>135</td><td>0</td><td>PostgreSQL 16</td><td>19.3 s</td></tr><tr><td>Load test (Locust)</td><td>9,151 requests</td><td>9,151</td><td>0</td><td>PostgreSQL 16</td><td>180 s</td></tr></tbody></table>
+<p><b>Coverage:</b> 97 % of 1,010 statements in <code>app/</code>; conflict engine, prerequisite validator, elective recommender, security, models and plan/auth routers at 100 %.</p>
+<h3>5.1 Automated Test Logs</h3>
+<figure><img src="../d4_evidence/term_unit_1.png" style="width:100%"><figcaption>Fig. A1 – Unit tests (part 1 of 2): python -m pytest tests/unit -v</figcaption></figure>
+<figure><img src="../d4_evidence/term_unit_2.png" style="width:100%"><figcaption>Fig. A2 – Unit tests (part 2 of 2): 78 passed</figcaption></figure>
+<figure><img src="../d4_evidence/term_integration_1.png" style="width:100%"><figcaption>Fig. A3 – API tests (part 1 of 2): python -m pytest tests/integration -v</figcaption></figure>
+<figure><img src="../d4_evidence/term_integration_2.png" style="width:100%"><figcaption>Fig. A4 – API tests (part 2 of 2), including regression tests for BUG-03…07: 57 passed</figcaption></figure>
+<figure><img src="../d4_evidence/term_coverage_postgres.png" style="width:88%"><figcaption>Fig. A5 – Full suite on PostgreSQL 16 with coverage: 135 passed, 97 % coverage</figcaption></figure>
+
+<h3>5.2 Performance Graphs</h3>
+<figure><img src="../d4_evidence/response_time_vs_users.png" style="width:100%"><figcaption>Fig. 1 – Conflicts endpoint response time vs. concurrent users (Locust, steady state of each step)</figcaption></figure>
+<figure><img src="../d4_evidence/timeline.png" style="width:100%"><figcaption>Fig. 2 – Load profile (top) and rolling p50/p95 (bottom) over the run; spikes line up with user ramp-ups (login hashing)</figcaption></figure>
+<figure><img src="../d4_evidence/term_locust.png" style="width:100%"><figcaption>Fig. 3 – Locust end-of-run summary (all endpoints)</figcaption></figure>
+
+<h3>5.3 Defect Report</h3>
+<table class=""><thead><tr><th>Bug ID</th><th>Description</th><th>Severity</th><th>Status</th></tr></thead><tbody><tr><td>BUG-01</td><td><code>backend/models.py</code> (existing repo) does not import: <code>from sqlalchemy import Column, …, ForeignKey, </code> ends in a trailing comma → <i>SyntaxError</i>. The backend could not start, so no endpoint could be tested.</td><td>High</td><td>Fixed – models rewritten in <code>app/models.py</code> to match SDD class diagrams</td></tr><tr><td>BUG-02</td><td><code>backend/database.py</code> hard-codes the PostgreSQL user and password in source control.</td><td>Medium (security)</td><td>Fixed – URL read from <code>DATABASE_URL</code> env var; <code>.env</code> git-ignored</td></tr><tr><td>BUG-03</td><td>Curriculum upload accepted <code>"prerequisites": "CS101"</code> (a string instead of a list) and silently created prerequisites C, S, 1, 0, 1 – students would get false 'unmet prerequisite' warnings.</td><td>High</td><td>Fixed – list type enforced; regression test</td></tr><tr><td>BUG-04</td><td>A meeting written as text (<code>"meetings": ["MON 9-10"]</code>) crashed the upload with <b>500 Internal Server Error</b>; a dict where a list was expected gave misleading per-character errors.</td><td>Medium</td><td>Fixed – type checks, clear 400 messages; regression tests</td></tr><tr><td>BUG-05</td><td><code>"seats": true</code> was accepted as a seat count (Python treats True as 1).</td><td>Low</td><td>Fixed</td></tr><tr><td>BUG-06</td><td>Searching for <code>%</code> or <code>_</code> returned every course because they are SQL LIKE wildcards.</td><td>Low</td><td>Fixed – wildcards escaped; regression test</td></tr><tr><td>BUG-07</td><td>A plan could be created with a blank semester (<code>"   "</code>).</td><td>Low</td><td>Fixed – 400 with field message</td></tr><tr><td>BUG-08</td><td>All 47 API tests errored on PostgreSQL: with SQLAlchemy 2.1 a <code>postgresql://</code> URL loads the psycopg 3 driver, but only psycopg2 was installed (<i>ModuleNotFoundError</i>). Passed on SQLite, so it was only found by running against the real database.</td><td>Medium</td><td>Fixed – <code>psycopg[binary]</code> in requirements, URLs use <code>postgresql+psycopg://</code></td></tr><tr><td>BUG-09</td><td>Design inconsistency: SDD SD-2 rejects an overlapping section, but SM-1 and the design mock-up show a plan in a 'Has Conflicts' state.</td><td>Low (docs)</td><td>Resolved – API returns 409 + alternatives by default; <code>force: true</code> adds it and the plan moves to has_conflicts. Update SDD</td></tr><tr><td>BUG-10</td><td>Under load, conflict-check p95 briefly rose to ~190 ms while new users were logging in (PBKDF2 hashing competes for CPU on 2 cores). Steady-state p95 stayed ≤ 99 ms.</td><td>Low (performance)</td><td>Open – consider login rate limiting / separate auth worker; re-test on deployment server</td></tr></tbody></table>
+<p>Each fixed code defect has a regression test named after its ID in <code>tests/integration/test_regressions.py</code>, so it cannot come back unnoticed.</p>
+
+<h2>6. Conclusion</h2>
+<p>The completed backend meets the testable first-release requirements: conflicts are found on exact boundaries (100 % of the 14 conflict-engine cases, including back-to-back and missing-time cases);
+invalid curricula are rejected with field-level messages and never replace good data; private plans are protected; and the conflict check is comfortably within
+its 200 ms budget at the target load. Next steps are to automate TC-31…TC-33 with Playwright when the Next.js planner is built, re-run the Locust script
+on the deployment server, and address BUG-10.</p>
+</body></html>

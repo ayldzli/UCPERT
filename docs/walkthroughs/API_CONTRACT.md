@@ -134,7 +134,7 @@ A failed upload **keeps the previous curriculum active**.
 
 Plan `status` values (SDD state machine SM-1): `empty`, `valid_draft`, `has_conflicts`, `shared`, `reviewed`.
 
-### `GET /plans` → 200 *(added in Backend Step 6)*
+### `GET /plans` → 200
 ```json
 [ { "id": 1, "semester": "Fall 2026", "status": "has_conflicts", "course_count": 4 } ]
 ```

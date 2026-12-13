@@ -20,6 +20,12 @@ class AddSectionIn(BaseModel):
     force: bool = False  # add even if it overlaps (plan moves to "has_conflicts")
 
 
+@router.get("")
+def list_plans(db: Session = Depends(get_db), user=Depends(current_student)):
+    return [{"id": p.id, "semester": p.semester, "status": p.status, "course_count": len(p.entries)}
+            for p in ps.list_plans(db, user)]
+
+
 @router.post("", status_code=201)
 def create(body: PlanIn, db: Session = Depends(get_db), user=Depends(current_student)):
     plan = ps.create_plan(db, user, body.semester)

@@ -3,6 +3,7 @@
 Run locally:  uvicorn app.main:app --reload   (from the backend/ folder)
 API docs:     http://localhost:8000/docs
 """
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,10 +17,10 @@ from app.services.errors import ServiceError
 
 
 def create_app(create_tables: bool = True) -> FastAPI:
-    app = FastAPI(title="UCPERT API", version="0.4.0",
-                  description="University Course Planner – first-release backend")
-    app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True,
-                       allow_methods=["*"], allow_headers=["*"])
+    app = FastAPI(title="UCPERT API", version="0.4.0", description="University Course Planner – first-release backend")
+    app.add_middleware(
+        CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
+    )
 
     @app.exception_handler(ServiceError)
     async def service_error(_: Request, exc: ServiceError):
@@ -32,15 +33,15 @@ def create_app(create_tables: bool = True) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def request_error(_: Request, exc: RequestValidationError):
         details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()]
-        return JSONResponse(status_code=400, content={"error": "Request is missing required fields.",
-                                                      "details": details})
+        return JSONResponse(
+            status_code=400, content={"error": "Request is missing required fields.", "details": details}
+        )
 
     @app.get("/health", tags=["meta"])
     def health():
         return {"status": "ok"}
 
-    for r in (auth.router, curriculum.router, courses.router, plans.router,
-              recommendations.router, sharing.router):
+    for r in (auth.router, curriculum.router, courses.router, plans.router, recommendations.router, sharing.router):
         app.include_router(r)
 
     if create_tables:

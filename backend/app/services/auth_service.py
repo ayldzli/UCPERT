@@ -3,6 +3,7 @@
 The service depends on two small repository objects so it can be unit tested with mocks,
 without a database.
 """
+
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -62,8 +63,15 @@ class AuthService:
         self.sessions = sessions
         self.ttl = timedelta(hours=ttl_hours)
 
-    def register(self, email: str, password: str, full_name: str, role: str = "student",
-                 student_number: str | None = None, department: str | None = None):
+    def register(
+        self,
+        email: str,
+        password: str,
+        full_name: str,
+        role: str = "student",
+        student_number: str | None = None,
+        department: str | None = None,
+    ):
         errors = []
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email):
@@ -80,9 +88,12 @@ class AuthService:
             if self.users.get_by_email(email):
                 raise Conflict("An account with this email already exists.")
             user = models.User(
-                email=email, full_name=full_name.strip(), role=role,
+                email=email,
+                full_name=full_name.strip(),
+                role=role,
                 password_hash=security.hash_password(password),
-                student_number=student_number, department=department,
+                student_number=student_number,
+                department=department,
             )
             return self.users.add(user)
         except SQLAlchemyError as exc:

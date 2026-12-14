@@ -1,4 +1,5 @@
 """API tests – /auth endpoints (US-01..US-03, FR-01..FR-03, NFR-SEC-01)."""
+
 import pytest
 
 pytestmark = pytest.mark.integration

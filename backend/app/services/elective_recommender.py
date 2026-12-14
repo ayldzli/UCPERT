@@ -3,6 +3,7 @@
 Flow (AD-3): load curriculum & history -> filter uncompleted elective pool ->
 verify prerequisites & time fit -> rank and return with human-readable reasons.
 """
+
 from dataclasses import dataclass, field
 
 from app.services import conflict_engine as ce
@@ -28,6 +29,7 @@ class Suggestion:
     score: int
     reasons: list[str]
     fitting_sections: list[str]
+    fitting_section_ids: list[int]  # same order as fitting_sections; post one to /plans/{id}/sections
 
     def to_dict(self) -> dict:
         return self.__dict__.copy()
@@ -37,9 +39,13 @@ class InsufficientData(Exception):
     pass
 
 
-def recommend(candidates: list[ElectiveCandidate], history: dict[str, str],
-              plan: list[ce.SectionInfo], interests: list[str] | None = None,
-              limit: int = 5) -> list[Suggestion]:
+def recommend(
+    candidates: list[ElectiveCandidate],
+    history: dict[str, str],
+    plan: list[ce.SectionInfo],
+    interests: list[str] | None = None,
+    limit: int = 5,
+) -> list[Suggestion]:
     if not candidates:
         raise InsufficientData("No elective courses are defined in your curriculum.")
     interests = {i.strip().lower() for i in (interests or []) if i.strip()}
@@ -79,8 +85,18 @@ def recommend(candidates: list[ElectiveCandidate], history: dict[str, str],
             reasons.append("Fits your current timetable.")
         else:
             reasons.append("Meeting times not published yet.")
-        out.append(Suggestion(c.code, c.title, c.category, c.credits, score, reasons,
-                              [s.section_code for s in fitting]))
+        out.append(
+            Suggestion(
+                c.code,
+                c.title,
+                c.category,
+                c.credits,
+                score,
+                reasons,
+                [s.section_code for s in fitting],
+                [s.section_id for s in fitting],
+            )
+        )
 
     out.sort(key=lambda s: (-s.score, s.code))
     return out[:limit]

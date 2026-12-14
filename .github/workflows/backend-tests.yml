@@ -27,6 +27,8 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Install (exact versions from uv.lock; Python from .python-version)
         run: uv sync --locked
+      - name: Lint (Ruff)
+        run: uv run ruff check . && uv run ruff format --check .
       - name: Unit + API tests on SQLite
         run: uv run pytest --cov=app --cov-fail-under=80
       - name: Same tests on PostgreSQL

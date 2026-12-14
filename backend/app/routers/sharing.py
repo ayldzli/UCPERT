@@ -1,4 +1,5 @@
 """Sharing Service: students share a draft plan with a named advisor (SDD UC-2, CD-1, SM-1)."""
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -60,9 +61,12 @@ def review_plan(token: str, db: Session = Depends(get_db), advisor=Depends(curre
     perm = _verified(db, token, advisor)
     plan = perm.plan
     student = db.get(models.User, plan.owner_id)
-    return {"student": {"name": student.full_name, "student_number": student.student_number},
-            "timetable": ps.timetable(plan), "conflicts": ps.conflict_report(plan),
-            "prerequisite_warnings": ps.prerequisite_warnings(plan, student)}
+    return {
+        "student": {"name": student.full_name, "student_number": student.student_number},
+        "timetable": ps.timetable(plan),
+        "conflicts": ps.conflict_report(plan),
+        "prerequisite_warnings": ps.prerequisite_warnings(plan, student),
+    }
 
 
 @router.post("/shared/{token}/review")

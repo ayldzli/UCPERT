@@ -1,4 +1,5 @@
 """API tests – GET /recommendations/electives and advisor sharing (US-15, UC-2, FR-04)."""
+
 import pytest
 
 pytestmark = pytest.mark.integration
@@ -8,19 +9,36 @@ def test_elective_suggestions_respect_prereqs_and_rank_by_interest(client, stude
     r = client.get("/recommendations/electives", params={"interests": "ai"}, headers=student)
     assert r.status_code == 200
     codes = [s["code"] for s in r.json()["suggestions"]]
-    assert codes[0] == "CS318"           # ai interest + builds on CS112
-    assert "CS341" not in codes          # needs CS201 and MATH221
+    assert codes[0] == "CS318"  # ai interest + builds on CS112
+    assert "CS341" not in codes  # needs CS201 and MATH221
     assert all(s["reasons"] for s in r.json()["suggestions"])
 
 
 def test_elective_suggestions_skip_courses_that_clash_with_plan(api, client, student):
     plan = api.new_plan(student)
-    api.add(student, plan, api.section_id(student, "MATH221"))          # TUE/THU 10:00-11:00
-    api.add(student, plan, api.section_id(student, "CS315"))            # THU 15:00-17:50
+    api.add(student, plan, api.section_id(student, "MATH221"))  # TUE/THU 10:00-11:00
+    api.add(student, plan, api.section_id(student, "CS315"))  # THU 15:00-17:50
     body = client.get("/recommendations/electives", params={"plan_id": plan}, headers=student).json()
     psy = next(s for s in body["suggestions"] if s["code"] == "PSY101")
-    assert psy["fitting_sections"] == ["02"]                            # 01 clashes with MATH221
-    assert "CS315" not in [s["code"] for s in body["suggestions"]]      # already planned
+    assert psy["fitting_sections"] == ["02"]  # 01 clashes with MATH221
+    assert "CS315" not in [s["code"] for s in body["suggestions"]]  # already planned
+
+
+def test_elective_suggestion_section_id_can_be_added_to_plan(api, client, student):
+    # Arrange
+    plan = api.new_plan(student)
+    body = client.get("/recommendations/electives", params={"plan_id": plan, "interests": "ai"}, headers=student).json()
+    first = body["suggestions"][0]
+    # Assert – ids are ints and line up with the section codes
+    assert isinstance(first["fitting_section_ids"], list) and all(
+        isinstance(i, int) for i in first["fitting_section_ids"]
+    )
+    assert len(first["fitting_section_ids"]) == len(first["fitting_sections"])
+    # Act – the id goes straight into the add-section endpoint (what the planner's "Add" button does)
+    r = api.add(student, plan, first["fitting_section_ids"][0])
+    # Assert
+    assert r.status_code == 201
+    assert any(b["course"] == first["code"] for day in r.json()["plan"]["days"].values() for b in day)
 
 
 def test_elective_suggestions_unavailable_without_electives(api, client):
@@ -56,10 +74,11 @@ def test_shared_plan_not_visible_to_other_advisor_or_after_revoke(api, client, s
     other_adv = api.headers_for(email="other@yildiz.edu.tr", role="advisor")
     plan = api.new_plan(student)
     api.add(student, plan, api.section_id(student, "CS201"))
-    token = client.post(f"/plans/{plan}/share", headers=student,
-                        json={"advisor_email": "hoca@yildiz.edu.tr"}).json()["share_token"]
+    token = client.post(f"/plans/{plan}/share", headers=student, json={"advisor_email": "hoca@yildiz.edu.tr"}).json()[
+        "share_token"
+    ]
     assert client.get(f"/shared/{token}", headers=other_adv).status_code == 403
-    assert client.get(f"/shared/{token}", headers=student).status_code == 403   # students are not advisors
+    assert client.get(f"/shared/{token}", headers=student).status_code == 403  # students are not advisors
     assert client.delete(f"/plans/{plan}/share/{token}", headers=student).status_code == 204
     advisor = api.headers_for(email="hoca2@yildiz.edu.tr", role="advisor")
     assert client.get(f"/shared/{token}", headers=advisor).status_code == 404
@@ -67,11 +86,15 @@ def test_shared_plan_not_visible_to_other_advisor_or_after_revoke(api, client, s
 
 def test_cannot_share_empty_plan_or_with_unknown_advisor(api, client, student):
     plan = api.new_plan(student)
-    assert client.post(f"/plans/{plan}/share", headers=student,
-                       json={"advisor_email": "x@yildiz.edu.tr"}).status_code == 400
+    assert (
+        client.post(f"/plans/{plan}/share", headers=student, json={"advisor_email": "x@yildiz.edu.tr"}).status_code
+        == 400
+    )
     api.add(student, plan, api.section_id(student, "CS201"))
-    assert client.post(f"/plans/{plan}/share", headers=student,
-                       json={"advisor_email": "x@yildiz.edu.tr"}).status_code == 404
+    assert (
+        client.post(f"/plans/{plan}/share", headers=student, json={"advisor_email": "x@yildiz.edu.tr"}).status_code
+        == 404
+    )
 
 
 def test_advisor_cannot_use_student_endpoints(api, client):

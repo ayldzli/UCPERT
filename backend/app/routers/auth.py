@@ -22,8 +22,14 @@ class LoginIn(BaseModel):
 
 
 def user_out(u) -> dict:
-    return {"id": u.id, "email": u.email, "full_name": u.full_name, "role": u.role,
-            "student_number": u.student_number, "department": u.department}
+    return {
+        "id": u.id,
+        "email": u.email,
+        "full_name": u.full_name,
+        "role": u.role,
+        "student_number": u.student_number,
+        "department": u.department,
+    }
 
 
 @router.post("/register", status_code=201)
@@ -37,8 +43,9 @@ def login(body: LoginIn, auth: AuthService = Depends(get_auth_service)):
 
 
 @router.post("/logout", status_code=204)
-def logout(token: str = Depends(bearer_token), auth: AuthService = Depends(get_auth_service),
-           _user=Depends(current_user)):
+def logout(
+    token: str = Depends(bearer_token), auth: AuthService = Depends(get_auth_service), _user=Depends(current_user)
+):
     auth.logout(token)
     return Response(status_code=204)
 

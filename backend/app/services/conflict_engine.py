@@ -3,6 +3,7 @@
 Pure functions over small dataclasses: no database access, so they are fast (<200 ms target)
 and easy to unit test. Routers convert ORM rows into these dataclasses.
 """
+
 from dataclasses import dataclass, field
 from itertools import combinations
 
@@ -65,15 +66,23 @@ class ConflictItem:
 
     def to_dict(self) -> dict:
         return {
-            "section_a": {"id": self.section_a.section_id, "course": self.section_a.course_code,
-                          "section": self.section_a.section_code},
-            "section_b": {"id": self.section_b.section_id, "course": self.section_b.course_code,
-                          "section": self.section_b.section_code},
+            "section_a": {
+                "id": self.section_a.section_id,
+                "course": self.section_a.course_code,
+                "section": self.section_a.section_code,
+            },
+            "section_b": {
+                "id": self.section_b.section_id,
+                "course": self.section_b.course_code,
+                "section": self.section_b.section_code,
+            },
             "day": self.day,
             "overlap_start": fmt(self.start),
             "overlap_end": fmt(self.end),
-            "message": (f"{self.section_a.course_code} and {self.section_b.course_code} overlap on "
-                        f"{self.day} {fmt(self.start)}–{fmt(self.end)}."),
+            "message": (
+                f"{self.section_a.course_code} and {self.section_b.course_code} overlap on "
+                f"{self.day} {fmt(self.start)}–{fmt(self.end)}."
+            ),
         }
 
 
@@ -116,13 +125,15 @@ def fits(candidate: SectionInfo, others: list[SectionInfo]) -> bool:
     return all(not conflicts_between(candidate, o) for o in others)
 
 
-def find_alternatives(target: SectionInfo, plan: list[SectionInfo],
-                      candidates: list[SectionInfo]) -> list[SectionInfo]:
+def find_alternatives(target: SectionInfo, plan: list[SectionInfo], candidates: list[SectionInfo]) -> list[SectionInfo]:
     """Other sections of the same course that do not clash with the rest of the plan."""
     rest = [s for s in plan if s.section_id != target.section_id and s.course_code != target.course_code]
-    alts = [c for c in candidates
-            if c.section_id != target.section_id
-            and c.course_code == target.course_code
-            and (c.seats is None or c.seats > 0)
-            and fits(c, rest)]
+    alts = [
+        c
+        for c in candidates
+        if c.section_id != target.section_id
+        and c.course_code == target.course_code
+        and (c.seats is None or c.seats > 0)
+        and fits(c, rest)
+    ]
     return sorted(alts, key=lambda s: (-(s.seats or 0), s.section_code))

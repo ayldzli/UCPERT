@@ -20,6 +20,7 @@ PDF layout: one course-section per line, pipe separated:
   CODE | Title | credits | core/elective[:category] | prereq: A, B | section | MON 09:00-09:50; WED 09:00-09:50 | seats
 A line "PROGRAM: <name>" sets the programme name.
 """
+
 import io
 import json
 import re
@@ -48,9 +49,7 @@ def parse_json_bytes(data: bytes) -> dict:
     try:
         doc = json.loads(data.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValidationFailed(
-            "The JSON file could not be read.", [{"field": "file", "message": str(exc)}]
-        ) from exc
+        raise ValidationFailed("The JSON file could not be read.", [{"field": "file", "message": str(exc)}]) from exc
     if not isinstance(doc, dict):
         raise ValidationFailed(
             "The JSON file must contain an object at the top level.",
@@ -78,9 +77,7 @@ def parse_pdf_bytes(data: bytes) -> dict:
         reader = PdfReader(io.BytesIO(data))
         text = "\n".join((page.extract_text() or "") for page in reader.pages)
     except Exception as exc:  # pypdf raises many different error types for corrupt files
-        raise ValidationFailed(
-            "The PDF file could not be read.", [{"field": "file", "message": str(exc)}]
-        ) from exc
+        raise ValidationFailed("The PDF file could not be read.", [{"field": "file", "message": str(exc)}]) from exc
 
     program = None
     courses: dict[str, dict] = {}
@@ -97,21 +94,29 @@ def parse_pdf_bytes(data: bytes) -> dict:
         if code.upper() == "CODE":
             continue  # header row
         kind_name, _, category = kind.partition(":")
-        course = courses.setdefault(code, {
-            "code": code,
-            "title": title,
-            "credits": int(credits) if credits.isdigit() else credits,
-            "is_elective": kind_name.strip().lower() == "elective",
-            "category": category.strip() or None,
-            "prerequisites": [p.strip() for p in prereq.split(":", 1)[-1].split(",")
-                              if p.strip() and p.strip() != "-" and ":" not in p],
-            "sections": [],
-        })
-        course["sections"].append({
-            "section": section,
-            "seats": int(seats) if seats and seats.isdigit() else None,
-            "meetings": _parse_meetings(meetings) if meetings and meetings != "-" else [],
-        })
+        course = courses.setdefault(
+            code,
+            {
+                "code": code,
+                "title": title,
+                "credits": int(credits) if credits.isdigit() else credits,
+                "is_elective": kind_name.strip().lower() == "elective",
+                "category": category.strip() or None,
+                "prerequisites": [
+                    p.strip()
+                    for p in prereq.split(":", 1)[-1].split(",")
+                    if p.strip() and p.strip() != "-" and ":" not in p
+                ],
+                "sections": [],
+            },
+        )
+        course["sections"].append(
+            {
+                "section": section,
+                "seats": int(seats) if seats and seats.isdigit() else None,
+                "meetings": _parse_meetings(meetings) if meetings and meetings != "-" else [],
+            }
+        )
     if not courses:
         raise ValidationFailed(
             "No course rows were found in the PDF.",
@@ -218,16 +223,26 @@ def validate_curriculum(doc: dict) -> dict:
                     ok = False
                 if ok:
                     meetings.append({"day": day, "start": start, "end": end, "location": m.get("location")})
-            sections.append({
-                "section": str(s["section"]).strip(), "instructor": s.get("instructor"),
-                "seats": seats, "meetings": meetings,
-            })
+            sections.append(
+                {
+                    "section": str(s["section"]).strip(),
+                    "instructor": s.get("instructor"),
+                    "seats": seats,
+                    "meetings": meetings,
+                }
+            )
 
-        normalised.append({
-            "code": code, "title": title, "credits": credits,
-            "is_elective": bool(c.get("is_elective", False)), "category": c.get("category"),
-            "prerequisites": prereqs, "sections": sections,
-        })
+        normalised.append(
+            {
+                "code": code,
+                "title": title,
+                "credits": credits,
+                "is_elective": bool(c.get("is_elective", False)),
+                "category": c.get("category"),
+                "prerequisites": prereqs,
+                "sections": sections,
+            }
+        )
 
     completed = []
     for i, cc in enumerate(_as_list(doc.get("completed_courses"), "completed_courses", errors, "Completed courses")):

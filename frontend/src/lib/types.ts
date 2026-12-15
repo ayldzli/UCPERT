@@ -305,3 +305,23 @@ export interface ReviewResult {
   plan_id: number;
   status: PlanStatus;
 }
+
+// ---- calendar subscription link (beyond the SRS) -------------------------------------------
+
+/** GET /plans/{id}/calendar-feed – the link itself is only returned when it is made. */
+export interface CalendarFeedStatus {
+  exists: boolean;
+  start: string | null;
+  weeks: number | null;
+  created_at: string | null;
+  last_fetched_at: string | null;
+}
+
+/** POST /plans/{id}/calendar-feed – the only time the link is shown. */
+export interface CalendarFeedLink extends CalendarFeedStatus {
+  url: string;
+  webcal_url: string;
+  google_url: string;
+  /** False on localhost/http: Google fetches the link from its own servers. */
+  reachable_by_google: boolean;
+}

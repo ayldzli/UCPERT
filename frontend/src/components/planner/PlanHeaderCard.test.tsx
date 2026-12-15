@@ -15,7 +15,7 @@ const plans: PlanSummary[] = [
   },
 ];
 
-function renderCard(onDownloadCalendar?: () => void) {
+function renderCard(onDownloadCalendar?: () => void, onSubscribe?: () => void) {
   render(
     <PlanHeaderCard
       plans={plans}
@@ -25,6 +25,7 @@ function renderCard(onDownloadCalendar?: () => void) {
       advisorComment={null}
       onSelectPlan={vi.fn()}
       onDownloadCalendar={onDownloadCalendar}
+      onSubscribe={onSubscribe}
     />,
   );
 }
@@ -79,5 +80,14 @@ describe("PlanHeaderCard Export menu", () => {
       "href",
       "#find-courses",
     );
+  });
+
+  it("opens the calendar subscription", async () => {
+    const subscribe = vi.fn();
+    const user = userEvent.setup();
+    renderCard(vi.fn(), subscribe);
+    await user.click(screen.getByRole("button", { name: "Export plan" }));
+    await user.click(screen.getByRole("menuitem", { name: "Subscribe in a calendar app" }));
+    expect(subscribe).toHaveBeenCalledOnce();
   });
 });

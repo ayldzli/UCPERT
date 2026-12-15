@@ -2,6 +2,8 @@
 import type {
   ActiveCurriculum,
   AddSectionResponse,
+  CalendarFeedLink,
+  CalendarFeedStatus,
   AlternativesResponse,
   ApiErrorBody,
   ConflictReport,
@@ -251,6 +253,25 @@ export function calendarFileName(semester: string): string {
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
   return `ucpert-${slug || "plan"}.ics`;
+}
+
+export function getCalendarFeed(planId: number): Promise<CalendarFeedStatus> {
+  return request<CalendarFeedStatus>(`/plans/${planId}/calendar-feed`);
+}
+
+/** Makes (or replaces) the plan's subscription link; the old link stops working. */
+export function createCalendarFeed(
+  planId: number,
+  options: { start?: string; weeks?: number } = {},
+): Promise<CalendarFeedLink> {
+  const json: Record<string, unknown> = {};
+  if (options.start) json.start = options.start;
+  if (options.weeks) json.weeks = options.weeks;
+  return request<CalendarFeedLink>(`/plans/${planId}/calendar-feed`, { method: "POST", json });
+}
+
+export function deleteCalendarFeed(planId: number): Promise<void> {
+  return request<void>(`/plans/${planId}/calendar-feed`, { method: "DELETE" });
 }
 
 export function getTimetable(planId: number): Promise<Timetable> {

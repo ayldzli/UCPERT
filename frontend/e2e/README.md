@@ -18,6 +18,7 @@ CI runs these tests in the `e2e` job of `.github/workflows/frontend-tests.yml` (
 | `smoke.spec.ts`       | `/` redirects a logged-out visitor to `/login`                                                                                                             |
 | `auth-upload.spec.ts` | register → upload → search → log out; wrong password; duplicate email; field errors; broken/`.txt` upload; empty catalogue; expired token on a public page |
 | `mobile.spec.ts`      | TC-32: no sideways scroll, tappable tabs (≥ 44 px) and reachable buttons on `/login`, `/register`, `/upload`, `/courses`                                   |
+| `calendar.spec.ts`    | calendar subscription link: make it, read the feed without logging in, stop sharing                                                                        |
 | `a11y.spec.ts`        | axe: zero serious/critical violations on the same pages                                                                                                    |
 
 The `iphone` project emulates an iPhone 13 (390 px, closest to the 393 px design) **in Chromium**, so only one browser has to be installed.

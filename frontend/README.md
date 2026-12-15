@@ -5,6 +5,8 @@ and must look like `docs/design_idea.pdf`.
 
 ## Run it
 
+Requires **Node.js 22 LTS** (22.22.2 or newer – Vitest 5 and jsdom 31 do not run on Node 20); CI uses Node 22.
+
 ```bash
 cd frontend
 npm install

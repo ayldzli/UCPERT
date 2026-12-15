@@ -18,7 +18,7 @@ Finish and merge Step 14 as early as possible – Frontend B Step 9 waits for it
 React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`) (end-to-end).
 
 ### Step 1 · Install tools
-- **Do:** install Node.js **LTS** (20 or newer; check `node -v`), Git, install **uv** (Windows PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`;
+- **Do:** install Node.js **22 LTS** (22.22.2 or newer; Node 20 no longer works with the test tools; check `node -v`), Git, install **uv** (Windows PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`;
   macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`) – uv also installs Python for you, VS Code with the ESLint,
   Prettier and Tailwind CSS IntelliSense extensions.
 - **Done when:** `node -v`, `npm -v`, `git --version`, `uv --version` all print versions.
@@ -210,7 +210,7 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
          steps:
            - uses: actions/checkout@v4
            - uses: actions/setup-node@v4
-             with: { node-version: 20, cache: npm, cache-dependency-path: frontend/package-lock.json }
+             with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
            - run: npm ci
            - run: npm run lint
            - run: npm run format:check

@@ -25,7 +25,7 @@ function initials(name: string): string {
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label="UCPERT home">
+    <Link href="/" className="flex items-center gap-3">
       <span className="bg-primary flex size-10 items-center justify-center rounded-xl text-white">
         <Building2 aria-hidden="true" className="size-5" />
       </span>

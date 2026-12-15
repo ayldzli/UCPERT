@@ -39,6 +39,13 @@ uv run pytest --cov=app --cov-report=term-missing  # with coverage
 #   macOS/Linux:  TEST_DATABASE_URL=postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_test uv run pytest
 ```
 
+## Login rate limiting
+After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
+(default 60 s), `POST /auth/login` answers **429** with a `Retry-After` header until the oldest failure is a minute old.
+Only failures count, and the key includes the email, so students sharing a campus IP don't block each other.
+The counter lives in memory **per worker process**: with several workers or servers each keeps its own count
+(a shared store such as Redis would be needed for a strict global limit) – acceptable for this release.
+
 ## Adding or removing a dependency
 ```bash
 uv add openpyxl            # runtime dependency

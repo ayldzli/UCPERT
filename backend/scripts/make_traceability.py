@@ -225,7 +225,7 @@ REQS = [
         "–",
         "TC-30",
         [r"test_detection_is_fast_for_a_full_week"],
-        "Locust: p95 56 ms at 50 users, 99 ms at 100 (report 4.3/5.2)",
+        "Locust on a laptop: p95 79 ms at 50 users, 150 ms at 75; over target at 100 users – BUG-27 open (report 4.3)",
         "Pass",
     ),
     (

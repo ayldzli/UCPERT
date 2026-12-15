@@ -53,7 +53,7 @@ class CurriculumUpload(Base):
     id = Column(Integer, primary_key=True)
     owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     filename = Column(String(255), nullable=False)
-    file_format = Column(String(10), nullable=False)  # JSON | PDF
+    file_format = Column(String(10), nullable=False)  # JSON | PDF | XLSX
     status = Column(String(20), nullable=False)  # active | failed | superseded
     program = Column(String(120))
     error_detail = Column(Text)

@@ -16,20 +16,22 @@ There is no virtual environment to activate – prefix commands with `uv run`.
    uv sync          # creates .venv with the right Python and the exact locked versions
    ```
 
+## Settings (`.env`)
+Copy `.env.example` to `.env` in this folder and fill in your own values (e.g. your PostgreSQL password in
+`DATABASE_URL` and `TEST_DATABASE_URL`). `.env` is git-ignored and read automatically by the API, the tests and the
+scripts. A variable set in the shell (`$env:X=...` / `export X=...`) wins over the file.
+Special characters in the password must be URL-encoded in the URL (`@` → `%40`, `#` → `%23`, `:` → `%3A`).
+
 ## Run the API
 ```bash
-# SQLite (no setup needed):
-uv run uvicorn app.main:app --reload
-# PostgreSQL – set DATABASE_URL first:
-#   PowerShell:   $env:DATABASE_URL="postgresql+psycopg://USER:PASSWORD@localhost:5432/ucpert_db"
-#   macOS/Linux:  export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/ucpert_db
+# Uses DATABASE_URL from .env (or the shell); without it, a local SQLite file ucpert_dev.db
 uv run uvicorn app.main:app --reload
 ```
 Interactive API docs: http://localhost:8000/docs
 
 ## Tests (Assignment 4)
 ```bash
-uv run pytest                                      # all 135 tests (unit + API), in-memory SQLite
+uv run pytest                                      # all tests (unit + API), in-memory SQLite or TEST_DATABASE_URL
 uv run pytest -m unit                              # unit tests only
 uv run pytest -m integration                       # API tests only
 uv run pytest -v                                   # one line per test
@@ -48,6 +50,12 @@ the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curri
 
 The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
 `uv run python scripts/make_excel_template.py`; a unit test fails if the two templates drift apart.
+
+## Advisor accounts
+Registering with `"role": "advisor"` needs `"advisor_code"` equal to the server setting `ADVISOR_REGISTRATION_CODE`.
+It is empty by default, which closes advisor self-registration. Create advisors (for a demo, or as the department)
+with `uv run python scripts/create_advisor.py hoca@yildiz.edu.tr "Dr. Ayse Aydin"` – it asks for the password at a
+hidden prompt. Advisors see the plans shared with them at `GET /shared`.
 
 ## Login rate limiting
 After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
@@ -92,6 +100,8 @@ tests/
   integration/       API tests through TestClient + test database
   fixtures/          sample_curriculum.json
 performance/         locustfile.py, seed script, plotting script, results/
+scripts/             create_advisor.py, make_excel_template.py, make_traceability.py
+.env.example         settings template – copy to .env (git-ignored)
 ```
 
 The curriculum JSON format is documented in `app/services/curriculum_parser.py`; a complete example is

@@ -20,7 +20,7 @@ def active_upload(db: Session, user_id: int):
 def require_active_upload(db: Session, user_id: int):
     up = active_upload(db, user_id)
     if up is None:
-        raise NotFound("No curriculum uploaded yet. Upload a JSON or PDF curriculum first.")
+        raise NotFound("No curriculum uploaded yet. Upload a JSON, PDF or Excel (.xlsx) curriculum first.")
     return up
 
 

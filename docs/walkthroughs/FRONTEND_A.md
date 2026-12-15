@@ -238,9 +238,11 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
 ### Step 16 · Register page
 - **Do:**
   1. `src/components/RegisterForm.tsx`: full name, email, password (≥ 8, show hint), student number (optional),
-     department (optional), role select (Student default / Academic advisor).
-  2. On 400 show each `details[].message` under its input (use `fieldErrors`); on 409 show the error at the top.
-  3. On 201 log the user in automatically and go to `/upload` (students) or `/planner` (advisors).
+     department (optional), role select (Student default / Academic advisor). When "Academic advisor" is chosen,
+     show an extra "Advisor code" input and send it as `advisor_code` (advisors need the department's code – see
+     API_CONTRACT; a 403 names the field `advisor_code`).
+  2. On 400/403 show each `details[].message` under its input (use `fieldErrors`); on 409 show the error at the top.
+  3. On 201 log the user in automatically and go to `/upload` (students) or `/advisor` (advisors – B's inbox page).
 - **Done when:** registering twice with the same email shows the 409 message; invalid email + short password show
   two field messages.
 

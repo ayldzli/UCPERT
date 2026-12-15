@@ -226,6 +226,8 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 ### Step 20 · Error states
 - **Do:** 404 "No curriculum uploaded yet" → `EmptyState` with link to `/upload`; 409 duplicate/same-course →
   toast with the server text; 503/network → "Can't reach the server" with Retry; never a blank page.
+  Outdated plan (`outdated_section_ids` not empty, after the student uploads a new curriculum): show the response's
+  `message` in a banner and mark those blocks "Outdated" with a Remove button.
 - **Done when:** each case shown once manually (stop the backend to test the network case).
 
 ### Step 21 · Loading and empty states
@@ -296,18 +298,24 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 - **Done when:** passes; fixes committed.
 
 ### Step 29 · (Stretch) Share with advisor + advisor view
-- **Do:** "Share with advisor" button (email input → `sharePlan` → show link `/advisor/<token>`);
+- **Do:** "Share with advisor" button (email input → `sharePlan` → show link `/advisor/<token>`); under it the plan's
+  active links from `GET /plans/{id}/shares` with a "Stop sharing" button each (`DELETE /plans/{id}/share/{token}`).
+  `src/app/advisor/page.tsx` (`RequireAuth role="advisor"`): the advisor's inbox from `GET /shared` – one card per
+  shared plan (student, semester, status) linking to `/advisor/<token>`.
   `src/app/advisor/[token]/page.tsx` with `RequireAuth role="advisor"`: read-only `ScheduleCard` (no Add/Remove), conflict banner,
-  prerequisite warnings, comment box → `submitReview`. One component test.
-- **Done when:** an advisor account can open the link and submit a review; plan status shows "Reviewed".
+  prerequisite warnings, comment box → `submitReview`. Back on the student's planner, show `advisor_comment`
+  (from `GET /plans/{id}`) in the plan header card once the plan is "Reviewed". One component test.
+  Demo advisor: `cd backend && uv run python scripts/create_advisor.py hoca@yildiz.edu.tr "Dr. Aydin"`.
+- **Done when:** an advisor account sees the plan in its inbox, opens it and submits a review; the student sees
+  status "Reviewed" and the advisor's comment.
 
 ### Step 30 · PR: panels + E2E
 - **Do:** lint/format/typecheck/test + `npm run e2e` locally, PR → `dev`, merge.
 - **Done when:** merged with green CI.
 
 ### Step 31 · Log UI bugs
-- **Do:** every bug you found while building/testing (even if fixed) → defect row **BUG-20, BUG-21 …**
-  (backend uses BUG-01…19): description, severity, status, and the test that now covers it.
+- **Do:** every bug you found while building/testing (even if fixed) → defect row **BUG-30, BUG-31 …**
+  (backend uses BUG-01…29): description, severity, status, and the test that now covers it.
   Examples worth checking: overlapping blocks drawn on top of each other, double-add on fast clicks,
   stale conflict banner after remove.
 - **Done when:** table rows written in the report.

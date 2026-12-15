@@ -34,7 +34,8 @@ def get_plan(db: Session, plan_id: int, user: models.User) -> models.DraftPlan:
             .selectinload(models.CourseSection.meetings),
             selectinload(models.DraftPlan.entries)
             .selectinload(models.PlannedSection.section)
-            .selectinload(models.CourseSection.course),
+            .selectinload(models.CourseSection.course)
+            .selectinload(models.Course.upload),
         )
         .first()
     )
@@ -43,6 +44,17 @@ def get_plan(db: Session, plan_id: int, user: models.User) -> models.DraftPlan:
     if plan.owner_id != user.id:
         raise Forbidden("You do not have access to this plan.")  # FR-04, NFR-SEC-02
     return plan
+
+
+def is_outdated(section: models.CourseSection) -> bool:
+    """True if the section comes from a curriculum the student has since replaced (BUG-23)."""
+    return section.course.upload.status != "active"
+
+
+OUTDATED_MESSAGE = (
+    "Some courses in this plan come from a curriculum you have replaced. Remove them and add them again "
+    "from your current curriculum."
+)
 
 
 def plan_sections(plan: models.DraftPlan) -> list[ce.SectionInfo]:
@@ -65,7 +77,12 @@ def list_plans(db: Session, user: models.User) -> list[models.DraftPlan]:
     return (
         db.query(models.DraftPlan)
         .filter(models.DraftPlan.owner_id == user.id)
-        .options(selectinload(models.DraftPlan.entries))
+        .options(
+            selectinload(models.DraftPlan.entries)
+            .selectinload(models.PlannedSection.section)
+            .selectinload(models.CourseSection.course)
+            .selectinload(models.Course.upload)
+        )
         .order_by(models.DraftPlan.id.desc())
         .all()
     )
@@ -166,9 +183,12 @@ def timetable(plan: models.DraftPlan) -> dict:
     clashing = {c.section_a.section_id for c in result.conflicts} | {c.section_b.section_id for c in result.conflicts}
     days: dict[str, list] = {d: [] for d in ce.DAY_ORDER}
     credits = 0
+    outdated = []
     for e in plan.entries:
         s = e.section
         credits += s.course.credits or 0
+        if is_outdated(s):
+            outdated.append(s.id)
         for m in s.meetings:
             days[m.day_of_week].append(
                 {
@@ -180,19 +200,25 @@ def timetable(plan: models.DraftPlan) -> dict:
                     "end": m.end_time,
                     "location": m.location,
                     "conflict": s.id in clashing,
+                    "outdated": s.id in outdated,
                 }
             )
     for d in days:
         days[d].sort(key=lambda x: x["start"])
-    return {
+    body = {
         "plan_id": plan.id,
         "semester": plan.semester,
         "status": plan.status,
+        "advisor_comment": plan.advisor_comment,  # BUG-18: the student can now read the advisor's review
         "total_credits": credits,
         "course_count": len(plan.entries),
         "days": {d: v for d, v in days.items() if v or d in ("MON", "TUE", "WED", "THU", "FRI")},
         "time_unavailable": [s.label for s in result.time_unavailable],
+        "outdated_section_ids": outdated,
     }
+    if outdated:
+        body["message"] = OUTDATED_MESSAGE
+    return body
 
 
 def history_of(user: models.User) -> dict[str, str]:

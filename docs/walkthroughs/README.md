@@ -9,6 +9,8 @@ Each person follows **one** walkthrough, Step 1, Step 2, … in order.
 | Frontend developer A | [FRONTEND_A.md](FRONTEND_A.md) | Next.js project setup, shared API client, ESLint/Prettier, frontend CI, login/register, curriculum upload, course catalogue + their tests, report 2.4 + 4.4a |
 | Frontend developer B | [FRONTEND_B.md](FRONTEND_B.md) | Weekly planner: timetable, conflicts, alternatives, prerequisites, electives (+ advisor view stretch) + their tests, report 4.4b |
 
+**Code review of 15 Dec 2026:** frontend developers, read [REVIEW_FRONTEND_A.md](REVIEW_FRONTEND_A.md) / [REVIEW_FRONTEND_B.md](REVIEW_FRONTEND_B.md) first – findings, API changes and a ready-to-paste prompt for your agent.
+
 Shared reference for everyone: **[API_CONTRACT.md](API_CONTRACT.md)** – every endpoint, request and real response.
 
 Related documents: `docs/UCPERT_D1_SDP.pdf` (plan), `docs/UCPERT_D2_SRS.pdf` (requirements), `docs/UCPERT_D3_SDD.pdf`

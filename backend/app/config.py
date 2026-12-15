@@ -1,15 +1,26 @@
 """Application settings, read from environment variables.
 
-Never commit real credentials: set DATABASE_URL in your shell or a local .env file.
+Values can also come from a `backend/.env` file (git-ignored; see `.env.example`). Variables that are
+already set in the shell win over the file. Never commit real credentials.
 """
 
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./ucpert_dev.db")
 SESSION_TTL_HOURS = int(os.getenv("SESSION_TTL_HOURS", "12"))
 PASSWORD_HASH_ITERATIONS = int(os.getenv("PASSWORD_HASH_ITERATIONS", "120000"))
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
+# Largest number of rows read from an uploaded Excel sheet (protects memory against huge sheets).
+MAX_XLSX_ROWS = int(os.getenv("MAX_XLSX_ROWS", "5000"))
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 # Failed logins allowed per (IP address, email) within the window, before 429 Too Many Requests.
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "5"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "60"))  # seconds
+# Advisor accounts: registering with role "advisor" needs this code. Empty (the default) means
+# advisors cannot self-register at all – create them with `scripts/create_advisor.py`.
+ADVISOR_REGISTRATION_CODE = os.getenv("ADVISOR_REGISTRATION_CODE", "")

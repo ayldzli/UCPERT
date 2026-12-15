@@ -65,8 +65,9 @@ def create_app(create_tables: bool = True) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def request_error(_: Request, exc: RequestValidationError):
         details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()]
+        # BUG-24: also used for wrong types and out-of-range values, so the message must not say "missing".
         return JSONResponse(
-            status_code=400, content={"error": "Request is missing required fields.", "details": details}
+            status_code=400, content={"error": "Some fields are missing or invalid.", "details": details}
         )
 
     @app.get("/health", tags=["meta"])

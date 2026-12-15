@@ -11,6 +11,7 @@ from pathlib import Path
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 os.environ.setdefault("PASSWORD_HASH_ITERATIONS", "1000")  # keep hashing fast in tests
+os.environ["ADVISOR_REGISTRATION_CODE"] = "test-advisor-code"  # fake code, only used by tests
 
 import pytest
 from fastapi.testclient import TestClient
@@ -86,6 +87,8 @@ class Api:
     def register(
         self, email="ece@std.yildiz.edu.tr", password="Secret123!", role="student", full_name="Ece Yilmaz", **extra
     ):
+        if role == "advisor":
+            extra.setdefault("advisor_code", "test-advisor-code")
         return self.c.post(
             "/auth/register", json={"email": email, "password": password, "full_name": full_name, "role": role, **extra}
         )

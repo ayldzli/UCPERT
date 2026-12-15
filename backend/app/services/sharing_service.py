@@ -45,6 +45,50 @@ class SharingService:
         perm.is_revoked = True
         self._commit("The share link could not be revoked. Please try again.")
 
+    def shares_of(self, plan: models.DraftPlan) -> list[dict]:
+        """BUG-19: the student's active share links for one plan, so they can be revoked later."""
+        perms = (
+            self.db.query(models.SharePermission)
+            .filter_by(plan_id=plan.id, is_revoked=False)
+            .order_by(models.SharePermission.id)
+            .all()
+        )
+        advisors = {
+            u.id: u for u in self.db.query(models.User).filter(models.User.id.in_({p.advisor_id for p in perms}))
+        }
+        return [
+            {
+                "share_token": p.share_token,
+                "advisor": advisors[p.advisor_id].email,
+                "advisor_name": advisors[p.advisor_id].full_name,
+                "shared_at": p.created_at.isoformat() if p.created_at else None,
+            }
+            for p in perms
+        ]
+
+    def shared_with(self, advisor: models.User) -> list[dict]:
+        """BUG-19: every plan currently shared with this advisor, newest first (the advisor's inbox)."""
+        perms = (
+            self.db.query(models.SharePermission)
+            .filter_by(advisor_id=advisor.id, is_revoked=False)
+            .order_by(models.SharePermission.id.desc())
+            .all()
+        )
+        out = []
+        for p in perms:
+            student = self.db.get(models.User, p.plan.owner_id)
+            out.append(
+                {
+                    "share_token": p.share_token,
+                    "plan_id": p.plan_id,
+                    "semester": p.plan.semester,
+                    "status": p.plan.status,
+                    "student": {"name": student.full_name, "student_number": student.student_number},
+                    "shared_at": p.created_at.isoformat() if p.created_at else None,
+                }
+            )
+        return out
+
     def verified(self, token: str, advisor: models.User) -> models.SharePermission:
         """SharePermission.verifyAccess (CD-1): only the named advisor, and only while not revoked."""
         perm = self.db.query(models.SharePermission).filter_by(share_token=token).first()

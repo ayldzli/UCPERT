@@ -11,9 +11,10 @@ from unittest.mock import MagicMock
 import pytest
 from sqlalchemy.exc import OperationalError
 
+from app import models
 from app.services import security
 from app.services.auth_service import AuthService
-from app.services.errors import Conflict, ServiceUnavailable, Unauthorized, ValidationFailed
+from app.services.errors import Conflict, Forbidden, ServiceUnavailable, Unauthorized, ValidationFailed
 
 pytestmark = pytest.mark.unit
 
@@ -154,3 +155,46 @@ def test_resolve_returns_user_for_valid_session(service, sessions):
 def test_logout_revokes_session(service, sessions):
     service.logout("tok")
     sessions.revoke.assert_called_once_with("tok")
+
+
+# ---------- advisor accounts (BUG-20) and login timing (BUG-21) ----------
+
+
+def test_advisor_registration_is_closed_when_no_code_is_configured(users, sessions):
+    service = AuthService(users, sessions, advisor_code="")
+    with pytest.raises(Forbidden):
+        service.register("hoca@yildiz.edu.tr", "Secret123!", "Dr. Aydin", role="advisor", advisor_code="")
+    users.add.assert_not_called()
+
+
+@pytest.mark.parametrize("given, allowed", [("dept-code", True), ("DEPT-CODE", False), (None, False), ("x", False)])
+def test_advisor_registration_checks_the_code(users, sessions, given, allowed):
+    service = AuthService(users, sessions, advisor_code="dept-code")
+    if allowed:
+        assert service.register("h@y.edu", "Secret123!", "Dr. A", role="advisor", advisor_code=given).role == "advisor"
+    else:
+        with pytest.raises(Forbidden):
+            service.register("h@y.edu", "Secret123!", "Dr. A", role="advisor", advisor_code=given)
+
+
+def test_student_registration_ignores_the_advisor_code(service, users):
+    assert service.register("ece@std.yildiz.edu.tr", "Secret123!", "Ece").role == "student"
+
+
+def test_unknown_email_is_checked_against_a_dummy_hash(service, users, monkeypatch):
+    checked = []
+    monkeypatch.setattr(security, "verify_password", lambda p, stored: checked.append(stored) or True)
+    with pytest.raises(Unauthorized):
+        service.login("nobody@std.yildiz.edu.tr", "Secret123!")  # even a "matching" dummy never logs in
+    assert len(checked) == 1 and checked[0].startswith("pbkdf2_sha256$")
+
+
+def test_session_tokens_are_stored_as_digests():
+    from app.services.auth_service import SessionRepository, token_digest
+
+    db = MagicMock()
+    repo = SessionRepository(db)
+    saved = repo.create(7, "raw-token", datetime.utcnow())
+    assert saved.token == token_digest("raw-token") != "raw-token" and len(saved.token) == 64
+    repo.get("raw-token")
+    db.get.assert_called_with(models.SessionToken, token_digest("raw-token"))

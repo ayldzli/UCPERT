@@ -1,17 +1,17 @@
-# Schemathesis API fuzzing – Backend Step 22
+# Schemathesis API fuzzing – Backend Step 22 (re-run after the code-review fixes, 15 Dec 2026)
 # Server: uvicorn + PostgreSQL 16, sample curriculum uploaded, one plan shared with an advisor.
 # Check: not_a_server_error (no 5xx for any generated request). /auth/logout excluded (it would end the test session).
-# Before the fixes: 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
+# First run (before BUG-12/13 fixes): 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
 
 == PostgreSQL, student token, all endpoints except logout
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.24s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.26s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       20 selected / 21 total
+     Operations:       22 selected / 23 total
 
  ✅  API capabilities:
 
@@ -20,28 +20,29 @@ Schemathesis v4.36.1
 
  ⏭   Examples (in 0.01s)
 
-     ⏭  20 skipped
+     ⏭  22 skipped
 
- ✅  Coverage (in 3.20s)
+ ✅  Coverage (in 4.94s)
 
-     ✅ 20 passed
+     ✅ 22 passed
 
- ✅  Fuzzing (in 9.13s)
+ ✅  Fuzzing (in 8.69s)
 
-     ✅ 20 passed
+     ✅ 22 passed
 
- ✅  Stateful (in 16.98s)
+ ✅  Stateful (in 8.36s)
 
-     Scenarios:    261
-     API Links:    5 covered / 30 selected / 30 total (30 inferred)
+     Scenarios:    122
+     API Links:    3 covered / 36 selected / 36 total (36 inferred)
 
-     ✅ 261 passed
+     ✅ 122 passed
 
-=================================== WARNINGS ===================================
+============================================= WARNINGS =============================================
 
-Authentication failed: 3 operations returned only 401/403 responses
+Authentication failed: 4 operations returned only 401/403 responses
 
-403 Forbidden (2 operations):
+403 Forbidden (3 operations):
+  - GET /shared
   - GET /shared/{token}
   - POST /shared/{token}/review
 401 Unauthorized (1 operation):
@@ -63,11 +64,11 @@ Schema validation mismatch: 2 operations mostly rejected generated data due to v
 
 💡 Check your schema constraints - API validation may be stricter than documented
 
-=================================== SUMMARY ====================================
+============================================= SUMMARY ==============================================
 
 API Operations:
-  Selected: 20/21
-  Tested: 20
+  Selected: 22/23
+  Tested: 22
 
 Test Phases:
   ⏭  Examples
@@ -76,25 +77,25 @@ Test Phases:
   ✅ Stateful
 
 Warnings:
-  ⚠️ Authentication failed: 3 operations returned only 401/403 responses
+  ⚠️ Authentication failed: 4 operations returned only 401/403 responses
   ⚠️ Missing test data: 2 operations repeatedly returned 404 responses
   ⚠️ Schema validation mismatch: 2 operations mostly rejected generated data
 
 Test cases:
-  2282 generated, 2282 passed
+  1791 generated, 1791 passed
 
 Seed: 42
 
-============================= 3 warnings in 29.37s =============================
+======================================= 3 warnings in 22.06s =======================================
 == PostgreSQL, advisor token, /shared endpoints
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.36s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.21s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       2 selected / 21 total
+     Operations:       3 selected / 23 total
 
  ✅  API capabilities:
 
@@ -103,42 +104,37 @@ Schemathesis v4.36.1
 
  ⏭   Examples (in 0.01s)
 
-     ⏭  2 skipped
+     ⏭  3 skipped
 
- ✅  Coverage (in 0.37s)
+ ✅  Coverage (in 0.31s)
 
-     ✅ 2 passed
+     ✅ 3 passed
 
- ✅  Fuzzing (in 0.56s)
+ ✅  Fuzzing (in 0.48s)
 
-     ✅ 2 passed
+     ✅ 3 passed
 
- ✅  Stateful (in 6.70s)
+ ✅  Stateful (in 4.88s)
 
-     Scenarios:    151
-     API Links:    0 covered / 1 selected / 1 total (1 inferred)
+     Scenarios:    123
+     API Links:    0 covered / 3 selected / 3 total (3 inferred)
 
-     ✅ 151 passed
+     ✅ 123 passed
 
-=================================== WARNINGS ===================================
+============================================= WARNINGS =============================================
 
 Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
 
-No links point to this operation - nothing in the schema appears to provide the data it needs:
   - GET /shared/{token}
-
-💡 Schemathesis found no operation that creates this data - create it outside the test run and provide the identifiers in your config file
-
-Reachable via links, but stateful testing never reached it:
   - POST /shared/{token}/review
 
-💡 Raise `phases.stateful.max-steps` or run longer so stateful testing reaches these operations
+💡 Check the operations that create this data - their responses do not yield usable identifiers
 
-=================================== SUMMARY ====================================
+============================================= SUMMARY ==============================================
 
 API Operations:
-  Selected: 2/21
-  Tested: 2
+  Selected: 3/23
+  Tested: 3
 
 Test Phases:
   ⏭  Examples
@@ -150,8 +146,8 @@ Warnings:
   ⚠️ Missing test data: 2 operations repeatedly returned 404 responses
 
 Test cases:
-  827 generated, 827 passed
+  624 generated, 624 passed
 
 Seed: 42
 
-============================== 1 warning in 7.68s ==============================
+======================================== 1 warning in 5.71s ========================================

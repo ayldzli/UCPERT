@@ -34,6 +34,7 @@ import io
 import json
 import re
 
+from app.config import MAX_XLSX_ROWS
 from app.services.errors import UnsupportedFormat, ValidationFailed
 
 DAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
@@ -165,20 +166,32 @@ def _number_or_text(text: str):
     return int(text) if text.isdigit() else (text or None)
 
 
+def _read_rows(ws) -> list[list[str]]:
+    rows = []
+    for r in ws.iter_rows(values_only=True):
+        if len(rows) >= MAX_XLSX_ROWS:
+            raise ValidationFailed(
+                "The Excel file has too many rows.",
+                [{"field": "file", "message": f"A sheet may have at most {MAX_XLSX_ROWS} rows."}],
+            )
+        rows.append([_cell(v) for v in r])
+    return rows
+
+
 def parse_xlsx_bytes(data: bytes) -> tuple[dict, dict]:
     """Return (curriculum dict, row map). The row map links courses[i] / sections[k] /
     completed_courses[j] to spreadsheet row numbers so errors can point at the right row."""
     try:
         from openpyxl import load_workbook
 
+        # openpyxl uses defusedxml (a dependency) against XML entity attacks; rows are read one by one
+        # and capped, so a small compressed file cannot expand into millions of rows in memory (BUG-26).
         wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
         sheets = {ws.title.strip().lower(): ws for ws in wb.worksheets}
-        rows = [[_cell(v) for v in r] for r in wb.worksheets[0].iter_rows(values_only=True)]
-        completed_rows = (
-            [[_cell(v) for v in r] for r in sheets["completed"].iter_rows(values_only=True)]
-            if "completed" in sheets
-            else []
-        )
+        rows = _read_rows(wb.worksheets[0])
+        completed_rows = _read_rows(sheets["completed"]) if "completed" in sheets else []
+    except ValidationFailed:
+        raise
     except Exception as exc:  # openpyxl raises many different error types for corrupt files
         raise ValidationFailed(
             "The Excel file could not be read.", [{"field": "file", "message": str(exc) or type(exc).__name__}]
@@ -300,6 +313,24 @@ def _too_long(value, key) -> bool:
     return isinstance(value, str) and len(value.strip()) > MAX_LEN[key]
 
 
+def _optional_text(value, path: str, label: str, key: str, err) -> str | None:
+    """Optional text field (BUG-15): None stays None; anything that is not text is a field error
+    instead of reaching the database (where an object or list made the save fail with a 503)."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        err(path, f"{label} must be text.")
+        return None
+    value = value.strip()
+    if len(value) > MAX_LEN[key]:
+        err(path, f"{label} is too long (max {MAX_LEN[key]} characters).")
+    return value or None
+
+
+def _best_grade(a: str, b: str) -> str:
+    return a if GRADES.index(a) <= GRADES.index(b) else b  # GRADES runs from best (AA) to worst (FF)
+
+
 def validate_curriculum(doc: dict) -> dict:
     """Validate and normalise a parsed curriculum. Raises ValidationFailed listing every problem."""
     errors: list[dict] = []
@@ -319,7 +350,11 @@ def validate_curriculum(doc: dict) -> dict:
         if not isinstance(c, dict):
             err(p, "Each course must be an object.")
             continue
-        code = str(c.get("code", "")).strip().upper()
+        raw_code = c.get("code", "")
+        if not isinstance(raw_code, str):
+            err(f"{p}.code", "Course code must be text.")
+            raw_code = ""
+        code = raw_code.strip().upper()
         if not code:
             err(f"{p}.code", "Course code is required.")
         elif not CODE_RE.match(code):
@@ -329,13 +364,16 @@ def validate_curriculum(doc: dict) -> dict:
         code = code.replace(" ", "")
         seen_codes.add(code)
 
-        title = str(c.get("title", "")).strip()
-        if not title:
+        title = _optional_text(c.get("title"), f"{p}.title", "Course title", "title", err) or ""
+        if not title and isinstance(c.get("title"), str | None):
             err(f"{p}.title", "Course title is required.")
-        elif _too_long(title, "title"):
-            err(f"{p}.title", f"Course title is too long (max {MAX_LEN['title']} characters).")
-        if _too_long(c.get("category"), "category"):
-            err(f"{p}.category", f"Category is too long (max {MAX_LEN['category']} characters).")
+        category = _optional_text(c.get("category"), f"{p}.category", "Category", "category", err)
+
+        is_elective = c.get("is_elective", False)
+        if is_elective is None:
+            is_elective = False
+        elif not isinstance(is_elective, bool):  # BUG-17: the text "false" used to count as true
+            err(f"{p}.is_elective", "is_elective must be true or false.")
 
         credits = c.get("credits")
         if credits is not None and (not _is_whole_number(credits) or credits < 0 or credits > 30):
@@ -345,24 +383,36 @@ def validate_curriculum(doc: dict) -> dict:
         for j, pr in enumerate(_as_list(c.get("prerequisites"), f"{p}.prerequisites", errors, "Prerequisites")):
             if isinstance(pr, str):
                 pr = {"code": pr}
-            if not isinstance(pr, dict) or not pr.get("code"):
+            if not isinstance(pr, dict) or not isinstance(pr.get("code"), str) or not pr["code"].strip():
                 err(f"{p}.prerequisites[{j}]", "Prerequisite must have a course code.")
                 continue
             min_grade = str(pr.get("min_grade", "DD")).upper()
             if min_grade not in GRADES:
                 err(f"{p}.prerequisites[{j}].min_grade", f"Unknown grade '{min_grade}'.")
-            prereqs.append({"code": str(pr["code"]).strip().upper().replace(" ", ""), "min_grade": min_grade})
+            pr_code = pr["code"].strip().upper().replace(" ", "")
+            if code and pr_code == code:  # BUG-22: a course cannot require itself
+                err(f"{p}.prerequisites[{j}]", f"{code} cannot be its own prerequisite.")
+                continue
+            prereqs.append({"code": pr_code, "min_grade": min_grade})
 
         sections = []
+        seen_sections = set()
         for k, s in enumerate(_as_list(c.get("sections"), f"{p}.sections", errors, "Sections")):
             sp = f"{p}.sections[{k}]"
-            if not isinstance(s, dict) or not str(s.get("section", "")).strip():
+            # A section code may be written as text ("01") or a number (1); anything else is an error.
+            if not isinstance(s, dict) or not isinstance(s.get("section"), str | int) or isinstance(s["section"], bool):
                 err(f"{sp}.section", "Section code is required.")
                 continue
-            if _too_long(str(s["section"]), "section"):
+            section_code = str(s["section"]).strip()
+            if not section_code:
+                err(f"{sp}.section", "Section code is required.")
+                continue
+            if _too_long(section_code, "section"):
                 err(f"{sp}.section", f"Section code is too long (max {MAX_LEN['section']} characters).")
-            if _too_long(s.get("instructor"), "instructor"):
-                err(f"{sp}.instructor", f"Instructor name is too long (max {MAX_LEN['instructor']} characters).")
+            if section_code in seen_sections:  # BUG-22
+                err(f"{sp}.section", f"Section {section_code} appears twice in {code or 'this course'}.")
+            seen_sections.add(section_code)
+            instructor = _optional_text(s.get("instructor"), f"{sp}.instructor", "Instructor name", "instructor", err)
             seats = s.get("seats")
             if seats is not None and (not _is_whole_number(seats) or seats < 0):
                 err(f"{sp}.seats", "Seats must be zero or a positive whole number.")
@@ -385,8 +435,9 @@ def validate_curriculum(doc: dict) -> dict:
                 if ok and to_minutes(start) >= to_minutes(end):
                     err(mp, f"Start time {start} must be before end time {end}.")
                     ok = False
-                if _too_long(m.get("location"), "location"):
-                    err(f"{mp}.location", f"Location is too long (max {MAX_LEN['location']} characters).")
+                location_errors = len(errors)
+                location = _optional_text(m.get("location"), f"{mp}.location", "Location", "location", err)
+                if len(errors) > location_errors:
                     ok = False
                 if ok:
                     # BUG-11: a section's own meetings must not repeat or overlap each other
@@ -408,11 +459,11 @@ def validate_curriculum(doc: dict) -> dict:
                         )
                         ok = False
                 if ok:
-                    meetings.append({"day": day, "start": start, "end": end, "location": m.get("location")})
+                    meetings.append({"day": day, "start": start, "end": end, "location": location})
             sections.append(
                 {
-                    "section": str(s["section"]).strip(),
-                    "instructor": s.get("instructor"),
+                    "section": section_code,
+                    "instructor": instructor,
                     "seats": seats,
                     "meetings": meetings,
                 }
@@ -423,26 +474,32 @@ def validate_curriculum(doc: dict) -> dict:
                 "code": code,
                 "title": title,
                 "credits": credits,
-                "is_elective": bool(c.get("is_elective", False)),
-                "category": c.get("category"),
+                "is_elective": is_elective is True,
+                "category": category,
                 "prerequisites": prereqs,
                 "sections": sections,
             }
         )
 
-    completed = []
+    completed: dict[str, str] = {}
     for i, cc in enumerate(_as_list(doc.get("completed_courses"), "completed_courses", errors, "Completed courses")):
         grade = str(cc.get("grade", "")).upper() if isinstance(cc, dict) else ""
-        if not isinstance(cc, dict) or not cc.get("code") or grade not in GRADES:
+        cc_code = cc.get("code") if isinstance(cc, dict) else None
+        if not isinstance(cc_code, str) or not cc_code.strip() or grade not in GRADES:
             err(f"completed_courses[{i}]", "Completed course needs a code and a valid letter grade (AA–FF).")
             continue
-        completed.append({"code": str(cc["code"]).strip().upper().replace(" ", ""), "grade": grade})
+        cc_code = cc_code.strip().upper().replace(" ", "")
+        # BUG-16: a repeated course (e.g. retaken) keeps its best grade instead of failing the save with a 503.
+        completed[cc_code] = _best_grade(completed[cc_code], grade) if cc_code in completed else grade
 
-    if _too_long(doc.get("program"), "program"):
-        err("program", f"Program name is too long (max {MAX_LEN['program']} characters).")
+    program = _optional_text(doc.get("program"), "program", "Program name", "program", err)
     if errors:
         raise ValidationFailed("The curriculum is missing required data.", errors)
-    return {"program": doc.get("program"), "courses": normalised, "completed_courses": completed}
+    return {
+        "program": program,
+        "courses": normalised,
+        "completed_courses": [{"code": k, "grade": v} for k, v in completed.items()],
+    }
 
 
 def _nul_fields(value, path: str = "") -> list[str]:

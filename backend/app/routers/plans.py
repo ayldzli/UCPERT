@@ -8,6 +8,7 @@ from app.params import BodyId, InputModel, PathId
 from app.services import catalogue_service as cat
 from app.services import conflict_engine as ce
 from app.services import plan_service as ps
+from app.services.errors import Conflict
 
 router = APIRouter(prefix="/plans", tags=["plans"])
 
@@ -24,7 +25,14 @@ class AddSectionIn(InputModel):
 @router.get("")
 def list_plans(db: Session = Depends(get_db), user=Depends(current_student)):
     return [
-        {"id": p.id, "semester": p.semester, "status": p.status, "course_count": len(p.entries)}
+        {
+            "id": p.id,
+            "semester": p.semester,
+            "status": p.status,
+            "course_count": len(p.entries),
+            "advisor_comment": p.advisor_comment,
+            "outdated": any(ps.is_outdated(e.section) for e in p.entries),
+        }
         for p in ps.list_plans(db, user)
     ]
 
@@ -60,6 +68,12 @@ def conflicts(plan_id: PathId, db: Session = Depends(get_db), user=Depends(curre
 @router.get("/{plan_id}/sections/{section_id}/alternatives")
 def alternatives(plan_id: PathId, section_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     plan = ps.get_plan(db, plan_id, user)
+    planned = next((e.section for e in plan.entries if e.section_id == section_id), None)
+    if planned is not None and ps.is_outdated(planned):  # BUG-23: was a confusing 404
+        raise Conflict(
+            f"{planned.course.code}-{planned.section_code} comes from a curriculum you have replaced. "
+            "Remove it and add the course again from your current curriculum."
+        )
     section = cat.get_section(db, user.id, section_id)
     target = ps.to_section_info(section)
     alts = ce.find_alternatives(

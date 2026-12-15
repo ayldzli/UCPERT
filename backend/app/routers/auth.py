@@ -18,6 +18,7 @@ class RegisterIn(InputModel):
     role: str = Field(default="student", max_length=20)
     student_number: str | None = Field(default=None, max_length=30)
     department: str | None = Field(default=None, max_length=120)
+    advisor_code: str | None = Field(default=None, max_length=200)  # only for role "advisor"
 
 
 class LoginIn(InputModel):

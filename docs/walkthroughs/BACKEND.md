@@ -237,8 +237,9 @@ on local branch `feature/backend-d4-tests`.
   1. Install PostgreSQL 19, the same version CI uses (Windows/macOS installer from postgresql.org, or `docker run -d --name ucpert-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:19`).
      On Windows add `C:\Program Files\PostgreSQL\19\bin` to `Path` so `psql` and `createdb` work in PowerShell.
   2. `createdb -U postgres ucpert_db` and `createdb -U postgres ucpert_test` (or via pgAdmin).
-  3. Put in your shell profile / a git-ignored `.env`:
-     `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_db`
+  3. Copy `backend/.env.example` to `backend/.env` (git-ignored) and put your own password in both URLs –
+     the API and the tests read it automatically, so you no longer need `$env:` lines in every new window.
+     (Shell variables still win over the file.)
   4. Run the API on PostgreSQL and click through `/docs` once.
   5. `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test uv run pytest`
      (PowerShell: `$env:TEST_DATABASE_URL="…"; uv run pytest`)
@@ -348,7 +349,7 @@ on local branch `feature/backend-d4-tests`.
 ### Step 28 · Update the defect report (backend entries)
 - **Do:** keep BUG-01…BUG-10; update BUG-10; add every new bug found in Step 6…Step 24 as BUG-xx with severity and
   status (frontend bugs start where Frontend B continues numbering – agree ranges: backend BUG-01…19,
-  frontend BUG-20+). Each fixed bug needs a regression test named `test_bugNN_...`.
+  frontend BUG-30+). Each fixed bug needs a regression test named `test_bugNN_...`.
 - **Done when:** defect table complete and consistent with tests.
 
 ### Step 29 · Fresh test logs and screenshots

@@ -16,8 +16,10 @@ from app.services.errors import Forbidden, NotFound, ServiceUnavailable
 pytestmark = pytest.mark.unit
 
 
-def orm_section(sid, code, section, meetings, credits=3):
-    course = SimpleNamespace(code=code, title=code, credits=credits, prerequisites=[])
+def orm_section(sid, code, section, meetings, credits=3, upload_status="active"):
+    course = SimpleNamespace(
+        code=code, title=code, credits=credits, prerequisites=[], upload=SimpleNamespace(status=upload_status)
+    )
     return SimpleNamespace(
         id=sid,
         course=course,
@@ -29,7 +31,11 @@ def orm_section(sid, code, section, meetings, credits=3):
 
 def plan_with(*sections):
     return SimpleNamespace(
-        id=1, semester="Fall 2026", status="empty", entries=[SimpleNamespace(section=s) for s in sections]
+        id=1,
+        semester="Fall 2026",
+        status="empty",
+        advisor_comment=None,
+        entries=[SimpleNamespace(section=s) for s in sections],
     )
 
 

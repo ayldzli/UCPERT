@@ -5,7 +5,7 @@ This project is a web-based application developed to simplify university student
 - **Smart Schedule Builder:** Plan conflict-free course schedules.
 - **Prerequisite Tracking:** Automatic validation of mandatory prerequisite courses.
 - **Elective Recommendation Engine:** Suggests the most suitable elective courses based on students.
-- **Graduation Audit:** Visual tracking of completed and remaining courses.
+- **Graduation Audit** *(planned for a later release – not part of the first release)*: visual tracking of completed and remaining courses.
 
 ## Technology Goals
 - **Frontend:** Next.js, Tailwind CSS

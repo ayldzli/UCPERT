@@ -22,6 +22,8 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 ```
 
 - `details` is optional. Usually a list of `{field, message}`.
+- Wrong types, out-of-range ids or missing JSON fields give `"error": "Some fields are missing or invalid."` with
+  one `details` entry per field.
 - **Exception:** the 409 "section overlaps" error has `details` as an **object** `{conflicts: [...], alternatives: [...]}` (see below).
 - Show `error` to the user; use `details[].field` to put messages next to form inputs.
 
@@ -50,7 +52,10 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
   "student_number": "21011001", "department": "Computer Engineering" }
 ```
 `role`, `student_number`, `department` are optional. Password ≥ 8 chars. Email is lower-cased.
-Errors: **400** (field list, e.g. below), **409** `"An account with this email already exists."`
+**Advisors:** `"role": "advisor"` also needs `"advisor_code"` (the department's code, server setting
+`ADVISOR_REGISTRATION_CODE`), otherwise **403** with `details[0].field == "advisor_code"`. The register page should
+offer student accounts only; demo advisors are created with `backend/scripts/create_advisor.py`.
+Errors: **400** (field list, e.g. below), **403** (advisor without a valid code), **409** `"An account with this email already exists."`
 ```json
 { "error": "Registration details are invalid.",
   "details": [ { "field": "email", "message": "Enter a valid email address." },
@@ -89,7 +94,8 @@ No body. The token stops working immediately.
 Accepted: `.json`, `.pdf`, `.xlsx` (Excel – layout in `docs/curriculum_template.xlsx`). Max 5 MB. `format` in the
 response is `"JSON"`, `"PDF"` or `"XLSX"`. For Excel files, `details[].field` names the spreadsheet row and column,
 e.g. `"Row 7, Meetings"` (or `"Completed sheet row 3"`), so show it as-is.
-A failed upload **keeps the previous curriculum active**.
+A failed upload **keeps the previous curriculum active**. Text fields must be text and `is_elective` must be
+`true`/`false` (else a 400 field error); a course listed twice in `completed_courses` keeps its best grade.
 ```json
 // 400 – invalid content
 { "error": "The curriculum is missing required data.",
@@ -104,7 +110,7 @@ A failed upload **keeps the previous curriculum active**.
 { "upload_id": 3, "filename": "c.json", "format": "JSON", "program": "Computer Engineering (B.Sc.)",
   "status": "active", "course_count": 12 }
 ```
-**404** `"No curriculum uploaded yet. Upload a JSON or PDF curriculum first."`
+**404** `"No curriculum uploaded yet. Upload a JSON, PDF or Excel (.xlsx) curriculum first."`
 
 ---
 
@@ -143,9 +149,11 @@ Plan `status` values (SDD state machine SM-1): `empty`, `valid_draft`, `has_conf
 
 ### `GET /plans` → 200
 ```json
-[ { "id": 1, "semester": "Fall 2026", "status": "has_conflicts", "course_count": 4 } ]
+[ { "id": 1, "semester": "Fall 2026", "status": "reviewed", "course_count": 4,
+    "advisor_comment": "Looks good, swap PSY101 to section 02.", "outdated": false } ]
 ```
-Newest first. Empty list if the student has no plans.
+Newest first. Empty list if the student has no plans. `advisor_comment` is `null` until an advisor reviews the plan.
+`outdated: true` means the plan still holds sections from a curriculum the student has since replaced.
 
 ### `POST /plans` → 201
 ```json
@@ -171,12 +179,17 @@ Newest first. Empty list if the student has no plans.
         "start": "14:00", "end": "16:50", "location": null, "conflict": false } ],
     "THU": [ /* same two MATH221 / PSY101 blocks */ ],
     "FRI": [] },
-  "time_unavailable": [ "HIST120-01" ] }
+  "time_unavailable": [ "HIST120-01" ],
+  "advisor_comment": null,
+  "outdated_section_ids": [] }
 ```
 - `days` always has `MON`–`FRI`; `SAT`/`SUN` appear only if a class meets then. Blocks are sorted by `start`.
 - One block per meeting, so a course meeting 3 days appears 3 times.
 - `conflict: true` → draw it red **and** with a text/icon marker (not colour alone).
 - `time_unavailable` lists sections without times (show them under the grid).
+- `advisor_comment`: the advisor's review text once the plan is `reviewed` (else `null`) – show it on the plan.
+- `outdated_section_ids` (each block also has `outdated: true/false`): sections from a replaced curriculum. When the
+  list is not empty the body also has `"message"` – show it and offer Remove; the course can then be added again.
 - **403** another student's plan, **404** unknown plan.
 
 ### `POST /plans/{id}/sections` → 201
@@ -233,6 +246,7 @@ No body. Re-fetch `GET /plans/{id}` afterwards. **404** if that section is not i
                       "meetings": [ { "day": "MON", "start": "12:00", "end": "12:50" } ] } ] }
 ```
 None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS201 fits your current plan." }`
+**409** if the section comes from a replaced curriculum (`outdated`): show the error; the fix is Remove + add again.
 
 ### `GET /plans/{id}/prerequisites` → 200
 ```json
@@ -268,7 +282,9 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 | Endpoint | Who | Result |
 |---|---|---|
 | `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared" }`; 400 empty plan; 404 unknown advisor |
+| `GET /plans/{id}/shares` | student | 200 `[ { "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "advisor_name": "Dr. Aydin", "shared_at": "2026-12-15T09:30:00" } ]` – active links only |
 | `DELETE /plans/{id}/share/{token}` | student | 204 |
+| `GET /shared` | advisor | 200 – the advisor's inbox, newest first: `[ { "share_token": "…", "plan_id": 1, "semester": "Fall 2026", "status": "shared", "student": {"name","student_number"}, "shared_at": "…" } ]` |
 | `GET /shared/{token}` | advisor | 200 `{ "student": {"name","student_number"}, "timetable": {…}, "conflicts": {…}, "prerequisite_warnings": [ … ] }`; 403 not shared with you; 404 revoked |
 | `POST /shared/{token}/review` `{ "comment": "…" }` | advisor | 200 `{ "plan_id": 1, "status": "reviewed" }` |
 

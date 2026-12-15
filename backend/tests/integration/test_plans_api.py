@@ -145,8 +145,22 @@ def test_list_plans_returns_own_plans_newest_first(api, client, student):
     # Assert
     assert r.status_code == 200
     assert r.json() == [
-        {"id": second, "semester": "Spring 2027", "status": "empty", "course_count": 0},
-        {"id": first, "semester": "Fall 2026", "status": "valid_draft", "course_count": 1},
+        {
+            "id": second,
+            "semester": "Spring 2027",
+            "status": "empty",
+            "course_count": 0,
+            "advisor_comment": None,
+            "outdated": False,
+        },
+        {
+            "id": first,
+            "semester": "Fall 2026",
+            "status": "valid_draft",
+            "course_count": 1,
+            "advisor_comment": None,
+            "outdated": False,
+        },
     ]
 
 

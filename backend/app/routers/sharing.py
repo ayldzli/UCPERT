@@ -36,6 +36,16 @@ def share(
     return sharing.share(ps.get_plan(db, plan_id, user), body.advisor_email)
 
 
+@router.get("/plans/{plan_id}/shares")
+def list_shares(
+    plan_id: PathId,
+    db: Session = Depends(get_db),
+    user=Depends(current_student),
+    sharing: SharingService = Depends(get_sharing_service),
+):
+    return sharing.shares_of(ps.get_plan(db, plan_id, user))
+
+
 @router.delete("/plans/{plan_id}/share/{token}", status_code=204)
 def revoke(
     plan_id: PathId,
@@ -46,6 +56,11 @@ def revoke(
 ):
     sharing.revoke(ps.get_plan(db, plan_id, user), token)
     return Response(status_code=204)
+
+
+@router.get("/shared")
+def shared_with_me(advisor=Depends(current_advisor), sharing: SharingService = Depends(get_sharing_service)):
+    return sharing.shared_with(advisor)
 
 
 @router.get("/shared/{token}")

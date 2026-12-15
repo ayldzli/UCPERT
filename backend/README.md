@@ -72,6 +72,23 @@ endpoint never accepts `"role": "admin"`. `/admin/*` offers statistics, user sea
 deleting accounts with their data, forcing a logout and an audit log of every admin change (see API_CONTRACT.md).
 Safety rules: no creating admins through the API, no deleting/logging out yourself or other admins there.
 
+## Server log
+The API writes a log with Python's standard `logging` (logger names `ucpert.*`):
+- **one line per request**: `GET /plans/1 -> 200 12 ms user=3` – path only (search text in the query is never
+  logged), the user by id; 5xx lines are ERROR.
+- **events**: account created, login ok / failed / blocked, logout, account deleted, uploads accepted / rejected,
+  plan shared / revoked / reviewed, admin actions, 503s (with the database error), unexpected errors (full trace).
+- **request id** on every line and in the `X-Request-ID` response header (a safe incoming `X-Request-ID` is kept).
+  An unexpected error answers `500 {"error": "...", "request_id": "..."}`, so a user's report can be found in the log.
+- **privacy**: no passwords, tokens or file contents; users by id; emails only as a pseudonym (`acct-…`, the same
+  for the same address, so repeated failed logins can be linked); IP addresses only on login events. A redaction
+  filter masks anything that still looks like a bearer token or password.
+
+Settings (shell or `.env`): `LOG_LEVEL` (default `INFO`; `DEBUG`, `WARNING`, `ERROR`), `LOG_FILE` (e.g.
+`logs/ucpert.log`; empty = console only), `LOG_BACKUP_DAYS` (default 14 – files rotate at midnight UTC and older ones
+are deleted). `logs/` is git-ignored. Uvicorn still prints its own access line too; add `--no-access-log` to keep
+only ours.
+
 ## Login rate limiting
 After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
 (default 60 s), `POST /auth/login` answers **429** with a `Retry-After` header until the oldest failure is a minute old.

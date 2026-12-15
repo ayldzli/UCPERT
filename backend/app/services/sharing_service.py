@@ -4,6 +4,8 @@ The service receives the database session in its constructor, so unit tests can 
 Routers only parse the request, check who is logged in, and call these methods.
 """
 
+import logging
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,8 @@ from app import models
 from app.services import plan_service as ps
 from app.services import security
 from app.services.errors import Forbidden, NotFound, ServiceUnavailable, ValidationFailed
+
+log = logging.getLogger("ucpert.sharing")
 
 
 class SharingService:
@@ -36,6 +40,7 @@ class SharingService:
         self.db.add(perm)
         plan.status = "shared"
         self._commit("The plan could not be shared. Please try again.")
+        log.info("Plan shared plan=%s student=%s advisor=%s", plan.id, plan.owner_id, advisor.id)
         return {"share_token": perm.share_token, "advisor": advisor.email, "status": plan.status}
 
     def revoke(self, plan: models.DraftPlan, token: str) -> None:
@@ -44,6 +49,7 @@ class SharingService:
             raise NotFound("Share link not found.")
         perm.is_revoked = True
         self._commit("The share link could not be revoked. Please try again.")
+        log.info("Share revoked plan=%s advisor=%s", plan.id, perm.advisor_id)
 
     def shares_of(self, plan: models.DraftPlan) -> list[dict]:
         """BUG-19: the student's active share links for one plan, so they can be revoked later."""
@@ -95,6 +101,7 @@ class SharingService:
         if perm is None or perm.is_revoked:
             raise NotFound("This shared plan is not available.")
         if perm.advisor_id != advisor.id:
+            log.warning("Shared plan refused: not shared with advisor=%s (plan=%s)", advisor.id, perm.plan_id)
             raise Forbidden("This plan was not shared with you.")
         return perm
 
@@ -115,4 +122,5 @@ class SharingService:
         perm.plan.status = "reviewed"
         perm.plan.advisor_comment = comment
         self._commit("The review could not be saved. Please try again.")
+        log.info("Plan reviewed plan=%s advisor=%s", perm.plan_id, advisor.id)
         return {"plan_id": perm.plan_id, "status": "reviewed"}

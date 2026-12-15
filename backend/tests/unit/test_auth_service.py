@@ -198,3 +198,24 @@ def test_session_tokens_are_stored_as_digests():
     assert saved.token == token_digest("raw-token") != "raw-token" and len(saved.token) == 64
     repo.get("raw-token")
     db.get.assert_called_with(models.SessionToken, token_digest("raw-token"))
+
+
+# ---------- account deletion (beyond the SRS) ----------
+
+
+def test_delete_account_checks_the_password_first(service, users):
+    with pytest.raises(Forbidden):
+        service.delete_account(stored_user(), "wrong-pass")
+    users.delete_with_data.assert_not_called()
+
+
+def test_delete_account_with_right_password_deletes_user_and_data(service, users):
+    user = stored_user()
+    service.delete_account(user, "Secret123!")
+    users.delete_with_data.assert_called_once_with(user)
+
+
+def test_delete_account_database_error_becomes_service_unavailable(service, users):
+    users.delete_with_data.side_effect = OperationalError("DELETE", {}, Exception("db down"))
+    with pytest.raises(ServiceUnavailable, match="Nothing was changed"):
+        service.delete_account(stored_user(), "Secret123!")

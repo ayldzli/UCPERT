@@ -4,7 +4,7 @@ from pydantic import Field
 from app.deps import bearer_token, current_user, get_auth_service
 from app.params import InputModel
 from app.services.auth_service import AuthService
-from app.services.errors import TooManyRequests, Unauthorized
+from app.services.errors import Forbidden, TooManyRequests, Unauthorized
 from app.services.rate_limiter import login_key, login_limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -68,3 +68,25 @@ def logout(
 @router.get("/me")
 def me(user=Depends(current_user)):
     return user_out(user)
+
+
+class DeleteAccountIn(InputModel):
+    password: str = Field(max_length=256)
+
+
+@router.delete("/me", status_code=204)
+def delete_account(
+    body: DeleteAccountIn, request: Request, user=Depends(current_user), auth: AuthService = Depends(get_auth_service)
+):
+    """Permanently delete the logged-in account with all its curricula, plans, share links and sessions.
+    The current password is required. Wrong passwords count towards the login rate limit."""
+    key = login_key(request.client.host if request.client else None, user.email)
+    if login_limiter.is_blocked(key):
+        raise TooManyRequests("Too many wrong passwords. Try again in a minute.", login_limiter.retry_after(key))
+    try:
+        auth.delete_account(user, body.password)
+    except Forbidden:
+        login_limiter.hit(key)
+        raise
+    login_limiter.reset(key)
+    return Response(status_code=204)

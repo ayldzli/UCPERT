@@ -253,6 +253,11 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
 ### Step 18 · Logout
 - **Do:** the AppHeader user menu "Log out" calls `logout()` (POST /auth/logout, ignore errors), clears token, goes to `/login`.
 - **Done when:** after logout, the browser back button to `/courses` redirects to `/login` (US-03).
+- **Also (account deletion, beyond the SRS):** user menu → "Delete account" opens a confirmation dialog that says
+  what will be deleted and that it cannot be undone, asks for the current password and calls `deleteAccount(password)`
+  (`DELETE /auth/me`). 204 → clear token, go to `/`; 403 → show the message under the password field; 429 → show it
+  with the wait time. Add `deleteAccount` to `api.ts` and one component test (wrong password shows the field error).
+- **Done when (deletion):** deleting a test account logs you out and that email/password can no longer log in.
 
 ### Step 19 · Upload page – form
 - **Branch:** `feature/frontend-courses` (from `dev` after Step 22 merge, or continue)

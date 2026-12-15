@@ -82,6 +82,19 @@ Returns the same user object as register. **401** `{ "error": "Authentication re
 ### `POST /auth/logout` → 204
 No body. The token stops working immediately.
 
+### `DELETE /auth/me` → 204 – delete my account (beyond the SRS)
+```json
+// request (JSON body on a DELETE – fetch supports it)
+{ "password": "Secret123!" }
+```
+Permanently deletes the logged-in account and **everything it owns**: curricula, courses, completed courses, plans,
+share links (and, for an advisor, the links shared with them) and all sessions. Cannot be undone.
+- **403** wrong password – `details: [{ "field": "password", "message": "Enter your current password to confirm." }]`;
+  nothing is deleted and the user stays logged in (403, not 401).
+- **429** after 5 wrong passwords in a minute (same limit and `Retry-After` header as login).
+- **400** password missing · **401** not logged in.
+After 204: clear the token and go to `/login` (or `/`). The email can be registered again.
+
 ---
 
 ## Curriculum

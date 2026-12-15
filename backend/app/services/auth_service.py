@@ -38,6 +38,33 @@ class UserRepository:
         self.db.refresh(user)
         return user
 
+    def delete_with_data(self, user: models.User) -> None:
+        """Delete the account and everything that belongs to it, in one transaction (beyond the SRS).
+
+        Done explicitly (not only via ON DELETE CASCADE) so it also works on SQLite, where foreign keys are off."""
+        db = self.db
+        try:
+            self._delete_with_data(user)
+        except Exception:
+            db.rollback()  # all or nothing
+            raise
+
+    def _delete_with_data(self, user: models.User) -> None:
+        db = self.db
+        plan_ids = [p.id for p in db.query(models.DraftPlan.id).filter(models.DraftPlan.owner_id == user.id)]
+        # Share links of the user's plans, and links shared *with* the user if they are an advisor
+        db.query(models.SharePermission).filter(
+            models.SharePermission.plan_id.in_(plan_ids) | (models.SharePermission.advisor_id == user.id)
+        ).delete(synchronize_session=False)
+        for plan in db.query(models.DraftPlan).filter(models.DraftPlan.owner_id == user.id):
+            db.delete(plan)  # cascades to its planned sections
+        for upload in db.query(models.CurriculumUpload).filter(models.CurriculumUpload.owner_id == user.id):
+            db.delete(upload)  # cascades to courses, sections, meeting times and prerequisite rules
+        db.flush()  # delete those first: on PostgreSQL deleting the user would also cascade to them in the database
+        db.query(models.SessionToken).filter(models.SessionToken.user_id == user.id).delete(synchronize_session=False)
+        db.delete(user)  # cascades to completed courses
+        db.commit()
+
 
 def token_digest(token: str) -> str:
     """Sessions are stored as SHA-256 digests, so a leaked database does not contain usable tokens (BUG-25)."""
@@ -161,6 +188,18 @@ class AuthService:
         if not self.advisor_code:
             return False
         return hmac.compare_digest((given or "").encode("utf-8"), self.advisor_code.encode("utf-8"))
+
+    def delete_account(self, user, password: str) -> None:
+        """Permanently delete the user's account and data after re-checking the password."""
+        if not security.verify_password(password or "", user.password_hash):
+            raise Forbidden(
+                "Password is incorrect. Your account was not deleted.",
+                [{"field": "password", "message": "Enter your current password to confirm."}],
+            )
+        try:
+            self.users.delete_with_data(user)
+        except SQLAlchemyError as exc:
+            raise ServiceUnavailable("The account could not be deleted. Nothing was changed.") from exc
 
     def logout(self, token: str):
         self.sessions.revoke(token)

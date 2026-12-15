@@ -98,6 +98,7 @@ The frontend is not in Docker – run it with `npm run dev` as usual; it talks t
 |---|---|
 | `docker compose up -d` | start (add `--build` after pulling backend changes) |
 | `docker compose logs -f backend` | follow the API log (Ctrl+C stops watching, not the server) |
+| `docker compose logs backend \| Select-String "Login failed"` | search the server log (PowerShell; `grep` on macOS/Linux) |
 | `docker compose ps` | status of both containers |
 | `docker compose stop` | stop, keep everything |
 | `docker compose down` | stop and remove the containers, **keep** the database data |

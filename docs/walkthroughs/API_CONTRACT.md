@@ -22,6 +22,10 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 ```
 
 - `details` is optional. Usually a list of `{field, message}`.
+- Every response has an `X-Request-ID` header. An unexpected server error answers
+  `500 { "error": "Something went wrong on our side. Please try again.", "request_id": "…" }` – show the error and,
+  small, the request id ("Error code: …") so the team can find it in the server log. The frontend may send its own
+  `X-Request-ID` (letters, digits, `-`, max 64) and it is kept.
 - Wrong types, out-of-range ids or missing JSON fields give `"error": "Some fields are missing or invalid."` with
   one `details` entry per field.
 - **Exception:** the 409 "section overlaps" error has `details` as an **object** `{conflicts: [...], alternatives: [...]}` (see below).

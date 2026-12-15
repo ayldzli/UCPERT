@@ -165,13 +165,8 @@ function PlanView({
     () => new Set(conflicts.flatMap((c) => [c.section_a.id, c.section_b.id])),
     [conflicts],
   );
-  const missingPrerequisiteCodes = useMemo(
-    () =>
-      new Set(
-        (data?.prerequisites?.warnings ?? []).flatMap((warning) =>
-          warning.course ? [warning.course] : [],
-        ),
-      ),
+  const missingPrerequisiteCodes = useMemo<Set<string>>(
+    () => new Set<string>((data?.prerequisites?.warnings ?? []).map((warning) => warning.course)),
     [data],
   );
   // The section to offer alternatives for: the one the student picked, else the one added last.

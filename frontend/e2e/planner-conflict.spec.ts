@@ -70,7 +70,7 @@ test("TC-31: conflict flow adds, resolves, and removes classes", async ({ page, 
 
   const conflictBanner = page.getByRole("alert").filter({ hasText: "course conflict" });
   await expect(conflictBanner).toContainText("1 course conflict");
-  await expect(conflictBanner.locator("svg")).toBeVisible();
+  await expect(conflictBanner.locator("svg").first()).toBeVisible();
 
   const tuesday = page.getByRole("region", { name: "Tuesday, has a conflict" });
   await expect(tuesday).toContainText("Conflict");

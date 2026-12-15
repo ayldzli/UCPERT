@@ -61,6 +61,11 @@ The Excel template is **generated** from the JSON one – after changing `curric
 (wrong current passwords count towards the login rate limit). `GET /health/ready` also checks the database
 (503 when it is unreachable) – use it for Docker or monitoring; `/health` only says the process is up.
 
+## Calendar export (beyond the SRS)
+`GET /plans/{id}/calendar.ics?start=2026-09-21&weeks=14` returns the plan as an `.ics` file: one weekly repeating
+event per class meeting in Europe/Istanbul time, stable event ids (importing again updates instead of duplicating),
+conflict warnings in the event description. Tested by parsing the output with the `icalendar` library (dev only).
+
 ## Account deletion
 `DELETE /auth/me` with `{"password": "..."}` deletes the logged-in account and everything it owns (curricula,
 plans, share links, sessions) in one transaction. Wrong passwords answer 403 and count towards the login rate limit.

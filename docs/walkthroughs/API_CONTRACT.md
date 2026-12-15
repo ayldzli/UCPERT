@@ -204,6 +204,14 @@ Courses, status and share links stay. **400** blank or longer than 30 characters
 Deletes the plan with its courses and share links (advisors lose access). Cannot be undone – ask for confirmation.
 The curriculum is not touched. **403** not your plan · **404**.
 
+### `GET /plans/{id}/calendar.ics?start=&weeks=` → 200 – calendar file (beyond the SRS)
+Downloads the plan as an iCalendar file (`text/calendar`, `Content-Disposition: attachment; filename="ucpert-fall-2026.ics"`)
+that Google Calendar, Apple Calendar and Outlook can import. Each class meeting is a weekly event in Turkish time
+(Europe/Istanbul). `start` = first day of classes (`YYYY-MM-DD`, default next Monday), `weeks` = 1–30 (default 14).
+Conflicting classes carry a warning in their description; sections without published times are listed in the
+calendar description instead of as events. Use it as a link: `<a href="…/calendar.ics" download>` needs the token, so
+fetch it with `Authorization` and save the blob. **400** bad `start`/`weeks` · **403** not your plan · **404**.
+
 ### `GET /plans/{id}` → 200 – the weekly timetable
 ```json
 { "plan_id": 1, "semester": "Fall 2026", "status": "has_conflicts", "total_credits": 13, "course_count": 4,

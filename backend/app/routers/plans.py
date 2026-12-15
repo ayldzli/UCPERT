@@ -1,10 +1,14 @@
-from fastapi import APIRouter, Depends, Response
+import re
+from datetime import date, timedelta
+
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import current_student
 from app.params import BodyId, InputModel, PathId
+from app.services import calendar_export
 from app.services import catalogue_service as cat
 from app.services import conflict_engine as ce
 from app.services import plan_service as ps
@@ -53,6 +57,32 @@ def rename(plan_id: PathId, body: PlanIn, db: Session = Depends(get_db), user=De
 def delete(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     ps.delete_plan(db, user, plan_id)
     return Response(status_code=204)
+
+
+def _next_monday() -> date:
+    today = date.today()
+    return today + timedelta(days=(7 - today.weekday()) % 7 or 7)
+
+
+@router.get("/{plan_id}/calendar.ics")
+def calendar(
+    plan_id: PathId,
+    start: date | None = Query(default=None, description="First day of classes (YYYY-MM-DD); default: next Monday"),
+    weeks: int = Query(default=14, ge=1, le=30, description="How many weeks the classes repeat"),
+    db: Session = Depends(get_db),
+    user=Depends(current_student),
+):
+    """The plan as an iCalendar file for Google/Apple/Outlook calendar (beyond the SRS)."""
+    plan = ps.get_plan(db, plan_id, user)
+    result = ce.detect_conflicts(ps.plan_sections(plan))
+    clashing = {c.section_a.section_id for c in result.conflicts} | {c.section_b.section_id for c in result.conflicts}
+    body = calendar_export.build_ics(plan, start or _next_monday(), weeks, clashing)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", plan.semester).strip("-").lower() or "plan"
+    return Response(
+        content=body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="ucpert-{slug}.ics"'},
+    )
 
 
 @router.get("/{plan_id}")

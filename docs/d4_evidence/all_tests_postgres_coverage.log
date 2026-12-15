@@ -5,26 +5,29 @@ rootdir: /home/claude/repo/UCPERT/backend
 configfile: pytest.ini
 testpaths: tests
 plugins: locust-2.48.0, schemathesis-4.36.1, hypothesis-6.174.0, anyio-4.16.0, cov-7.1.0
-collected 328 items
+collected 364 items
 
 tests/integration/test_account_deletion_api.py .....                                                   [  1%]
-tests/integration/test_admin_api.py ............................                                       [ 10%]
-tests/integration/test_auth_api.py ............                                                        [ 13%]
-tests/integration/test_curriculum_and_courses_api.py ..................                                [ 19%]
-tests/integration/test_logging_api.py ...........                                                      [ 22%]
-tests/integration/test_plans_api.py ....................                                               [ 28%]
-tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 31%]
-tests/integration/test_regressions.py ................................................................ [ 50%]
-..........                                                                                             [ 53%]
-tests/unit/test_admin_service.py ......                                                                [ 55%]
-tests/unit/test_auth_service.py ................................                                       [ 65%]
-tests/unit/test_conflict_engine.py ..............                                                      [ 69%]
-tests/unit/test_conflict_engine_properties.py ........                                                 [ 72%]
-tests/unit/test_curriculum_parser.py ..............                                                    [ 76%]
-tests/unit/test_curriculum_xlsx.py ................                                                    [ 81%]
-tests/unit/test_elective_recommender.py ........                                                       [ 83%]
-tests/unit/test_logging_config.py .........                                                            [ 86%]
-tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 88%]
+tests/integration/test_admin_api.py ............................                                       [  9%]
+tests/integration/test_auth_api.py ............                                                        [ 12%]
+tests/integration/test_calendar_api.py ......                                                          [ 14%]
+tests/integration/test_curriculum_and_courses_api.py ..................                                [ 18%]
+tests/integration/test_logging_api.py ...........                                                      [ 21%]
+tests/integration/test_plan_account_extras_api.py ................                                     [ 26%]
+tests/integration/test_plans_api.py ....................                                               [ 31%]
+tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 34%]
+tests/integration/test_regressions.py ................................................................ [ 51%]
+..........                                                                                             [ 54%]
+tests/unit/test_admin_service.py ......                                                                [ 56%]
+tests/unit/test_auth_service.py ....................................                                   [ 66%]
+tests/unit/test_calendar_export.py ..........                                                          [ 68%]
+tests/unit/test_conflict_engine.py ..............                                                      [ 72%]
+tests/unit/test_conflict_engine_properties.py ........                                                 [ 75%]
+tests/unit/test_curriculum_parser.py ..............                                                    [ 78%]
+tests/unit/test_curriculum_xlsx.py ................                                                    [ 83%]
+tests/unit/test_elective_recommender.py ........                                                       [ 85%]
+tests/unit/test_logging_config.py .........                                                            [ 87%]
+tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 89%]
 tests/unit/test_prerequisite_validator.py ................                                             [ 93%]
 tests/unit/test_rate_limiter.py .......                                                                [ 95%]
 tests/unit/test_sharing_service.py ...............                                                     [100%]
@@ -39,30 +42,31 @@ app/config.py                               19      0   100%
 app/database.py                             28      5    82%   34-38, 47
 app/deps.py                                 28      0   100%
 app/logging_config.py                       46      0   100%
-app/main.py                                 82      0   100%
+app/main.py                                 93      0   100%
 app/models.py                              115      0   100%
 app/params.py                               18      0   100%
 app/routers/__init__.py                      0      0   100%
 app/routers/admin.py                        42      0   100%
-app/routers/auth.py                         71      0   100%
+app/routers/auth.py                         89      0   100%
 app/routers/courses.py                      14      0   100%
 app/routers/curriculum.py                   32      3    91%   27, 63-64
-app/routers/plans.py                        55      0   100%
+app/routers/plans.py                        77      0   100%
 app/routers/recommendations.py              23      1    96%   42
 app/routers/sharing.py                      34      0   100%
 app/services/__init__.py                     0      0   100%
 app/services/admin_service.py              101      3    97%   129-131
-app/services/auth_service.py               132      4    97%   55-57, 196
+app/services/auth_service.py               155      9    94%   55-57, 117-119, 215, 250-251
+app/services/calendar_export.py             50      0   100%
 app/services/catalogue_service.py           70      3    96%   36-37, 102
 app/services/conflict_engine.py             76      0   100%
 app/services/curriculum_parser.py          321     14    96%   70, 161, 280, 284, 351-352, 374, 387-388, 391, 404-405, 408-409
 app/services/elective_recommender.py        65      0   100%
 app/services/errors.py                      26      0   100%
-app/services/plan_service.py               103      6    94%   132-137
+app/services/plan_service.py               123     12    90%   113-115, 127-129, 161-166
 app/services/prerequisite_validator.py      46      0   100%
 app/services/rate_limiter.py                46      0   100%
 app/services/security.py                    22      0   100%
 app/services/sharing_service.py             68      0   100%
 ----------------------------------------------------------------------
-TOTAL                                     1683     39    98%
-======================================= 328 passed in 76.65s (0:01:16) =======================================
+TOTAL                                     1827     50    97%
+======================================= 364 passed in 96.37s (0:01:36) =======================================

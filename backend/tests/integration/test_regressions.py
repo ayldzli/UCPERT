@@ -52,6 +52,53 @@ def test_bug06_like_wildcards_are_matched_literally(client, student, q):
     assert body["total"] == 0
 
 
+@pytest.mark.parametrize(
+    "meetings",
+    [
+        [("MON", "09:00", "09:50"), ("MON", "09:00", "09:50")],  # same meeting twice
+        [("MON", "09:00", "10:50"), ("MON", "10:00", "11:00")],  # overlapping meetings
+    ],
+    ids=["duplicate", "overlapping"],
+)
+def test_bug11_section_with_self_overlapping_meetings_is_rejected(api, meetings):
+    # Found by the Hypothesis property tests: such a section was accepted, then every clash
+    # with it was reported twice ("2 overlapping meetings" for one).
+    doc = {
+        "courses": [
+            {
+                "code": "CS201",
+                "title": "DS",
+                "sections": [{"section": "01", "meetings": [{"day": d, "start": s, "end": e} for d, s, e in meetings]}],
+            }
+        ]
+    }
+    r = api.upload_json(api.headers_for(), doc)
+    assert r.status_code == 400
+    assert r.json()["details"][0]["field"] == "courses[0].sections[0].meetings[1]"
+    assert "overlaps this section's other meeting" in r.json()["details"][0]["message"]
+
+
+def test_bug11_same_times_on_different_days_are_still_fine(api):
+    doc = {
+        "courses": [
+            {
+                "code": "CS201",
+                "title": "DS",
+                "sections": [
+                    {
+                        "section": "01",
+                        "meetings": [
+                            {"day": "MON", "start": "09:00", "end": "09:50"},
+                            {"day": "WED", "start": "09:00", "end": "09:50"},
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+    assert api.upload_json(api.headers_for(), doc).status_code == 201
+
+
 def test_bug07_blank_semester_rejected(client, student):
     r = client.post("/plans", headers=student, json={"semester": "   "})
     assert r.status_code == 400 and r.json()["details"][0]["field"] == "semester"

@@ -370,6 +370,25 @@ def validate_curriculum(doc: dict) -> dict:
                     err(mp, f"Start time {start} must be before end time {end}.")
                     ok = False
                 if ok:
+                    # BUG-11: a section's own meetings must not repeat or overlap each other
+                    clash = next(
+                        (
+                            o
+                            for o in meetings
+                            if o["day"] == day
+                            and to_minutes(start) < to_minutes(o["end"])
+                            and to_minutes(o["start"]) < to_minutes(end)
+                        ),
+                        None,
+                    )
+                    if clash:
+                        err(
+                            mp,
+                            f"{day} {start}–{end} overlaps this section's other meeting "
+                            f"{clash['day']} {clash['start']}–{clash['end']}.",
+                        )
+                        ok = False
+                if ok:
                     meetings.append({"day": day, "start": start, "end": end, "location": m.get("location")})
             sections.append(
                 {

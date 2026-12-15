@@ -23,6 +23,7 @@ dev = [
     "locust>=2.24",         # load test
     "matplotlib>=3.8",      # load-test charts
     "ruff>=0.17.7",
+    "hypothesis>=6.168.5",
 ]
 
 [tool.uv]

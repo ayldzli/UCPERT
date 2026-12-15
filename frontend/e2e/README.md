@@ -20,6 +20,7 @@ CI runs these tests in the `e2e` job of `.github/workflows/frontend-tests.yml` (
 | `mobile.spec.ts`      | TC-32: no sideways scroll, tappable tabs (≥ 44 px) and reachable buttons on `/login`, `/register`, `/upload`, `/courses`                                   |
 | `account.spec.ts`     | rename and delete a plan; change password (old one stops working)                                                                                          |
 | `advisor.spec.ts`     | share a plan → advisor inbox → review → student sees "Reviewed" + comment (needs `ADVISOR_REGISTRATION_CODE=e2e-advisor-code` on the backend)              |
+| `recovery.spec.ts`    | forgot password and email verification with the real emails from `backend/outbox/` (`MAIL_BACKEND=outbox`, the default)                                    |
 | `a11y.spec.ts`        | axe: zero serious/critical violations on the same pages                                                                                                    |
 
 The `iphone` project emulates an iPhone 13 (390 px, closest to the 393 px design) **in Chromium**, so only one browser has to be installed.

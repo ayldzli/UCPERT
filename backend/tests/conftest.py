@@ -35,6 +35,20 @@ def _reset_login_limiter():
     login_limiter.clear()
 
 
+@pytest.fixture(autouse=True)
+def _mail_in_memory(monkeypatch):
+    """Emails go to a list (never files or SMTP); the reset limiter starts empty."""
+    from app import config
+    from app.services import mailer
+    from app.services.account_recovery_service import reset_limiter
+
+    monkeypatch.setattr(config, "MAIL_BACKEND", "memory")
+    mailer.SENT.clear()
+    reset_limiter.clear()
+    yield mailer.SENT
+    mailer.SENT.clear()
+
+
 @pytest.fixture
 def sample_curriculum() -> dict:
     return json.loads((FIXTURES / "sample_curriculum.json").read_text())

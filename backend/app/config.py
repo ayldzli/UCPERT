@@ -33,3 +33,17 @@ LOG_BACKUP_DAYS = int(os.getenv("LOG_BACKUP_DAYS", "14"))
 # Advisor accounts: registering with role "advisor" needs this code. Empty (the default) means
 # advisors cannot self-register at all – create them with `scripts/create_advisor.py`.
 ADVISOR_REGISTRATION_CODE = os.getenv("ADVISOR_REGISTRATION_CODE", "")
+
+# Email (beyond the SRS): password reset and email verification links.
+# MAIL_BACKEND: "outbox" (default) writes each email as a .eml file into MAIL_OUTBOX_DIR – for local development,
+# open the file and click the link; "smtp" sends it (SMTP_* below); "memory" is for tests.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+MAIL_BACKEND = os.getenv("MAIL_BACKEND", "outbox").lower()
+MAIL_OUTBOX_DIR = os.getenv("MAIL_OUTBOX_DIR", "outbox")
+MAIL_FROM = os.getenv("MAIL_FROM", "UCPERT <no-reply@ucpert.local>")
+SMTP_HOST = os.getenv("SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+SMTP_STARTTLS = os.getenv("SMTP_STARTTLS", "true").lower() != "false"
+PASSWORD_RESET_MINUTES = int(os.getenv("PASSWORD_RESET_MINUTES", "30"))

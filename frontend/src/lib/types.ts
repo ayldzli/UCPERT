@@ -33,6 +33,8 @@ export interface User {
   role: Role;
   student_number: string | null;
   department: string | null;
+  /** Beyond the SRS: false until the link in the registration email is used. */
+  email_verified?: boolean;
 }
 
 export interface RegisterRequest {

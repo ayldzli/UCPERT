@@ -90,6 +90,26 @@ Returns the same user object as register. **401** `{ "error": "Authentication re
 ### `POST /auth/logout` → 204
 No body. The token stops working immediately.
 
+### Forgot password and email verification (beyond the SRS)
+Links in these emails go to the **frontend** (`FRONTEND_URL`): `/reset-password?token=…` and `/verify-email?token=…`.
+Locally, emails are written as `.eml` files into `backend/outbox/` (`MAIL_BACKEND=outbox`, git-ignored); set
+`MAIL_BACKEND=smtp` and `SMTP_*` in `backend/.env` to really send them.
+
+- **`POST /auth/password-reset/request`** `{ "email": "…" }` → **202** `{ "message": "If an account exists for this
+  email address, we sent a link to reset the password." }` – always the same answer (no hint whether the account
+  exists). The link works once, for 30 minutes; a newer email replaces older links; at most 3 emails per account
+  per hour (more requests get the same answer, no email).
+- **`POST /auth/password-reset/confirm`** `{ "token": "…", "new_password": "…" }` → 200 `{ "message": "Password
+  changed. Log in with your new password." }`. **Every session is ended** (log in again). **400** `field: "token"`
+  "This reset link is invalid or has expired. Request a new one." · **400** `field: "new_password"` too short, too
+  common, or the same as before (the link stays valid then). Also counts as email verification.
+- **`GET /auth/me`** and **`POST /auth/register`** now include `"email_verified": true|false`. Registering sends a
+  verification link (valid 7 days). Accounts made before this feature or by an admin count as verified.
+- **`POST /auth/verify-email`** `{ "token": "…" }` → 200 `{ "message": "Email address confirmed." }` · **400**
+  `field: "token"` invalid or already used.
+- **`POST /auth/verify-email/resend`** (logged in) → 200 · **429** with `Retry-After` within a minute of the last
+  email · 200 "already confirmed" if it is.
+
 ### `POST /auth/password` → 200 – change my password (beyond the SRS)
 ```json
 // request

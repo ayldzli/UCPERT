@@ -120,6 +120,12 @@ class UserRepository:
             db.delete(upload)  # cascades to courses, sections, meeting times and prerequisite rules
         db.flush()  # delete those first: on PostgreSQL deleting the user would also cascade to them in the database
         db.query(models.SessionToken).filter(models.SessionToken.user_id == user.id).delete(synchronize_session=False)
+        db.query(models.PasswordResetToken).filter(models.PasswordResetToken.user_id == user.id).delete(
+            synchronize_session=False
+        )
+        db.query(models.EmailVerification).filter(models.EmailVerification.user_id == user.id).delete(
+            synchronize_session=False
+        )
         # The admin audit log stays (it records the email as text); only the link to the deleted admin is cleared.
         db.query(models.AdminAction).filter(models.AdminAction.admin_id == user.id).update(
             {models.AdminAction.admin_id: None}, synchronize_session=False

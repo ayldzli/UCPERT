@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UCPERT frontend (Next.js)
 
-## Getting Started
+Next.js (App Router) + TypeScript + Tailwind CSS. Mobile-first: every screen is designed for a 393 px phone first
+and must look like `docs/design_idea.pdf`.
 
-First, run the development server:
-
+## Run it
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd frontend
+npm install
+cp .env.example .env.local      # NEXT_PUBLIC_API_URL=http://localhost:8000 (created in Frontend A Step 7)
+npm run dev                      # http://localhost:3000
+```
+The backend must be running too (`cd backend && uv run uvicorn app.main:app --reload`, see `backend/README.md`).
+Demo data for the planner: `cd backend && uv run python performance/seed_perf_data.py 3`.
+
+## Checks before every commit
+```bash
+npm run lint          # ESLint (must be clean – CI runs it)
+npm run typecheck     # tsc --noEmit        (script added in Frontend A Step 6)
+npm run format:check  # Prettier            (Frontend A Step 6)
+npm run test          # Vitest + React Testing Library (Frontend A Step 12)
+npm run test:e2e      # Playwright          (Frontend A Step 13)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Where to look
+- Task plan: `docs/walkthroughs/FRONTEND_A.md` (setup, auth, upload, catalogue) and `FRONTEND_B.md` (planner).
+- API: `docs/walkthroughs/API_CONTRACT.md` – the only source for request/response shapes; all calls go through
+  `src/lib/api.ts`.
+- Design rules: "Design rules" in `docs/walkthroughs/README.md`.

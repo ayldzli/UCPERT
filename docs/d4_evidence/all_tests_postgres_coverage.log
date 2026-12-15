@@ -5,23 +5,24 @@ rootdir: /home/claude/repo/UCPERT/backend
 configfile: pytest.ini
 testpaths: tests
 plugins: locust-2.48.0, schemathesis-4.36.1, hypothesis-6.174.0, anyio-4.16.0, cov-7.1.0
-collected 226 items
+collected 262 items
 
-tests/integration/test_auth_api.py ............                                                        [  5%]
-tests/integration/test_curriculum_and_courses_api.py ..................                                [ 13%]
-tests/integration/test_plans_api.py ....................                                               [ 22%]
-tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 26%]
-tests/integration/test_regressions.py ..............................................                   [ 46%]
-tests/unit/test_auth_service.py .....................                                                  [ 55%]
-tests/unit/test_conflict_engine.py ..............                                                      [ 61%]
-tests/unit/test_conflict_engine_properties.py ........                                                 [ 65%]
-tests/unit/test_curriculum_parser.py ..............                                                    [ 71%]
-tests/unit/test_curriculum_xlsx.py ..............                                                      [ 77%]
-tests/unit/test_elective_recommender.py ........                                                       [ 81%]
-tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 84%]
+tests/integration/test_auth_api.py ............                                                        [  4%]
+tests/integration/test_curriculum_and_courses_api.py ..................                                [ 11%]
+tests/integration/test_plans_api.py ....................                                               [ 19%]
+tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 22%]
+tests/integration/test_regressions.py ................................................................ [ 46%]
+......                                                                                                 [ 49%]
+tests/unit/test_auth_service.py .............................                                          [ 60%]
+tests/unit/test_conflict_engine.py ..............                                                      [ 65%]
+tests/unit/test_conflict_engine_properties.py ........                                                 [ 68%]
+tests/unit/test_curriculum_parser.py ..............                                                    [ 74%]
+tests/unit/test_curriculum_xlsx.py ................                                                    [ 80%]
+tests/unit/test_elective_recommender.py ........                                                       [ 83%]
+tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 85%]
 tests/unit/test_prerequisite_validator.py ................                                             [ 91%]
 tests/unit/test_rate_limiter.py .......                                                                [ 94%]
-tests/unit/test_sharing_service.py .............                                                       [100%]
+tests/unit/test_sharing_service.py ...............                                                     [100%]
 
 =============================================== tests coverage ===============================================
 ______________________________ coverage: platform linux, python 3.12.3-final-0 _______________________________
@@ -29,31 +30,31 @@ ______________________________ coverage: platform linux, python 3.12.3-final-0 _
 Name                                     Stmts   Miss  Cover   Missing
 ----------------------------------------------------------------------
 app/__init__.py                              0      0   100%
-app/config.py                                8      0   100%
+app/config.py                               13      0   100%
 app/database.py                             19      4    79%   26-30
 app/deps.py                                 21      0   100%
-app/main.py                                 49      1    98%   74
+app/main.py                                 49      0   100%
 app/models.py                              106      0   100%
 app/params.py                               18      0   100%
 app/routers/__init__.py                      0      0   100%
-app/routers/auth.py                         42      0   100%
+app/routers/auth.py                         43      0   100%
 app/routers/courses.py                      14      0   100%
-app/routers/curriculum.py                   27      3    89%   22, 41-42
-app/routers/plans.py                        51      0   100%
+app/routers/curriculum.py                   27      3    89%   24, 43-44
+app/routers/plans.py                        55      0   100%
 app/routers/recommendations.py              23      1    96%   42
-app/routers/sharing.py                      28      0   100%
+app/routers/sharing.py                      34      0   100%
 app/services/__init__.py                     0      0   100%
-app/services/auth_service.py                82      1    99%   118
+app/services/auth_service.py               100      1    99%   154
 app/services/catalogue_service.py           70      3    96%   36-37, 102
 app/services/conflict_engine.py             76      0   100%
-app/services/curriculum_parser.py          280     14    95%   69, 160, 267, 271, 320-321, 324, 349-350, 353, 360-361, 389-390
+app/services/curriculum_parser.py          321     14    96%   70, 161, 280, 284, 351-352, 374, 387-388, 391, 404-405, 408-409
 app/services/elective_recommender.py        65      0   100%
 app/services/errors.py                      26      0   100%
-app/services/plan_service.py                94      6    94%   115-120
+app/services/plan_service.py               103      6    94%   132-137
 app/services/prerequisite_validator.py      46      0   100%
 app/services/rate_limiter.py                46      0   100%
 app/services/security.py                    22      0   100%
-app/services/sharing_service.py             51      0   100%
+app/services/sharing_service.py             62      0   100%
 ----------------------------------------------------------------------
-TOTAL                                     1264     33    97%
-============================================ 226 passed in 41.23s ============================================
+TOTAL                                     1359     32    98%
+============================================ 262 passed in 44.65s ============================================

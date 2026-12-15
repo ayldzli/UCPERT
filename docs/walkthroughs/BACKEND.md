@@ -65,7 +65,7 @@ on local branch `feature/backend-d4-tests`.
 - **Do:**
   1. GitHub → Settings → Branches → Add branch protection rule (or Rules → Rulesets), pattern `dev`:
      - Require a pull request before merging, **1 approval**
-     - Require status checks to pass → select `test` (from backend-tests). Add the frontend check after Frontend A Step 14.
+     - Require status checks to pass → select `test` (from backend-tests). Add the `frontend` check after Frontend A Step 14 merges.
      - Block force pushes, do not allow deletions.
   2. Repeat for `main`.
   3. Screenshot the settings page → save as `docs/d4_evidence/branch_protection.png`.
@@ -132,7 +132,8 @@ on local branch `feature/backend-d4-tests`.
 - **Branch:** same PR as Step 7
 - **Do:**
   1. In `.github/workflows/backend-tests.yml`:
-     - `on.pull_request.paths: ["backend/**", ".github/workflows/backend-tests.yml"]`
+     - **no** `paths` filter on `pull_request`: branch protection requires the `test` check, and a check that never
+       starts (because a PR only touches `frontend/` or `docs/`) would block that PR forever
      - keep `push: branches: [main, dev]`
      - add a step after `uv sync --locked` and before the tests: `name: Lint` → `run: uv run ruff check . && uv run ruff format --check .`
   2. Keep both test steps (SQLite with `--cov-fail-under=80`, then PostgreSQL).

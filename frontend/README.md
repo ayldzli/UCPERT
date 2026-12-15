@@ -24,7 +24,7 @@ npm run lint          # ESLint (must be clean – CI runs it)
 npm run typecheck     # tsc --noEmit        (script added in Frontend A Step 6)
 npm run format:check  # Prettier            (Frontend A Step 6)
 npm run test          # Vitest + React Testing Library (Frontend A Step 12)
-npm run test:e2e      # Playwright          (Frontend A Step 13)
+npm run e2e           # Playwright          (Frontend A Step 13)
 ```
 
 ## Where to look

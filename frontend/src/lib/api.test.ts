@@ -117,3 +117,18 @@ describe("fieldErrors", () => {
     expect(fieldErrors(new ApiError(409, { error: "Email taken." }))).toEqual({});
   });
 });
+
+describe("silent 401 on the who-am-I check", () => {
+  it("clears the stale token but does not call onUnauthorized when silent", async () => {
+    // Arrange
+    setToken("stale");
+    const handler = vi.fn();
+    onUnauthorized(handler);
+    fetchMock.mockResolvedValue(jsonResponse({ error: "Authentication required." }, 401));
+    // Act
+    await me({ silent: true }).catch(() => undefined);
+    // Assert
+    expect(getToken()).toBeNull();
+    expect(handler).not.toHaveBeenCalled();
+  });
+});

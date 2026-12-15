@@ -19,6 +19,7 @@ import FindCoursesCard from "@/components/planner/FindCoursesCard";
 import PlanHeaderCard, { NEW_PLAN } from "@/components/planner/PlanHeaderCard";
 import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
+import { DeletePlanDialog, RenamePlanDialog } from "@/components/planner/PlanDialogs";
 import Sheet from "@/components/planner/Sheet";
 import ShareWithAdvisor from "@/components/planner/ShareWithAdvisor";
 import { usePlanner } from "@/components/planner/usePlanner";
@@ -121,6 +122,10 @@ function Planner() {
       planId={planId!}
       plans={plans}
       onPlansChanged={loadPlans}
+      onPlanDeleted={async () => {
+        await loadPlans();
+        router.replace("/planner"); // the newest remaining plan, or "Create a plan" when none is left
+      }}
       onSelectPlan={(id) => (id === NEW_PLAN ? setCreating(true) : selectPlan(id))}
     />
   );
@@ -130,10 +135,12 @@ function PlanView({
   planId,
   plans,
   onPlansChanged,
+  onPlanDeleted,
   onSelectPlan,
 }: {
   planId: number;
   plans: PlanSummary[];
+  onPlanDeleted: () => void;
   onPlansChanged: () => void;
   onSelectPlan: (id: number | typeof NEW_PLAN) => void;
 }) {
@@ -143,6 +150,7 @@ function PlanView({
   const [blocked, setBlocked] = useState<BlockedAdd | null>(null);
   const [inline, setInline] = useState<InlineResolve | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [planDialog, setPlanDialog] = useState<"rename" | "delete" | null>(null);
   const [sharing, setSharing] = useState(false);
   const resolveRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false); // stops double requests from fast double clicks
@@ -278,6 +286,8 @@ function PlanView({
           advisorComment={timetable.advisor_comment}
           onSelectPlan={onSelectPlan}
           onDownloadCalendar={() => void downloadCalendar(planId, timetable.semester)}
+          onRename={() => setPlanDialog("rename")}
+          onDelete={() => setPlanDialog("delete")}
           onReview={() => setSharing(true)}
         />
         {timetable.outdated_section_ids.length > 0 && timetable.message && (
@@ -325,6 +335,25 @@ function PlanView({
         )}
       </div>
 
+      {planDialog === "rename" && (
+        <RenamePlanDialog
+          planId={planId}
+          semester={timetable.semester}
+          onRenamed={() => {
+            void onPlansChanged();
+            void refresh();
+          }}
+          onClose={() => setPlanDialog(null)}
+        />
+      )}
+      {planDialog === "delete" && (
+        <DeletePlanDialog
+          planId={planId}
+          semester={timetable.semester}
+          onDeleted={onPlanDeleted}
+          onClose={() => setPlanDialog(null)}
+        />
+      )}
       {sharing && (
         <Sheet title="Share with an advisor" onClose={() => setSharing(false)}>
           <ShareWithAdvisor planId={planId} onShared={() => void refresh()} />

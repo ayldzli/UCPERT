@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, ChevronDown, LogOut, Trash2 } from "lucide-react";
+import { CalendarRange, ChevronDown, KeyRound, LogOut, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { homePath } from "@/lib/routes";
 import type { Role } from "@/lib/types";
 import Card from "@/components/Card";
+import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
 const studentTabs = [
@@ -15,6 +16,8 @@ const studentTabs = [
   { href: "/courses", label: "Courses" },
   { href: "/upload", label: "Curriculum" },
 ];
+/** Admins only manage accounts (beyond the SRS). */
+const adminTabs = [{ href: "/admin", label: "Admin" }];
 const advisorTabs = [{ href: "/advisor", label: "Advisor inbox" }];
 
 function initials(name: string): string {
@@ -51,6 +54,7 @@ export default function AppHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   return (
     // <header> = the page's banner landmark, so the logo and account menu are inside a landmark too.
@@ -80,7 +84,7 @@ export default function AppHeader() {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="border-border bg-card absolute right-0 z-10 mt-2 w-44 rounded-xl border p-1 shadow-sm"
+                  className="border-border bg-card absolute right-0 z-10 mt-2 w-52 rounded-xl border p-1 shadow-sm"
                 >
                   <button
                     type="button"
@@ -93,6 +97,18 @@ export default function AppHeader() {
                   >
                     <LogOut aria-hidden="true" className="size-4" />
                     Log out
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setChangingPassword(true);
+                    }}
+                    className="hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                  >
+                    <KeyRound aria-hidden="true" className="size-4" />
+                    Change password
                   </button>
                   <button
                     type="button"
@@ -124,7 +140,12 @@ export default function AppHeader() {
 
         {user && (
           <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
-            {(user.role === "advisor" ? advisorTabs : studentTabs).map((tab) => {
+            {(user.role === "admin"
+              ? adminTabs
+              : user.role === "advisor"
+                ? advisorTabs
+                : studentTabs
+            ).map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link
@@ -144,6 +165,7 @@ export default function AppHeader() {
           </nav>
         )}
         {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
+        {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
       </Card>
     </header>
   );

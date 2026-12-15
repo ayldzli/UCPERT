@@ -24,7 +24,10 @@ mobile-first.**
 > "Switch section to …" label), Export plan is a menu (print, or download the `.ics` calendar), phones get a
 > "Find courses" jump link, and print hides buttons and menus. `e2e/a11y.spec.ts` and `e2e/mobile.spec.ts` now cover
 > `/planner` with a conflict (`createConflictPlan` in `e2e/helpers.ts`). **Step 28:** still add the check with the
-> Resolve sheet *open*. The advisor inbox (`/advisor`, Step 29) is still missing – advisors land on the not-found page.
+> Resolve sheet *open*. The advisor inbox (Step 29) is done – see Step 29.
+>
+> **Still open (15 Dec 2026, evening): Steps 23–24** – prerequisite warnings and elective suggestions have a finished
+> backend and API but no panel on the planner yet, so two of the README's headline features are not visible.
 
 **What you build:** the weekly planner – the core of UCPERT and the whole of `design_idea.pdf`. A student picks a plan,
 adds course sections, sees them as **one card per day** (Monday … Friday), sees conflicts in red **with a ⚠ icon and the
@@ -255,7 +258,9 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 
 ### Step 23 · `PrerequisitePanel`
 - **Branch:** `feature/frontend-electives`
-- **Do:** from `getPrerequisites`: "All prerequisites met ✓" or a list of `message`s grouped by course, with a
+- **Do:** first load the report in `usePlanner.ts` next to the timetable (`api.getPrerequisites(id).catch(() => null)`
+  – a warning panel must never break the planner; it was taken out until a panel shows it). Then from
+  `getPrerequisites`: "All prerequisites met ✓" or a list of `message`s grouped by course, with a
   warning icon + text, in the same white card style as the design. Also mark affected CourseBlocks / Find courses cards
   with a small "Prerequisite missing" line. Refresh after every change.
 - **Done when:** adding CS341 shows two warnings (CS201, MATH221).

@@ -151,7 +151,7 @@ tests/
   integration/       API tests through TestClient + test database
   fixtures/          sample_curriculum.json
 performance/         locustfile.py, seed script, plotting script, results/
-scripts/             create_advisor.py, make_excel_template.py, make_traceability.py
+scripts/             create_admin.py, create_advisor.py, make_excel_template.py, make_traceability.py
 .env.example         settings template – copy to .env (git-ignored)
 ```
 

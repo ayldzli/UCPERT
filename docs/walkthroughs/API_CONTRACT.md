@@ -90,6 +90,27 @@ Returns the same user object as register. **401** `{ "error": "Authentication re
 ### `POST /auth/logout` → 204
 No body. The token stops working immediately.
 
+### Forgot password and email verification (beyond the SRS)
+Links in these emails go to the **frontend** (`FRONTEND_URL`): `/reset-password?token=…` and `/verify-email?token=…`.
+Locally, emails are written as `.eml` files into `backend/outbox/` (`MAIL_BACKEND=outbox`, git-ignored); set
+`MAIL_BACKEND=smtp` and `SMTP_*` in `backend/.env` to really send them.
+
+- **`POST /auth/password-reset/request`** `{ "email": "…" }` → **202** `{ "message": "If an account exists for this
+  email address, we sent a link to reset the password." }` – always the same answer (no hint whether the account
+  exists – also not by timing: the email is sent after the response). The link works once, for 30 minutes; a newer
+  email replaces older links (only once it was really sent – a failed email leaves the earlier link working); at most
+  3 emails per account per hour (more requests get the same answer, no email).
+- **`POST /auth/password-reset/confirm`** `{ "token": "…", "new_password": "…" }` → 200 `{ "message": "Password
+  changed. Log in with your new password." }`. **Every session is ended** (log in again). **400** `field: "token"`
+  "This reset link is invalid or has expired. Request a new one." · **400** `field: "new_password"` too short, too
+  common, or the same as before (the link stays valid then). Also counts as email verification.
+- **`GET /auth/me`** and **`POST /auth/register`** now include `"email_verified": true|false`. Registering sends a
+  verification link (valid 7 days). Accounts made before this feature or by an admin count as verified.
+- **`POST /auth/verify-email`** `{ "token": "…" }` → 200 `{ "message": "Email address confirmed." }` · **400**
+  `field: "token"` invalid or already used.
+- **`POST /auth/verify-email/resend`** (logged in) → 200 · **429** with `Retry-After` within a minute of the last
+  email · 200 "already confirmed" if it is.
+
 ### `POST /auth/password` → 200 – change my password (beyond the SRS)
 ```json
 // request
@@ -332,16 +353,16 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 
 | Endpoint | Who | Result |
 |---|---|---|
-| `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared" }`; 400 empty plan; 404 unknown advisor |
+| `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared", "already_shared": false }`; sharing again with the same advisor returns the same link with `"already_shared": true` (no second inbox entry; the plan is "shared" again for a new look); 400 empty plan; 404 unknown advisor |
 | `GET /plans/{id}/shares` | student | 200 `[ { "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "advisor_name": "Dr. Aydin", "shared_at": "2026-12-15T09:30:00" } ]` – active links only |
-| `DELETE /plans/{id}/share/{token}` | student | 204 |
+| `DELETE /plans/{id}/share/{token}` | student | 204. When no advisor has the plan any more, a "shared" plan goes back to its draft status (a "reviewed" plan stays reviewed). Deleting an advisor account does the same. |
 | `GET /shared` | advisor | 200 – the advisor's inbox, newest first: `[ { "share_token": "…", "plan_id": 1, "semester": "Fall 2026", "status": "shared", "student": {"name","student_number"}, "shared_at": "…" } ]` |
 | `GET /shared/{token}` | advisor | 200 `{ "student": {"name","student_number"}, "timetable": {…}, "conflicts": {…}, "prerequisite_warnings": [ … ] }`; 403 not shared with you; 404 revoked |
 | `POST /shared/{token}/review` `{ "comment": "…" }` | advisor | 200 `{ "plan_id": 1, "status": "reviewed" }` |
 
 ---
 
-## Admin (beyond the SRS – backend ready, frontend page later)
+## Admin (beyond the SRS – screens at `/admin`)
 
 Admin accounts cannot register: they are created on the server with
 `uv run python scripts/create_admin.py admin@yildiz.edu.tr "UCPERT Admin"`. Every `/admin` endpoint answers **401**

@@ -91,4 +91,6 @@ def test_advisor_can_delete_their_account_and_shares_disappear(api, client, stud
     client.post(f"/plans/{plan}/share", headers=student, json={"advisor_email": "hoca@yildiz.edu.tr"})
     assert delete_me(client, advisor).status_code == 204
     assert client.get(f"/plans/{plan}/shares", headers=student).json() == []
-    assert client.get(f"/plans/{plan}", headers=student).status_code == 200  # the student's plan stays
+    body = client.get(f"/plans/{plan}", headers=student)
+    assert body.status_code == 200  # the student's plan stays …
+    assert body.json()["status"] == "valid_draft"  # … and is no longer "Shared" with nobody

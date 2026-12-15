@@ -176,3 +176,32 @@ class AdminAction(Base):
     target_email = Column(String(255))
     details = Column(Text)
     created_at = Column(DateTime, default=utcnow)
+
+
+class PasswordResetToken(Base):
+    """A one-time password reset link (beyond the SRS). Stored as a SHA-256 digest; valid for
+    PASSWORD_RESET_MINUTES and only once."""
+
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_digest = Column(String(64), nullable=False, unique=True, index=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime)
+
+    user = relationship("User")
+
+
+class EmailVerification(Base):
+    """Email verification state of a self-registered account (beyond the SRS). A separate table, so existing
+    databases need no new column: accounts without a row (made before this feature, or by an admin) count as
+    verified."""
+
+    __tablename__ = "email_verifications"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    token_digest = Column(String(64), unique=True, index=True)  # cleared once verified
+    sent_at = Column(DateTime, nullable=False)
+    verified_at = Column(DateTime)

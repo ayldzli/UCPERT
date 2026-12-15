@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import AppHeader from "./AppHeader";
 
@@ -43,6 +44,7 @@ describe("AppHeader logo", () => {
   it.each([
     ["student", "/planner"],
     ["advisor", "/advisor"],
+    ["admin", "/admin"],
   ])("links a %s straight to %s", (role, href) => {
     // Arrange
     auth.value = { ...auth.value, user: user(role) };
@@ -61,5 +63,20 @@ describe("AppHeader logo", () => {
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual(["Advisor inbox"]);
+  });
+
+  it("gives admins the Admin tab and every user a Change password item", async () => {
+    auth.value = { ...auth.value, user: user("admin") };
+    const u = userEvent.setup();
+    render(<AppHeader />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Admin"]);
+    await u.click(screen.getByRole("button", { name: /Sample Student/ }));
+    await u.click(screen.getByRole("menuitem", { name: "Change password" }));
+    expect(screen.getByRole("dialog", { name: "Change password" })).toBeInTheDocument();
   });
 });

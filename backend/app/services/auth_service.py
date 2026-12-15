@@ -110,16 +110,35 @@ class UserRepository:
     def _delete_with_data(self, user: models.User) -> None:
         db = self.db
         plan_ids = [p.id for p in db.query(models.DraftPlan.id).filter(models.DraftPlan.owner_id == user.id)]
+        # Plans of *other* students that were shared with this user (an advisor): they may stop being "Shared"
+        affected = [
+            pid
+            for (pid,) in db.query(models.SharePermission.plan_id)
+            .filter(models.SharePermission.advisor_id == user.id, models.SharePermission.plan_id.notin_(plan_ids))
+            .distinct()
+        ]
         # Share links of the user's plans, and links shared *with* the user if they are an advisor
         db.query(models.SharePermission).filter(
             models.SharePermission.plan_id.in_(plan_ids) | (models.SharePermission.advisor_id == user.id)
         ).delete(synchronize_session=False)
+        if affected:
+            from app.services.sharing_service import release_shared_status  # late import: avoids an import cycle
+
+            db.flush()
+            for plan in db.query(models.DraftPlan).filter(models.DraftPlan.id.in_(affected)):
+                release_shared_status(db, plan)
         for plan in db.query(models.DraftPlan).filter(models.DraftPlan.owner_id == user.id):
             db.delete(plan)  # cascades to its planned sections
         for upload in db.query(models.CurriculumUpload).filter(models.CurriculumUpload.owner_id == user.id):
             db.delete(upload)  # cascades to courses, sections, meeting times and prerequisite rules
         db.flush()  # delete those first: on PostgreSQL deleting the user would also cascade to them in the database
         db.query(models.SessionToken).filter(models.SessionToken.user_id == user.id).delete(synchronize_session=False)
+        db.query(models.PasswordResetToken).filter(models.PasswordResetToken.user_id == user.id).delete(
+            synchronize_session=False
+        )
+        db.query(models.EmailVerification).filter(models.EmailVerification.user_id == user.id).delete(
+            synchronize_session=False
+        )
         # The admin audit log stays (it records the email as text); only the link to the deleted admin is cleared.
         db.query(models.AdminAction).filter(models.AdminAction.admin_id == user.id).update(
             {models.AdminAction.admin_id: None}, synchronize_session=False

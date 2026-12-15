@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import * as api from "@/lib/api";
-import type { ConflictReport, PrerequisiteReport, Timetable } from "@/lib/types";
+import type { ConflictReport, Timetable } from "@/lib/types";
 
 export interface PlannerData {
   timetable: Timetable;
   conflicts: ConflictReport;
-  prerequisites: PrerequisiteReport | null;
+  // Frontend B Step 23 adds `prerequisites: PrerequisiteReport | null` here (api.getPrerequisites, with
+  // `.catch(() => null)`) together with the panel that shows it – not loaded before anything displays it.
 }
 
-/** Loads a plan's timetable, conflicts and prerequisite warnings together; `refresh()` reloads them. */
+/** Loads a plan's timetable and conflicts together; `refresh()` reloads them. */
 export function usePlanner(planId: number | null) {
   const [data, setData] = useState<PlannerData | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -18,12 +19,8 @@ export function usePlanner(planId: number | null) {
   const [loadedId, setLoadedId] = useState<number | null>(null);
 
   const load = useCallback(async (id: number) => {
-    const [timetable, conflicts, prerequisites] = await Promise.all([
-      api.getTimetable(id),
-      api.getConflicts(id),
-      api.getPrerequisites(id).catch(() => null), // a warning panel must never break the planner
-    ]);
-    return { timetable, conflicts, prerequisites };
+    const [timetable, conflicts] = await Promise.all([api.getTimetable(id), api.getConflicts(id)]);
+    return { timetable, conflicts };
   }, []);
 
   const refresh = useCallback(async () => {

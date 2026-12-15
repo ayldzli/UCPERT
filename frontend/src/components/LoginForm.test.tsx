@@ -83,4 +83,12 @@ describe("LoginForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many failed login attempts");
     expect(screen.getByRole("button", { name: /Try again in 30s/ })).toBeDisabled();
   });
+
+  it("links to Forgot password", () => {
+    render(<LoginForm />);
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
+      "href",
+      "/forgot-password",
+    );
+  });
 });

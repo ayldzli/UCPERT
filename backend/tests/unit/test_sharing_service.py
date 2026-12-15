@@ -18,10 +18,12 @@ pytestmark = pytest.mark.unit
 ADVISOR = SimpleNamespace(id=7, email="hoca@yildiz.edu.tr", role="advisor")
 
 
-def db_returning(first):
-    """A mock session whose query(...).filter_by(...).first() returns `first`."""
+def db_returning(first, existing_share=None):
+    """A mock session whose query(...).filter_by(...).first() returns `first` (the advisor lookup) and whose
+    "already shared with this advisor?" lookup (…filter_by(...).order_by(...).first()) returns `existing_share`."""
     db = MagicMock()
     db.query.return_value.filter_by.return_value.first.return_value = first
+    db.query.return_value.filter_by.return_value.order_by.return_value.first.return_value = existing_share
     return db
 
 
@@ -49,13 +51,31 @@ def test_share_creates_permission_and_marks_plan_shared():
     assert len(added.share_token) >= 32
     assert plan.status == "shared"
     db.commit.assert_called_once()
-    assert result == {"share_token": added.share_token, "advisor": "hoca@yildiz.edu.tr", "status": "shared"}
+    assert result == {
+        "share_token": added.share_token,
+        "advisor": "hoca@yildiz.edu.tr",
+        "status": "shared",
+        "already_shared": False,
+    }
+
+
+def test_share_again_with_the_same_advisor_reuses_the_link():
+    existing = SimpleNamespace(share_token="t" * 43)
+    db = db_returning(ADVISOR, existing_share=existing)
+    plan = draft_plan("valid_draft")  # edited after the first share
+    result = SharingService(db).share(plan, "hoca@yildiz.edu.tr")
+    db.add.assert_not_called()
+    assert result["share_token"] == existing.share_token and result["already_shared"] is True
+    assert plan.status == "shared"  # the advisor is asked to look again
 
 
 def test_share_normalises_advisor_email():
     db = db_returning(ADVISOR)
     SharingService(db).share(draft_plan(), "  Hoca@Yildiz.EDU.tr ")
-    db.query.return_value.filter_by.assert_called_once_with(email="hoca@yildiz.edu.tr", role="advisor")
+    assert db.query.return_value.filter_by.call_args_list[0].kwargs == {
+        "email": "hoca@yildiz.edu.tr",
+        "role": "advisor",
+    }
 
 
 def test_share_empty_plan_is_rejected():

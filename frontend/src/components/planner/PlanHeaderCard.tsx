@@ -8,8 +8,11 @@ import {
   ChevronDown,
   CloudCheck,
   Download,
+  Ellipsis,
   Loader2,
+  Pencil,
   Printer,
+  Trash2,
 } from "lucide-react";
 import PlanStatusBadge from "./PlanStatusBadge";
 import Button from "@/components/Button";
@@ -29,6 +32,9 @@ interface PlanHeaderCardProps {
   onReview?: () => void;
   /** Downloads the plan as a calendar (.ics) file. Without it the Export menu only offers printing. */
   onDownloadCalendar?: () => void;
+  /** "Plan options" menu (beyond the SRS); the menu is hidden without both. */
+  onRename?: () => void;
+  onDelete?: () => void;
 }
 
 /** "Build your semester": status badge, save state, semester (plan) picker, Export plan. */
@@ -41,9 +47,28 @@ export default function PlanHeaderCard({
   onSelectPlan,
   onReview,
   onDownloadCalendar,
+  onRename,
+  onDelete,
 }: PlanHeaderCardProps) {
   const [exportOpen, setExportOpen] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
+
+  // Close the Plan options menu on Escape or a tap outside it.
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOptionsOpen(false);
+    const onPointer = (e: PointerEvent) => {
+      if (!optionsRef.current?.contains(e.target as Node)) setOptionsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [optionsOpen]);
 
   // Close the Export menu on Escape or a tap outside it.
   useEffect(() => {
@@ -108,6 +133,52 @@ export default function PlanHeaderCard({
           ))}
           <option value={NEW_PLAN}>New plan…</option>
         </select>
+        {onRename && onDelete && (
+          <div ref={optionsRef} className="relative">
+            <button
+              type="button"
+              aria-label="Plan options"
+              aria-haspopup="menu"
+              aria-expanded={optionsOpen}
+              onClick={() => setOptionsOpen((open) => !open)}
+              className="border-border bg-card text-ink hover:bg-page flex size-11 items-center justify-center rounded-xl border"
+            >
+              <Ellipsis aria-hidden="true" className="size-5" />
+            </button>
+            {optionsOpen && (
+              <div
+                role="menu"
+                aria-label="Plan options"
+                className="border-border bg-card absolute left-0 z-10 mt-2 w-48 rounded-xl border p-1 shadow-sm"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={menuItem}
+                  onClick={() => {
+                    setOptionsOpen(false);
+                    onRename();
+                  }}
+                >
+                  <Pencil aria-hidden="true" className="text-muted size-4" />
+                  Rename plan
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`${menuItem} text-conflict`}
+                  onClick={() => {
+                    setOptionsOpen(false);
+                    onDelete();
+                  }}
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                  Delete plan
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <div ref={exportRef} className="relative">
           <Button
             variant="secondary"

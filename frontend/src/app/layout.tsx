@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthProvider } from "@/lib/auth-context";
 import AppHeader from "@/components/AppHeader";
+import VerifyEmailBanner from "@/components/account/VerifyEmailBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={null}>
               <AppHeader />
             </Suspense>
+            <VerifyEmailBanner />
             <main className="flex flex-1 flex-col gap-4">{children}</main>
           </div>
         </AuthProvider>

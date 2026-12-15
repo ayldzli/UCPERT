@@ -6,8 +6,9 @@ alternative sections, prerequisite warnings and rule-based elective suggestions,
 
 ## Where things are
 - `backend/` – FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback). Run/test instructions: `backend/README.md`.
-- `frontend/` – Next.js (App Router, TypeScript, Tailwind): login/register, upload, course catalogue, planner. The
-  advisor inbox is Frontend B's remaining work.
+- `frontend/` – Next.js (App Router, TypeScript, Tailwind): login/register (+ forgot password, email verification),
+  upload, course catalogue, planner, advisor inbox, admin pages. Still open: the prerequisite and elective panels on
+  the planner (Frontend B Steps 23–24).
 - `docs/` – D1 SDP, D2 SRS, D3 SDD (`UCPERT_D*_*.pdf`), UI design `design_idea.pdf`, D4 report draft and evidence.
 - **`docs/walkthroughs/`** – the current task plan. Start with `docs/walkthroughs/README.md`.
 
@@ -23,4 +24,6 @@ alternative sections, prerequisite warnings and rule-based elective suggestions,
 ## Checks before every commit
 - Backend (`backend/`): `uv run ruff check . && uv run ruff format --check . && uv run pytest`
   (Python deps are managed with uv: `uv sync`, `uv add`, `uv run`; never `pip install`; commit `uv.lock`.)
-- Frontend (`frontend/`): `npm run lint && npm run format:check && npm run typecheck && npm run test`
+- Frontend (`frontend/`): `npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build`
+  (CI runs the production build too – it catches Next.js errors the dev server does not, e.g. `useParams` outside
+  `<Suspense>`.)

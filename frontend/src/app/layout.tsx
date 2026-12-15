@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/lib/auth-context";
+import AppHeader from "@/components/AppHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <div className="mx-auto flex w-full max-w-screen-sm flex-1 flex-col gap-4 p-4 lg:max-w-[1200px]">
+            <AppHeader />
+            <div className="flex flex-1 flex-col gap-4">{children}</div>
+          </div>
+        </AuthProvider>
       </body>
     </html>
   );

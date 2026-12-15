@@ -77,7 +77,7 @@ export default function CoursesPage() {
   }, [search, department, semester]);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-12">
+    <main className="py-4">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>

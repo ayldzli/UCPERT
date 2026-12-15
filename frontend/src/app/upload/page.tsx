@@ -19,7 +19,7 @@ export default function UploadPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+    <main className="flex items-center justify-center py-4">
       <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <Link href="/" className="text-3xl font-bold text-blue-700">

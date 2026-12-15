@@ -1,0 +1,122 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Building2, ChevronDown, LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import Card from "@/components/Card";
+
+const tabs = [
+  { href: "/planner", label: "Course planner" },
+  { href: "/courses", label: "Courses" },
+  { href: "/upload", label: "Curriculum" },
+];
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-3" aria-label="UCPERT home">
+      <span className="bg-primary flex size-10 items-center justify-center rounded-xl text-white">
+        <Building2 aria-hidden="true" className="size-5" />
+      </span>
+      <span className="leading-tight">
+        <span className="block text-base">YTU</span>
+        <span className="text-muted block text-[10px] tracking-wide uppercase">Student portal</span>
+      </span>
+    </Link>
+  );
+}
+
+export default function AppHeader() {
+  const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <Card className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex items-center justify-between lg:contents">
+        <Logo />
+
+        {user ? (
+          <div className="relative lg:order-3">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm"
+            >
+              <span
+                aria-hidden="true"
+                className="bg-primary-soft text-primary flex size-9 items-center justify-center rounded-full text-xs"
+              >
+                {initials(user.full_name)}
+              </span>
+              <span>{user.full_name}</span>
+              <ChevronDown aria-hidden="true" className="text-muted size-4" />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                className="border-border bg-card absolute right-0 z-10 mt-2 w-44 rounded-xl border p-1 shadow-sm"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void logout();
+                  }}
+                  className="hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                >
+                  <LogOut aria-hidden="true" className="size-4" />
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          !loading && (
+            <Link
+              href="/login"
+              className="border-border hover:bg-page inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-medium"
+            >
+              Log in
+            </Link>
+          )
+        )}
+      </div>
+
+      {user && (
+        <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
+          {tabs.map((tab) => {
+            const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-sm ${
+                  active
+                    ? "border-primary bg-primary-soft text-primary font-medium"
+                    : "border-border bg-card text-muted hover:bg-page"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+    </Card>
+  );
+}

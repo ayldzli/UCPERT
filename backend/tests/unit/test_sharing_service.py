@@ -26,7 +26,7 @@ def db_returning(first):
 
 
 def draft_plan(status="valid_draft"):
-    return SimpleNamespace(id=1, status=status, owner_id=3, advisor_comment=None)
+    return SimpleNamespace(id=1, status=status, owner_id=3, advisor_comment=None, semester="Fall 2026")
 
 
 def permission(advisor_id=7, revoked=False, plan=None):
@@ -136,3 +136,26 @@ def test_submit_review_by_other_advisor_changes_nothing():
         SharingService(db).submit_review("tok", ADVISOR, "hi")
     assert perm.plan.status == "shared"
     db.commit.assert_not_called()
+
+
+# ---------- listing (BUG-19) ----------
+
+
+def test_shares_of_lists_active_links_with_advisor_names():
+    db = MagicMock()
+    perm = SimpleNamespace(share_token="tok", advisor_id=7, created_at=None)
+    db.query.return_value.filter_by.return_value.order_by.return_value.all.return_value = [perm]
+    db.query.return_value.filter.return_value = [SimpleNamespace(id=7, email="hoca@yildiz.edu.tr", full_name="Dr. A")]
+    out = SharingService(db).shares_of(draft_plan())
+    assert out == [{"share_token": "tok", "advisor": "hoca@yildiz.edu.tr", "advisor_name": "Dr. A", "shared_at": None}]
+    db.query.return_value.filter_by.assert_called_once_with(plan_id=1, is_revoked=False)
+
+
+def test_shared_with_lists_the_advisors_plans():
+    db = MagicMock()
+    perm = SimpleNamespace(share_token="tok", plan_id=1, plan=draft_plan("shared"), created_at=None)
+    db.query.return_value.filter_by.return_value.order_by.return_value.all.return_value = [perm]
+    db.get.return_value = SimpleNamespace(full_name="Ece", student_number="21011001")
+    out = SharingService(db).shared_with(ADVISOR)
+    assert out[0]["student"] == {"name": "Ece", "student_number": "21011001"} and out[0]["status"] == "shared"
+    db.query.return_value.filter_by.assert_called_once_with(advisor_id=7, is_revoked=False)

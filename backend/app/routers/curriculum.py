@@ -12,8 +12,10 @@ router = APIRouter(prefix="/curriculum", tags=["curriculum"])
 
 
 @router.post("/upload", status_code=201)
-async def upload(file: UploadFile = File(...), db: Session = Depends(get_db), user=Depends(current_student)):
-    data = await file.read(MAX_UPLOAD_BYTES + 1)
+def upload(file: UploadFile = File(...), db: Session = Depends(get_db), user=Depends(current_student)):
+    # BUG-14: a plain `def` endpoint runs in FastAPI's thread pool. As `async def` the slow parsing and
+    # database work ran on the event loop and froze every other request until the upload finished.
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
     # BUG-13: the filename is stored as text; drop NUL characters and keep it to the column size
     filename = (file.filename or "upload").replace("\x00", "")[:255] or "upload"
     fmt = "?"

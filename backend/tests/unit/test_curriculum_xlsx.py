@@ -154,3 +154,19 @@ def test_excel_template_gives_the_same_curriculum_as_the_json_template():
     # Assert – identical courses, sections, meetings, prerequisites and completed courses
     assert from_xlsx == from_json, "docs/curriculum_template.xlsx is out of date: run scripts/make_excel_template.py"
     assert json.loads(json_bytes)["program"] == from_xlsx["program"]
+
+
+def test_too_many_rows_are_refused_before_reading_them_all(monkeypatch):
+    # BUG-26: rows are streamed and capped, so a huge sheet cannot fill the server's memory
+    from app.services import curriculum_parser
+
+    monkeypatch.setattr(curriculum_parser, "MAX_XLSX_ROWS", 3)
+    data = make_xlsx(ROWS)  # header + 4 rows
+    with pytest.raises(ValidationFailed, match="too many rows"):
+        parse_and_validate("c.xlsx", XLSX, data)
+
+
+def test_xml_attacks_are_blocked_by_defusedxml():
+    import openpyxl.xml
+
+    assert openpyxl.xml.DEFUSEDXML is True  # openpyxl only defends against entity expansion with defusedxml

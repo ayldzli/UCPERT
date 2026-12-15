@@ -4,6 +4,8 @@ The service depends on two small repository objects so it can be unit tested wit
 without a database.
 """
 
+import hashlib
+import hmac
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -11,9 +13,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import models
-from app.config import SESSION_TTL_HOURS
+from app.config import ADVISOR_REGISTRATION_CODE, SESSION_TTL_HOURS
 from app.services import security
-from app.services.errors import Conflict, ServiceUnavailable, Unauthorized, ValidationFailed
+from app.services.errors import Conflict, Forbidden, ServiceUnavailable, Unauthorized, ValidationFailed
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ROLES = {"student", "advisor"}
@@ -37,31 +39,55 @@ class UserRepository:
         return user
 
 
+def token_digest(token: str) -> str:
+    """Sessions are stored as SHA-256 digests, so a leaked database does not contain usable tokens (BUG-25)."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 class SessionRepository:
     def __init__(self, db: Session):
         self.db = db
 
     def create(self, user_id: int, token: str, expires_at: datetime):
-        s = models.SessionToken(token=token, user_id=user_id, expires_at=expires_at)
+        # Housekeeping (BUG-25): drop this user's expired or revoked sessions so the table does not grow forever.
+        self.db.query(models.SessionToken).filter(
+            models.SessionToken.user_id == user_id,
+            (models.SessionToken.expires_at <= _now()) | models.SessionToken.revoked.is_(True),
+        ).delete(synchronize_session=False)
+        s = models.SessionToken(token=token_digest(token), user_id=user_id, expires_at=expires_at)
         self.db.add(s)
         self.db.commit()
         return s
 
     def get(self, token: str):
-        return self.db.get(models.SessionToken, token)
+        return self.db.get(models.SessionToken, token_digest(token))
 
     def revoke(self, token: str):
-        s = self.db.get(models.SessionToken, token)
+        s = self.db.get(models.SessionToken, token_digest(token))
         if s:
             s.revoked = True
             self.db.commit()
 
 
+_dummy_hash: str | None = None
+
+
+def _dummy_password_hash() -> str:
+    """A real hash to check against when the email is unknown, so both cases take the same time (BUG-21)."""
+    global _dummy_hash
+    if _dummy_hash is None:
+        _dummy_hash = security.hash_password("not-a-real-password")
+    return _dummy_hash
+
+
 class AuthService:
-    def __init__(self, users, sessions, ttl_hours: int = SESSION_TTL_HOURS):
+    def __init__(
+        self, users, sessions, ttl_hours: int = SESSION_TTL_HOURS, advisor_code: str = ADVISOR_REGISTRATION_CODE
+    ):
         self.users = users
         self.sessions = sessions
         self.ttl = timedelta(hours=ttl_hours)
+        self.advisor_code = advisor_code
 
     def register(
         self,
@@ -71,6 +97,7 @@ class AuthService:
         role: str = "student",
         student_number: str | None = None,
         department: str | None = None,
+        advisor_code: str | None = None,
     ):
         errors = []
         email = (email or "").strip().lower()
@@ -84,6 +111,13 @@ class AuthService:
             errors.append({"field": "role", "message": "Role must be 'student' or 'advisor'."})
         if errors:
             raise ValidationFailed("Registration details are invalid.", errors)
+        if role == "advisor" and not self._advisor_code_ok(advisor_code):
+            # BUG-20: anyone could create an advisor account. Advisors now need the code set by the
+            # department (ADVISOR_REGISTRATION_CODE) or are created with scripts/create_advisor.py.
+            raise Forbidden(
+                "Advisor accounts need a valid advisor registration code.",
+                [{"field": "advisor_code", "message": "Ask the department for the advisor registration code."}],
+            )
         try:
             if self.users.get_by_email(email):
                 raise Conflict("An account with this email already exists.")
@@ -103,8 +137,10 @@ class AuthService:
         email = (email or "").strip().lower()
         try:
             user = self.users.get_by_email(email)
-            # Same message for unknown email and wrong password, so accounts cannot be enumerated.
-            if not user or not security.verify_password(password or "", user.password_hash):
+            # Same message *and the same hashing work* for an unknown email and a wrong password,
+            # so accounts cannot be found by message or by response time (BUG-21).
+            stored = user.password_hash if user else _dummy_password_hash()
+            if not security.verify_password(password or "", stored) or not user:
                 raise Unauthorized("Incorrect email or password.")
             token = security.new_token()
             self.sessions.create(user.id, token, _now() + self.ttl)
@@ -120,6 +156,11 @@ class AuthService:
         if session is None or session.revoked or session.expires_at <= _now():
             raise Unauthorized("Your session has ended. Please log in again.")
         return session.user
+
+    def _advisor_code_ok(self, given: str | None) -> bool:
+        if not self.advisor_code:
+            return False
+        return hmac.compare_digest((given or "").encode("utf-8"), self.advisor_code.encode("utf-8"))
 
     def logout(self, token: str):
         self.sessions.revoke(token)

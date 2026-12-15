@@ -37,8 +37,8 @@ function Logo({ role }: { role?: Role }) {
       </span>
       <span className="leading-tight">
         <span className="block text-base">UCPERT</span>
-        <span className="text-muted block text-[10px] tracking-wide uppercase">
-          Plan your semester
+        <span className="text-muted block text-[10px] tracking-wide whitespace-nowrap uppercase">
+          Course planner
         </span>
       </span>
     </Link>

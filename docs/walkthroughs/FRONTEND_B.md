@@ -312,6 +312,9 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 - **Done when:** passes; fixes committed.
 
 ### Step 29 · (Stretch) Share with advisor + advisor view
+> ✅ **Done** (PR "Advisor inbox"): `ShareWithAdvisor` sheet behind "Review plan", `/advisor` inbox,
+> `/advisor/[token]` review page, advisor tab in the header, unit tests and `e2e/advisor.spec.ts`. Continue at Step 30.
+
 - **Do:** "Share with advisor" button (email input → `sharePlan` → show link `/advisor/<token>`); under it the plan's
   active links from `GET /plans/{id}/shares` with a "Stop sharing" button each (`DELETE /plans/{id}/share/{token}`).
   `src/app/advisor/page.tsx` (`RequireAuth role="advisor"`): the advisor's inbox from `GET /shared` – one card per

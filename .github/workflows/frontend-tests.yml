@@ -42,6 +42,7 @@ jobs:
         working-directory: backend
         env:
           DATABASE_URL: sqlite:///./e2e.db
+          ADVISOR_REGISTRATION_CODE: e2e-advisor-code  # e2e/advisor.spec.ts registers an advisor
         run: |
           uv sync --locked
           nohup uv run uvicorn app.main:app --port 8000 > ../backend-e2e.log 2>&1 &

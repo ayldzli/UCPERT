@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { createStudent, signIn } from "./helpers";
+import { createConflictPlan, createStudent, signIn } from "./helpers";
 
 /** TC-32: the design is mobile-first, so every page must work on a phone without sideways scrolling. */
 
@@ -73,4 +73,20 @@ test("courses page: tabs tappable, filters reachable, no sideways scroll", async
   await expectFullyVisible(page, page.getByRole("button", { name: "Open seats" }));
   await expectFullyVisible(page, page.getByLabel("Search name or course code"));
   await page.screenshot({ path: testInfo.outputPath("courses.png"), fullPage: true });
+});
+
+test("planner: no sideways scroll, Find courses one tap away", async ({
+  page,
+  request,
+}, testInfo) => {
+  const { token } = await createStudent(request, { withCurriculum: true });
+  const planId = await createConflictPlan(request, token);
+  await signIn(page, token);
+  await page.goto(`/planner?plan=${planId}`);
+  await expect(page.getByText("1 course conflict")).toBeVisible();
+  await expectTappableTabs(page);
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("link", { name: "Find courses" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search courses" })).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath("planner.png"), fullPage: true });
 });

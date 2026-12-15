@@ -106,7 +106,7 @@ export default function ResolveConflictCard({
                   type="button"
                   disabled={busy}
                   onClick={() => onSwitch(a.section_id)}
-                  aria-label={`Switch to ${courseCode(a.course)} section ${a.section}`}
+                  aria-label={`Switch section to ${courseCode(a.course)} section ${a.section}`}
                   className="text-primary inline-flex min-h-11 items-center gap-1 font-medium hover:underline disabled:opacity-50"
                 >
                   Switch section

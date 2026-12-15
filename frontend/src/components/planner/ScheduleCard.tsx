@@ -47,7 +47,11 @@ export default function ScheduleCard({
           <h2 className="text-ink text-xl">Weekly schedule</h2>
           <p className="text-muted text-sm">{timetable.semester}</p>
         </div>
-        <div role="group" aria-label="Schedule view" className="bg-page flex rounded-xl p-1">
+        <div
+          role="group"
+          aria-label="Schedule view"
+          className="bg-page flex rounded-xl p-1 print:hidden"
+        >
           {(["week", "list"] as View[]).map((v) => (
             <button
               key={v}
@@ -70,7 +74,7 @@ export default function ScheduleCard({
           text="Search below and tap “+ Add” – your classes appear here, one card per day."
         />
       ) : view === "week" ? (
-        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:grid-cols-3 xl:grid-cols-5">
+        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:grid-cols-3 xl:grid-cols-5 xl:gap-2">
           {visibleDays(timetable).map((day) => (
             <DayCard
               key={day}

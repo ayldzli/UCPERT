@@ -248,6 +248,20 @@ function PlanView({
   }
 
   const { timetable } = data;
+
+  async function downloadCalendar(id: number, semester: string) {
+    try {
+      const file = await api.getPlanCalendar(id);
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = api.calendarFileName(semester);
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setActionError(e);
+    }
+  }
   const selectedCourse = planned.find((p) => p.sectionId === selected) ?? null;
   const showInline = inline != null && conflictIds.has(inline.sectionId);
 
@@ -261,6 +275,7 @@ function PlanView({
           saving={busy}
           advisorComment={timetable.advisor_comment}
           onSelectPlan={onSelectPlan}
+          onDownloadCalendar={() => void downloadCalendar(planId, timetable.semester)}
         />
         {timetable.outdated_section_ids.length > 0 && timetable.message && (
           <Alert tone="amber" title="Outdated courses">
@@ -286,7 +301,7 @@ function PlanView({
           onAdd={(id) => add(id)}
         />
         {showInline && (
-          <div ref={resolveRef} className="scroll-mt-4">
+          <div ref={resolveRef} className="scroll-mt-4 print:hidden">
             <Card className="border-conflict-border">
               <section aria-labelledby="resolve-inline">
                 <ResolveConflictCard

@@ -37,7 +37,9 @@ function Logo({ role }: { role?: Role }) {
       </span>
       <span className="leading-tight">
         <span className="block text-base">UCPERT</span>
-        <span className="text-muted block text-[10px] tracking-wide uppercase">Course planner</span>
+        <span className="text-muted block text-[10px] tracking-wide uppercase">
+          Plan your semester
+        </span>
       </span>
     </Link>
   );
@@ -50,95 +52,98 @@ export default function AppHeader() {
   const [deleting, setDeleting] = useState(false);
 
   return (
-    <Card className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex items-center justify-between lg:contents">
-        <Logo role={user?.role} />
+    // <header> = the page's banner landmark, so the logo and account menu are inside a landmark too.
+    <header className="print:hidden">
+      <Card className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between lg:contents">
+          <Logo role={user?.role} />
 
-        {user ? (
-          <div className="relative lg:order-3">
-            <button
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
-              className="flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="bg-primary-soft text-primary flex size-9 items-center justify-center rounded-full text-xs"
+          {user ? (
+            <div className="relative lg:order-3">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+                className="flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm"
               >
-                {initials(user.full_name)}
-              </span>
-              <span>{user.full_name}</span>
-              <ChevronDown aria-hidden="true" className="text-muted size-4" />
-            </button>
-            {menuOpen && (
-              <div
-                role="menu"
-                className="border-border bg-card absolute right-0 z-10 mt-2 w-44 rounded-xl border p-1 shadow-sm"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    void logout();
-                  }}
-                  className="hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                <span
+                  aria-hidden="true"
+                  className="bg-primary-soft text-primary flex size-9 items-center justify-center rounded-full text-xs"
                 >
-                  <LogOut aria-hidden="true" className="size-4" />
-                  Log out
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setDeleting(true);
-                  }}
-                  className="text-conflict hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                  {initials(user.full_name)}
+                </span>
+                <span>{user.full_name}</span>
+                <ChevronDown aria-hidden="true" className="text-muted size-4" />
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="border-border bg-card absolute right-0 z-10 mt-2 w-44 rounded-xl border p-1 shadow-sm"
                 >
-                  <Trash2 aria-hidden="true" className="size-4" />
-                  Delete account
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          !loading &&
-          pathname !== "/login" && (
-            <Link
-              href="/login"
-              className="border-border hover:bg-page inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-medium"
-            >
-              Log in
-            </Link>
-          )
-        )}
-      </div>
-
-      {user && (
-        <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
-          {tabs.map((tab) => {
-            const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
-            return (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void logout();
+                    }}
+                    className="hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                  >
+                    <LogOut aria-hidden="true" className="size-4" />
+                    Log out
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setDeleting(true);
+                    }}
+                    className="text-conflict hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    Delete account
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            !loading &&
+            pathname !== "/login" && (
               <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-sm ${
-                  active
-                    ? "border-primary bg-primary-soft text-primary font-medium"
-                    : "border-border bg-card text-muted hover:bg-page"
-                }`}
+                href="/login"
+                className="border-border hover:bg-page inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-medium"
               >
-                {tab.label}
+                Log in
               </Link>
-            );
-          })}
-        </nav>
-      )}
-      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
-    </Card>
+            )
+          )}
+        </div>
+
+        {user && (
+          <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
+            {tabs.map((tab) => {
+              const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-sm ${
+                    active
+                      ? "border-primary bg-primary-soft text-primary font-medium"
+                      : "border-border bg-card text-muted hover:bg-page"
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+        {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
+      </Card>
+    </header>
   );
 }

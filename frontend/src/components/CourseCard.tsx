@@ -64,7 +64,7 @@ export default function CourseCard({ course, renderSectionAction }: CourseCardPr
       </div>
 
       <div>
-        <h3 className="text-lg leading-snug">{course.title}</h3>
+        <h2 className="text-lg leading-snug">{course.title}</h2>
         {(course.is_elective || prerequisites.length > 0) && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {course.is_elective && (

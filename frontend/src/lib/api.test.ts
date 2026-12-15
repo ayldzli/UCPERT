@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
+  calendarFileName,
+  getPlanCalendar,
   fieldErrors,
   getToken,
   isOverlapError,
@@ -151,5 +153,32 @@ describe("silent 401 on the who-am-I check", () => {
     // Assert
     expect(getToken()).toBeNull();
     expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe("plan calendar", () => {
+  it("downloads the .ics file as a Blob with the token", async () => {
+    // Arrange
+    setToken("abc123");
+    fetchMock.mockResolvedValue(
+      new Response("BEGIN:VCALENDAR", {
+        status: 200,
+        headers: { "Content-Type": "text/calendar" },
+      }),
+    );
+    // Act
+    const file = await getPlanCalendar(7);
+    // Assert
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/plans\/7\/calendar\.ics$/);
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer abc123");
+    expect(await file.text()).toBe("BEGIN:VCALENDAR");
+  });
+
+  it.each([
+    ["Fall 2026", "ucpert-fall-2026.ics"],
+    ["  Güz / 2026 ", "ucpert-g-z-2026.ics"],
+    ["!!!", "ucpert-plan.ics"],
+  ])("names the file for %j as %s", (semester, name) => {
+    expect(calendarFileName(semester)).toBe(name);
   });
 });

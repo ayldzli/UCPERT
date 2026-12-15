@@ -21,6 +21,10 @@ CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 # Failed logins allowed per (IP address, email) within the window, before 429 Too Many Requests.
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "5"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "60"))  # seconds
+# Logging: level (DEBUG/INFO/WARNING/ERROR), optional file (rotated daily) and how many days of files to keep.
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+LOG_FILE = os.getenv("LOG_FILE", "")
+LOG_BACKUP_DAYS = int(os.getenv("LOG_BACKUP_DAYS", "14"))
 # Advisor accounts: registering with role "advisor" needs this code. Empty (the default) means
 # advisors cannot self-register at all – create them with `scripts/create_advisor.py`.
 ADVISOR_REGISTRATION_CODE = os.getenv("ADVISOR_REGISTRATION_CODE", "")

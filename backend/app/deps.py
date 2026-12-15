@@ -1,4 +1,4 @@
-from fastapi import Depends, Header
+from fastapi import Depends, Header, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -16,8 +16,10 @@ def bearer_token(authorization: str | None = Header(default=None)) -> str:
     return authorization.split(" ", 1)[1].strip()
 
 
-def current_user(token: str = Depends(bearer_token), auth: AuthService = Depends(get_auth_service)):
-    return auth.resolve(token)
+def current_user(request: Request, token: str = Depends(bearer_token), auth: AuthService = Depends(get_auth_service)):
+    user = auth.resolve(token)
+    request.state.user_id = user.id  # the request log line names the user by id (never by email)
+    return user
 
 
 def current_student(user=Depends(current_user)):

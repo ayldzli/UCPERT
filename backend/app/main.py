@@ -5,6 +5,9 @@ API docs:     http://localhost:8000/docs
 """
 
 import logging
+import re
+import time
+import uuid
 from urllib.parse import parse_qsl
 
 from fastapi import FastAPI, Request
@@ -14,16 +17,20 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError
 
 from app import models  # noqa: F401  (registers tables)
-from app.config import CORS_ORIGINS
+from app.config import CORS_ORIGINS, LOG_BACKUP_DAYS, LOG_FILE, LOG_LEVEL
 from app.database import Base, engine
+from app.logging_config import request_id_var, setup_logging
 from app.params import NUL
 from app.routers import admin, auth, courses, curriculum, plans, recommendations, sharing
 from app.services.errors import ServiceError
 
 log = logging.getLogger("ucpert")
+request_log = logging.getLogger("ucpert.request")
+SAFE_REQUEST_ID = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 
 
 def create_app(create_tables: bool = True) -> FastAPI:
+    setup_logging(LOG_LEVEL, LOG_FILE or None, LOG_BACKUP_DAYS)
     app = FastAPI(title="UCPERT API", version="0.4.0", description="University Course Planner – first-release backend")
     app.add_middleware(
         CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
@@ -43,6 +50,35 @@ def create_app(create_tables: bool = True) -> FastAPI:
             )
         return await call_next(request)
 
+    @app.middleware("http")
+    async def request_logging(request: Request, call_next):
+        """Outermost layer: gives every request an id, logs one line per request and turns unexpected errors
+        into a JSON 500 (with the id, so a user's report can be matched to the log)."""
+        incoming = request.headers.get("x-request-id", "")
+        rid = incoming if SAFE_REQUEST_ID.match(incoming) else uuid.uuid4().hex[:16]
+        token = request_id_var.set(rid)
+        start = time.perf_counter()
+        try:
+            try:
+                response = await call_next(request)
+            except Exception:
+                log.exception("Unhandled error on %s %s", request.method, request.url.path)
+                response = JSONResponse(
+                    status_code=500,
+                    content={"error": "Something went wrong on our side. Please try again.", "request_id": rid},
+                )
+            ms = (time.perf_counter() - start) * 1000
+            user = getattr(request.state, "user_id", "-")
+            level = logging.ERROR if response.status_code >= 500 else logging.INFO
+            # Path only – the query string can contain search text, so it is not logged.
+            request_log.log(
+                level, "%s %s -> %s %.0f ms user=%s", request.method, request.url.path, response.status_code, ms, user
+            )
+            response.headers["X-Request-ID"] = rid
+            return response
+        finally:
+            request_id_var.reset(token)
+
     @app.exception_handler(DataError)
     async def database_data_error(request: Request, exc: DataError):
         # Safety net: a value the database cannot store (out of range, invalid characters…) is the
@@ -58,6 +94,8 @@ def create_app(create_tables: bool = True) -> FastAPI:
         if exc.details is not None:
             body["details"] = exc.details
         headers = dict(exc.headers or {})
+        if exc.status_code >= 500:
+            log.warning("Service unavailable: %s (%s)", exc.message, repr(exc.__cause__) if exc.__cause__ else "-")
         if exc.status_code == 401:
             headers["WWW-Authenticate"] = "Bearer"
         return JSONResponse(status_code=exc.status_code, content=body, headers=headers)

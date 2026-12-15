@@ -13,6 +13,10 @@ the project.
 API, component designs). Step 9 onwards needs Frontend A's Step 14 merge (project setup, `api.ts`, CI); A has been
 asked to do Steps 5–14 first.
 
+## Update (15 Dec 2026, afternoon)
+The planner core (Steps 4–22) is done in **PR #23**. Start with Steps 1–3 (setup), read PR #23's code, then continue
+at **Step 23** (PrerequisitePanel). The prompt below still applies – just tell your agent to start at Step 23.
+
 ## Things to know from the review
 | # | Point | Where it matters |
 |---|---|---|
@@ -42,9 +46,9 @@ Read, in this order: CLAUDE.md, docs/walkthroughs/README.md (rules + design rule
 docs/walkthroughs/REVIEW_FRONTEND_B.md, docs/walkthroughs/API_CONTRACT.md, and study docs/design_idea.pdf closely.
 Also read frontend/AGENTS.md: this Next.js version differs from your training data – check node_modules/next/dist/docs/.
 
-Work through FRONTEND_B.md from Step 1 to Step 34 without skipping or shrinking any step, including Step 29 (share
-with advisor, advisor inbox and advisor view). Steps 1–8 do not need Frontend A's setup, so start them now; begin
-Step 9 once Frontend A's Step 14 PR is merged into dev. Use the new API fields and endpoints listed in
+Do FRONTEND_B.md Steps 1–3 (setup), then read the planner code from PR #23 (Steps 4–22 are done) and continue
+from Step 23 to Step 34 without skipping or shrinking any step, including Step 29 (share with advisor, advisor inbox
+and advisor view). Use the new API fields and endpoints listed in
 REVIEW_FRONTEND_B.md (advisor_comment, outdated_section_ids, GET /plans/{id}/shares, GET /shared).
 
 Rules: one step at a time; after each step run its "Done when" check and show me the result before moving on.

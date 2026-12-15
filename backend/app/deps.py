@@ -1,7 +1,7 @@
 from fastapi import Depends, Header, Request
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import get_db, release_connection
 from app.services.auth_service import AuthService, SessionRepository, UserRepository
 from app.services.errors import Forbidden, Unauthorized
 
@@ -16,9 +16,16 @@ def bearer_token(authorization: str | None = Header(default=None)) -> str:
     return authorization.split(" ", 1)[1].strip()
 
 
-def current_user(request: Request, token: str = Depends(bearer_token), auth: AuthService = Depends(get_auth_service)):
+def current_user(
+    request: Request,
+    token: str = Depends(bearer_token),
+    auth: AuthService = Depends(get_auth_service),
+    db: Session = Depends(get_db),
+):
     user = auth.resolve(token)
     request.state.user_id = user.id  # the request log line names the user by id (never by email)
+    # BUG-27: give the connection back before FastAPI hops to another thread for the endpoint.
+    release_connection(db)
     return user
 
 

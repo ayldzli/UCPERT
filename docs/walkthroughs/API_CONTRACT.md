@@ -22,6 +22,8 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 ```
 
 - `details` is optional. Usually a list of `{field, message}`.
+- **503** `"The server is busy right now. Please try again in a moment."` with `Retry-After: 2` when every database
+  connection is in use – show it and let the user retry (do not log them out).
 - Every response has an `X-Request-ID` header. An unexpected server error answers
   `500 { "error": "Something went wrong on our side. Please try again.", "request_id": "…" }` – show the error and,
   small, the request id ("Error code: …") so the team can find it in the server log. The frontend may send its own

@@ -159,4 +159,4 @@ tests/unit/test_sharing_service.py::test_submit_review_by_other_advisor_changes_
 tests/unit/test_sharing_service.py::test_shares_of_lists_active_links_with_advisor_names PASSED        [ 99%]
 tests/unit/test_sharing_service.py::test_shared_with_lists_the_advisors_plans PASSED                   [100%]
 
-============================================ 151 passed in 2.23s =============================================
+============================================ 151 passed in 2.41s =============================================

@@ -1,0 +1,15 @@
+# BUG-27 – connection-pool hold-and-wait deadlock: reproduction and fix (15 Dec 2026)
+# Cloud VM, 2 vCPU, PostgreSQL 16, 60 seeded students, one Uvicorn worker, pool forced small (DB_POOL_SIZE=5,
+# DB_MAX_OVERFLOW=0) so the deadlock shows quickly. 100 clients call GET /plans/{id}/conflicts without pauses for 15 s.
+# Script: backend/performance/pool_check.py
+
+$ uv run python performance/pool_check.py 100 15        # code before the fix
+clients=100 requests=1100 errors=45 p50=54 ms p95=30169 ms max=60546 ms
+
+$ uv run python performance/pool_check.py 100 15        # code after the fix
+clients=100 requests=1147 errors=0 p50=1330 ms p95=1884 ms max=2453 ms
+
+# Same experiment, other pool sizes (100 clients, 20-25 s):
+#   pool 20+0  before: p50 30,658 ms, 26 errors (pool timeouts)   after: p50 1,511 ms, max 2,261 ms, 0 errors
+#   pool 20+20 (default) after: p50 1,270 ms, max 2,005 ms, 0 errors
+# Before the fix requests waited for the pool's 30 s timeout; after it they only queue for CPU (2 vCPU, no think time).

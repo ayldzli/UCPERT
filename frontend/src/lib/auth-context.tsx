@@ -12,6 +12,8 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
+  /** Permanently deletes the account (password confirms), then leaves for the home page. */
+  deleteAccount: (password: string) => Promise<void>;
   /** Re-reads the current user, e.g. right after registering. */
   refresh: () => Promise<User | null>;
 }
@@ -74,9 +76,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await api.deleteAccount(password); // throws on 403 / 429; clears the token on 204
+      setUser(null);
+      router.push("/");
+    },
+    [router],
+  );
+
   const value = useMemo(
-    () => ({ user, loading, login, logout, refresh }),
-    [user, loading, login, logout, refresh],
+    () => ({ user, loading, login, logout, deleteAccount, refresh }),
+    [user, loading, login, logout, deleteAccount, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

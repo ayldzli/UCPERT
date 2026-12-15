@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, LogOut } from "lucide-react";
+import { Building2, ChevronDown, LogOut, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import Card from "@/components/Card";
+import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
 const tabs = [
   { href: "/planner", label: "Course planner" },
@@ -40,6 +41,7 @@ export default function AppHeader() {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   return (
     <Card className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -81,11 +83,24 @@ export default function AppHeader() {
                   <LogOut aria-hidden="true" className="size-4" />
                   Log out
                 </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setDeleting(true);
+                  }}
+                  className="text-conflict hover:bg-page flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm"
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                  Delete account
+                </button>
               </div>
             )}
           </div>
         ) : (
-          !loading && (
+          !loading &&
+          pathname !== "/login" && (
             <Link
               href="/login"
               className="border-border hover:bg-page inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-medium"
@@ -117,6 +132,7 @@ export default function AppHeader() {
           })}
         </nav>
       )}
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </Card>
   );
 }

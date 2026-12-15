@@ -2,6 +2,10 @@
 import type {
   ActiveCurriculum,
   AddSectionResponse,
+  AdminCatalog,
+  AdminCatalogResult,
+  Catalog,
+  CompletedCourses,
   AlternativesResponse,
   ApiErrorBody,
   ConflictReport,
@@ -16,6 +20,7 @@ import type {
   RegisterRequest,
   ReviewResult,
   SearchCoursesParams,
+  SelectResult,
   ShareLink,
   ShareResult,
   SharedInboxItem,
@@ -227,6 +232,64 @@ export function searchCourses(params: SearchCoursesParams = {}): Promise<CourseL
   if (params.offset !== undefined) query.set("offset", String(params.offset));
   const qs = query.toString();
   return request<CourseList>(`/courses${qs ? `?${qs}` : ""}`);
+}
+
+// ---- department curricula and completed courses (beyond the SRS) ---------------------------
+
+export function listCatalogs(): Promise<Catalog[]> {
+  return request<Catalog[]>("/catalogs");
+}
+
+/** Use a department curriculum: it becomes the active curriculum, like an upload. */
+export function selectCatalog(catalogId: number): Promise<SelectResult> {
+  return request<SelectResult>("/curriculum/select", {
+    method: "POST",
+    json: { catalog_id: catalogId },
+  });
+}
+
+export function getCompletedCourses(): Promise<CompletedCourses> {
+  return request<CompletedCourses>("/curriculum/completed");
+}
+
+/** Replaces the whole list of completed courses. */
+export function saveCompletedCourses(
+  courses: { code: string; grade: string }[],
+): Promise<CompletedCourses> {
+  return request<CompletedCourses>("/curriculum/completed", {
+    method: "PUT",
+    json: { courses },
+  });
+}
+
+export function adminListCatalogs(): Promise<AdminCatalog[]> {
+  return request<AdminCatalog[]>("/admin/catalogs");
+}
+
+export function adminCreateCatalog(details: {
+  file: File;
+  university: string;
+  department: string;
+  term: string;
+  source: string;
+}): Promise<AdminCatalogResult> {
+  const formData = new FormData();
+  formData.append("file", details.file);
+  formData.append("university", details.university);
+  formData.append("department", details.department);
+  formData.append("term", details.term);
+  if (details.source.trim()) formData.append("source", details.source);
+  return request<AdminCatalogResult>("/admin/catalogs", { method: "POST", formData });
+}
+
+export function adminReplaceCatalog(catalogId: number, file: File): Promise<AdminCatalogResult> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return request<AdminCatalogResult>(`/admin/catalogs/${catalogId}`, { method: "PUT", formData });
+}
+
+export function adminDeleteCatalog(catalogId: number): Promise<void> {
+  return request<void>(`/admin/catalogs/${catalogId}`, { method: "DELETE" });
 }
 
 // ---- plans ----------------------------------------------------------------------------------

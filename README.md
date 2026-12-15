@@ -35,6 +35,11 @@ Optional demo data (3 students, each with a plan that has a time conflict; passw
 `cd backend && uv run python performance/seed_perf_data.py 3`, then log in as `student000@std.yildiz.edu.tr`.
 Only fake data – never real student data.
 
+Optional shared department curricula (students pick one on the Curriculum page instead of uploading a file):
+`cd backend && uv run python scripts/load_catalogs.py` loads the made-up sample and YTU Bilgisayar Mühendisliği
+2026-2027 Bahar (real public course list, made-up times – see
+[`docs/walkthroughs/department_catalog_notes.md`](docs/walkthroughs/department_catalog_notes.md)).
+
 Tests: `cd backend && uv run pytest` · `cd frontend && npm run test` (browser tests: `npm run e2e`, see
 [`frontend/e2e/README.md`](frontend/e2e/README.md)). Details: [`backend/README.md`](backend/README.md),
 [`frontend/README.md`](frontend/README.md).

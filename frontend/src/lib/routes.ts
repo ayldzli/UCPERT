@@ -2,6 +2,7 @@ import type { Role } from "./types";
 
 /** Where a logged-in user lands after logging in (and from the home page). */
 export function homePath(role: Role): string {
+  if (role === "admin") return "/admin/catalogs";
   return role === "advisor" ? "/advisor" : "/planner";
 }
 

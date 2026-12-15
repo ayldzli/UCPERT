@@ -22,7 +22,7 @@ from app.config import CORS_ORIGINS, LOG_BACKUP_DAYS, LOG_FILE, LOG_LEVEL
 from app.database import Base, engine
 from app.logging_config import request_id_var, setup_logging
 from app.params import NUL
-from app.routers import admin, auth, courses, curriculum, plans, recommendations, sharing
+from app.routers import admin, auth, catalogs, courses, curriculum, plans, recommendations, sharing
 from app.services.errors import ServiceError
 
 log = logging.getLogger("ucpert")
@@ -151,6 +151,7 @@ def create_app(create_tables: bool = True) -> FastAPI:
         recommendations.router,
         sharing.router,
         admin.router,
+        catalogs.router,
     ):
         app.include_router(r)
 

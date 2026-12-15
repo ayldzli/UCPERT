@@ -53,10 +53,13 @@ export interface LoginResponse {
 
 // ---- curriculum ---------------------------------------------------------------------------
 
+/** "CATALOG" = a department curriculum the student selected (beyond the SRS). */
+export type CurriculumFormat = "JSON" | "PDF" | "XLSX" | "CATALOG";
+
 export interface UploadResult {
   upload_id: number;
   status: string;
-  format: "JSON" | "PDF" | "XLSX";
+  format: CurriculumFormat;
   program: string;
   course_count: number;
   completed_course_count: number;
@@ -66,10 +69,63 @@ export interface UploadResult {
 export interface ActiveCurriculum {
   upload_id: number;
   filename: string;
-  format: "JSON" | "PDF" | "XLSX";
+  format: CurriculumFormat;
   program: string;
   status: string;
   course_count: number;
+  /** null for an uploaded file; otherwise the department curriculum it was copied from. */
+  catalog: CatalogLink | null;
+}
+
+// ---- department curricula (beyond the SRS) ----------------------------------------------
+
+/** GET /catalogs item: a department curriculum an admin has shared. */
+export interface Catalog {
+  id: number;
+  university: string;
+  department: string;
+  term: string;
+  program: string | null;
+  course_count: number;
+  source: string | null;
+  updated_at: string;
+}
+
+/** Where the active curriculum came from. A deleted department curriculum has id null and removed true. */
+export type CatalogLink =
+  | (Catalog & { removed: false; update_available: boolean })
+  | { id: null; removed: true; update_available: false };
+
+/** POST /curriculum/select */
+export interface SelectResult extends UploadResult {
+  catalog: CatalogLink;
+}
+
+/** GET /admin/catalogs item */
+export interface AdminCatalog extends Catalog {
+  students: number;
+}
+
+/** POST/PUT /admin/catalogs: what was dropped from the uploaded file. */
+export interface AdminCatalogResult extends Catalog {
+  removed: { instructors: number; completed_courses: number };
+}
+
+// ---- completed courses (beyond the SRS) ---------------------------------------------------
+
+export type LetterGrade = "AA" | "BA" | "BB" | "CB" | "CC" | "DC" | "DD" | "FD" | "FF";
+
+export interface CompletedCourse {
+  code: string;
+  grade: LetterGrade;
+  /** From the active curriculum; null when the course is not in it. */
+  title: string | null;
+}
+
+/** GET/PUT /curriculum/completed */
+export interface CompletedCourses {
+  items: CompletedCourse[];
+  grades: LetterGrade[];
 }
 
 // ---- courses ------------------------------------------------------------------------------

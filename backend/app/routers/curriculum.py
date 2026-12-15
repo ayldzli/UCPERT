@@ -1,13 +1,18 @@
 import logging
 
 from fastapi import APIRouter, Depends, File, UploadFile
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.config import MAX_UPLOAD_BYTES
 from app.database import get_db
 from app.deps import current_student
+from app.params import BodyId, InputModel
+from app.services import catalog_service
 from app.services import catalogue_service as cat
 from app.services import curriculum_parser as parser
+from app.services import transcript_service as transcript
+from app.services.catalog_service import CatalogService
 from app.services.errors import ServiceError, ValidationFailed
 
 router = APIRouter(prefix="/curriculum", tags=["curriculum"])
@@ -68,4 +73,50 @@ def active(db: Session = Depends(get_db), user=Depends(current_student)):
         "program": up.program,
         "status": up.status,
         "course_count": len(up.courses),
+        # Beyond the SRS: where it came from – null for an uploaded file, else the department curriculum
+        # (with update_available when the admin has replaced it since the student selected it).
+        "catalog": catalog_service.selection_info(db, up),
     }
+
+
+class SelectIn(InputModel):
+    catalog_id: BodyId
+
+
+@router.post("/select", status_code=201)
+def select(body: SelectIn, db: Session = Depends(get_db), user=Depends(current_student)):
+    """Use a department curriculum (beyond the SRS): it becomes the active curriculum, like an upload.
+    Completed courses are kept."""
+    up = CatalogService(db).select(user, body.catalog_id)
+    return {
+        "upload_id": up.id,
+        "status": up.status,
+        "format": up.file_format,
+        "program": up.program,
+        "course_count": len(up.courses),
+        "completed_course_count": len(user.completed_courses),
+        "catalog": catalog_service.selection_info(db, up),
+        "message": "Department curriculum selected and ready to use.",
+    }
+
+
+class CompletedIn(InputModel):
+    code: str = Field(max_length=20)
+    grade: str = Field(max_length=2)
+
+
+class CompletedListIn(InputModel):
+    courses: list[CompletedIn]
+
+
+@router.get("/completed")
+def get_completed(db: Session = Depends(get_db), user=Depends(current_student)):
+    """The student's completed courses (beyond the SRS); `grades` lists the valid letter grades, best first."""
+    return {"items": transcript.completed_courses(db, user), "grades": transcript.GRADES}
+
+
+@router.put("/completed")
+def put_completed(body: CompletedListIn, db: Session = Depends(get_db), user=Depends(current_student)):
+    """Replace the whole list of completed courses (beyond the SRS)."""
+    items = transcript.replace_completed(db, user, [c.model_dump() for c in body.courses])
+    return {"items": items, "grades": transcript.GRADES}

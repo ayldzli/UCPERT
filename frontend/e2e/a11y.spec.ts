@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { createStudent, signIn } from "./helpers";
+import { createConflictPlan, createStudent, signIn } from "./helpers";
 
-/** Zero serious or critical axe violations on every page Frontend A built. */
+/** Zero serious or critical axe violations on every page. */
 async function seriousViolations(page: import("@playwright/test").Page) {
   const results = await new AxeBuilder({ page }).analyze();
   return results.violations
@@ -46,5 +46,23 @@ test("/courses has no serious accessibility violations", async ({ page, request 
   await signIn(page, token);
   await page.goto("/courses");
   await expect(page.getByText("12 courses available")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("/planner with a conflict has no serious accessibility violations", async ({
+  page,
+  request,
+}) => {
+  const { token } = await createStudent(request, { withCurriculum: true });
+  const planId = await createConflictPlan(request, token);
+  await signIn(page, token);
+  await page.goto(`/planner?plan=${planId}`);
+  await expect(page.getByText("1 course conflict")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("the not-found page has no serious accessibility violations", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });

@@ -53,3 +53,29 @@ export async function signIn(page: Page, token: string): Promise<void> {
 export function appAlert(page: Page) {
   return page.locator('[role="alert"]:not(#__next-route-announcer__)');
 }
+
+/** Gives the student a plan with the MATH221 / PSY101-01 clash (added with force) and returns its id. */
+export async function createConflictPlan(
+  request: APIRequestContext,
+  token: string,
+): Promise<number> {
+  const headers = { Authorization: `Bearer ${token}` };
+  const plan = await request.post(`${API_URL}/plans`, { headers, data: { semester: "Fall 2026" } });
+  const { id } = (await plan.json()) as { id: number };
+  for (const [code, force] of [
+    ["MATH221", false],
+    ["PSY101", true],
+  ] as const) {
+    const found = await request.get(`${API_URL}/courses?q=${code}`, { headers });
+    const { items } = (await found.json()) as {
+      items: { code: string; sections: { id: number; section: string }[] }[];
+    };
+    const section = items.find((c) => c.code === code)!.sections.find((s) => s.section === "01")!;
+    const added = await request.post(`${API_URL}/plans/${id}/sections`, {
+      headers,
+      data: { section_id: section.id, force },
+    });
+    if (!added.ok()) throw new Error(`adding ${code} failed: ${added.status()}`);
+  }
+  return id;
+}

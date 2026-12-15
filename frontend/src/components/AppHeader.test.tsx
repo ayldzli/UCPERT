@@ -24,6 +24,13 @@ describe("AppHeader logo", () => {
     expect(screen.queryByText("YTU")).not.toBeInTheDocument();
   });
 
+  it("is the page's banner landmark", () => {
+    render(<AppHeader />);
+    expect(screen.getByRole("banner")).toContainElement(
+      screen.getByRole("link", { name: /UCPERT/ }),
+    );
+  });
+
   it("goes to / when logged out", () => {
     // Arrange
     auth.value = { ...auth.value, user: null };

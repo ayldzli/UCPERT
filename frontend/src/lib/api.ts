@@ -80,13 +80,15 @@ interface RequestOptions {
    * "who am I?" checks on page load, so a stale token never pushes someone off a public page.
    */
   silentUnauthorized?: boolean;
+  /** Return the body as a Blob (file downloads) instead of parsing JSON. */
+  blob?: boolean;
 }
 
 /** A request that gets no answer in this time fails instead of spinning forever. */
 export const REQUEST_TIMEOUT_MS = 20000;
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", json, formData, silentUnauthorized = false } = options;
+  const { method = "GET", json, formData, silentUnauthorized = false, blob = false } = options;
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -137,6 +139,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw error;
   }
 
+  if (blob) return (await response.blob()) as T;
   return (await response.json()) as T;
 }
 
@@ -234,6 +237,20 @@ export function listPlans(): Promise<PlanSummary[]> {
 
 export function createPlan(semester: string): Promise<Plan> {
   return request<Plan>("/plans", { method: "POST", json: { semester } });
+}
+
+/** The plan as an iCalendar file (weekly class events) for Google/Apple/Outlook calendars. */
+export function getPlanCalendar(planId: number): Promise<Blob> {
+  return request<Blob>(`/plans/${planId}/calendar.ics`, { blob: true });
+}
+
+/** Same file name rule as the backend's Content-Disposition: ucpert-fall-2026.ics */
+export function calendarFileName(semester: string): string {
+  const slug = semester
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  return `ucpert-${slug || "plan"}.ics`;
 }
 
 export function getTimetable(planId: number): Promise<Timetable> {

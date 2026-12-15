@@ -40,7 +40,7 @@ describe("ResolveConflictCard", () => {
       />,
     );
     // Act
-    await user.click(screen.getByRole("button", { name: "Switch to PSY 101 section 02" }));
+    await user.click(screen.getByRole("button", { name: "Switch section to PSY 101 section 02" }));
     // Assert
     expect(onSwitch).toHaveBeenCalledWith(7);
   });
@@ -76,6 +76,6 @@ describe("ResolveConflictCard", () => {
     expect(
       screen.getByText("No other section of MATH221 fits your current plan."),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Switch section to/ })).not.toBeInTheDocument();
   });
 });

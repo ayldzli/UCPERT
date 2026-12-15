@@ -19,6 +19,12 @@ mobile-first.**
 > continue at Step 23.** Step 25 (desktop) is partly done (two columns on `lg`, five day columns on `xl`) – check it.
 > Step 26 already has component tests for the schedule, resolve card, find courses and the planner page – add the
 > PrerequisitePanel / ElectivePanel tests.
+>
+> **Review fixes (PR after #31):** the planner now passes axe at 393 px (course-block contrast and accessible names,
+> "Switch section to …" label), Export plan is a menu (print, or download the `.ics` calendar), phones get a
+> "Find courses" jump link, and print hides buttons and menus. `e2e/a11y.spec.ts` and `e2e/mobile.spec.ts` now cover
+> `/planner` with a conflict (`createConflictPlan` in `e2e/helpers.ts`). **Step 28:** still add the check with the
+> Resolve sheet *open*. The advisor inbox (`/advisor`, Step 29) is still missing – advisors land on the not-found page.
 
 **What you build:** the weekly planner – the core of UCPERT and the whole of `design_idea.pdf`. A student picks a plan,
 adds course sections, sees them as **one card per day** (Monday … Friday), sees conflicts in red **with a ⚠ icon and the

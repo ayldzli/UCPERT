@@ -25,7 +25,7 @@ describe("ScheduleCard", () => {
     render(<ScheduleCard timetable={timetableConflict} conflicts={conflicts.conflicts} />);
     const tuesday = screen.getByRole("region", { name: "Tuesday, has a conflict" });
     const psy = within(tuesday).getByRole("group", {
-      name: /PSY 101 Introduction to Psychology, Tuesday/,
+      name: /^PSY 101 Introduction to Psychology .*, Tuesday, conflict$/,
     });
     expect(psy).toHaveAccessibleName(/conflict$/);
     expect(within(psy).getByTestId("conflict-icon")).toBeInTheDocument();
@@ -60,7 +60,9 @@ describe("ScheduleCard", () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(<ScheduleCard timetable={timetableConflict} conflicts={[]} onSelectBlock={onSelect} />);
-    await user.click(screen.getAllByRole("button", { name: /MATH 221 Calculus II, Tuesday/ })[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: /^MATH 221 Calculus II .*, Tuesday/ })[0],
+    );
     expect(onSelect).toHaveBeenCalledWith(5);
   });
 

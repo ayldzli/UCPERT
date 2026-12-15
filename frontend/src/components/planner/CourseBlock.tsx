@@ -16,9 +16,12 @@ interface CourseBlockProps {
 export default function CourseBlock({ block, day, color, onSelect }: CourseBlockProps) {
   const style = BLOCK_STYLES[block.conflict ? "conflict" : color];
   const time = formatTimeRange(block.start, block.end);
+  const place = block.location ?? `Section ${block.section}`;
+  // Starts with exactly the visible text (axe "label-content-name-mismatch", WCAG 2.5.3), then adds
+  // what only the colours and the column show: the day and the conflict.
+  const visible = `${courseCode(block.course)} ${block.title} ${time} ${place}${block.outdated ? " · Outdated" : ""}`;
   const label =
-    `${courseCode(block.course)} ${block.title}, ${dayName(day)} ${time}, section ${block.section}` +
-    (block.location ? `, ${block.location}` : "") +
+    `${visible}, ${dayName(day)}` +
     (block.conflict ? ", conflict" : "") +
     (block.outdated ? ", from a replaced curriculum" : "");
   const content = (
@@ -32,16 +35,16 @@ export default function CourseBlock({ block, day, color, onSelect }: CourseBlock
             data-testid="conflict-icon"
           />
         )}
-      </span>
-      <span className="mt-1 block font-medium xl:text-sm">{block.title}</span>
-      <span className="mt-1 block text-sm xl:text-xs">{time}</span>
-      <span className="mt-1 block text-xs opacity-80">
-        {block.location ?? `Section ${block.section}`}
+      </span>{" "}
+      <span className="mt-1 block font-medium xl:text-[13px] xl:leading-snug">{block.title}</span>{" "}
+      <span className="mt-1 block text-sm xl:text-xs">{time}</span>{" "}
+      <span className="mt-1 block text-xs">
+        {place}
         {block.outdated && " · Outdated"}
       </span>
     </>
   );
-  const className = `block w-full min-w-0 rounded-xl border p-3 text-left break-words hyphens-auto xl:p-2.5 ${style}`;
+  const className = `block w-full min-w-0 rounded-xl border p-3 text-left break-words hyphens-auto xl:p-2 ${style}`;
   if (!onSelect) {
     return (
       <div className={className} aria-label={label} role="group">

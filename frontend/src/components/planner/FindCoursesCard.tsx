@@ -77,7 +77,7 @@ export default function FindCoursesCard({
   const shown = showAll ? rows : rows.slice(0, VISIBLE);
 
   return (
-    <Card className="flex flex-col gap-4 print:hidden">
+    <Card id="find-courses" className="flex scroll-mt-4 flex-col gap-4 print:hidden">
       <h2 className="text-ink text-xl">Find courses</h2>
       <label className="relative block">
         <span className="sr-only">Search courses</span>

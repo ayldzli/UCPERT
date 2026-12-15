@@ -59,7 +59,7 @@ export default function ConflictBanner({ conflicts, onDetails }: ConflictBannerP
         <button
           type="button"
           onClick={onDetails}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium hover:underline print:hidden"
         >
           Conflict details
           <ArrowRight aria-hidden="true" className="size-4" />

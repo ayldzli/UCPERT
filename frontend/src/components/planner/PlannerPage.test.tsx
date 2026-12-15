@@ -84,7 +84,9 @@ describe("Planner page", () => {
     vi.mocked(api.addSection).mockResolvedValue({ plan: timetableClean, conflicts: [] });
     render(<PlannerPage />);
     // Act
-    await user.click(await screen.findByRole("button", { name: "Switch to PSY 101 section 02" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Switch section to PSY 101 section 02" }),
+    );
     // Assert
     expect(api.removeSection).toHaveBeenCalledWith(plans[0].id, 6);
     expect(api.addSection).toHaveBeenCalledWith(plans[0].id, 7);
@@ -98,7 +100,9 @@ describe("Planner page", () => {
       .mockRejectedValueOnce(new ApiError(503, { error: "Could not update the plan." }))
       .mockResolvedValueOnce({ plan: timetableConflict, conflicts: [] });
     render(<PlannerPage />);
-    await user.click(await screen.findByRole("button", { name: "Switch to PSY 101 section 02" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Switch section to PSY 101 section 02" }),
+    );
     expect(await screen.findByText("Could not update the plan.")).toBeInTheDocument();
     expect(api.addSection).toHaveBeenLastCalledWith(plans[0].id, 6, true);
   });

@@ -1,6 +1,16 @@
 "use client";
 
-import { ArrowRight, CloudCheck, Download, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  CalendarPlus,
+  ChevronDown,
+  CloudCheck,
+  Download,
+  Loader2,
+  Printer,
+} from "lucide-react";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
@@ -31,6 +41,8 @@ interface PlanHeaderCardProps {
   onSelectPlan: (planId: number | typeof NEW_PLAN) => void;
   /** "Review plan" (share with an advisor) – Frontend B Step 29; the button is hidden until it exists. */
   onReview?: () => void;
+  /** Downloads the plan as a calendar (.ics) file. Without it the Export menu only offers printing. */
+  onDownloadCalendar?: () => void;
 }
 
 /** "Build your semester": status badge, save state, semester (plan) picker, Export plan. */
@@ -42,7 +54,29 @@ export default function PlanHeaderCard({
   advisorComment,
   onSelectPlan,
   onReview,
+  onDownloadCalendar,
 }: PlanHeaderCardProps) {
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  // Close the Export menu on Escape or a tap outside it.
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExportOpen(false);
+    const onPointer = (e: PointerEvent) => {
+      if (!exportRef.current?.contains(e.target as Node)) setExportOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [exportOpen]);
+
+  const menuItem =
+    "hover:bg-page text-ink flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm";
+
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,13 +122,59 @@ export default function PlanHeaderCard({
           ))}
           <option value={NEW_PLAN}>New plan…</option>
         </select>
-        <Button
-          variant="secondary"
-          icon={<Download aria-hidden="true" className="size-4" />}
-          onClick={() => window.print()}
+        <div ref={exportRef} className="relative">
+          <Button
+            variant="secondary"
+            icon={<Download aria-hidden="true" className="size-4" />}
+            aria-haspopup="menu"
+            aria-expanded={exportOpen}
+            onClick={() => setExportOpen((open) => !open)}
+          >
+            Export plan
+            <ChevronDown aria-hidden="true" className="text-muted size-4" />
+          </Button>
+          {exportOpen && (
+            <div
+              role="menu"
+              aria-label="Export plan"
+              className="border-border bg-card absolute left-0 z-10 mt-2 w-60 rounded-xl border p-1 shadow-sm"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className={menuItem}
+                onClick={() => {
+                  setExportOpen(false);
+                  window.print();
+                }}
+              >
+                <Printer aria-hidden="true" className="text-muted size-4" />
+                Print or save as PDF
+              </button>
+              {onDownloadCalendar && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={menuItem}
+                  onClick={() => {
+                    setExportOpen(false);
+                    onDownloadCalendar();
+                  }}
+                >
+                  <CalendarPlus aria-hidden="true" className="text-muted size-4" />
+                  Add to calendar (.ics)
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+        <a
+          href="#find-courses"
+          className="border-border bg-card text-ink inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium lg:hidden"
         >
-          Export plan
-        </Button>
+          <ArrowDown aria-hidden="true" className="size-4" />
+          Find courses
+        </a>
         {onReview && (
           <Button icon={<ArrowRight aria-hidden="true" className="size-4" />} onClick={onReview}>
             Review plan

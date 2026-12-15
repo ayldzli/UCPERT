@@ -8,8 +8,7 @@ This project is a web-based application developed to simplify university student
 - **Graduation Audit** *(planned for a later release – not part of the first release)*: visual tracking of completed and remaining courses.
 
 Also built: curriculum upload (JSON, PDF or Excel), sharing a plan with an academic advisor (advisor inbox and
-review), accounts with forgot password and email verification, and admin pages for user accounts. Prerequisite
-and elective checks run in the backend; their planner panels are still being built.
+review), accounts with forgot password and email verification, and admin pages for user accounts.
 
 ## Technology Goals
 - **Frontend:** Next.js, Tailwind CSS

@@ -1,5 +1,8 @@
+"use client";
+
 import type { InputHTMLAttributes } from "react";
 import { AlertTriangle } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   id: string;
@@ -22,6 +25,7 @@ export default function TextField({
   className = "",
   ...props
 }: TextFieldProps) {
+  const t = useT();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
@@ -30,7 +34,7 @@ export default function TextField({
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm">
         {label}
-        {optional && <span className="text-muted"> (optional)</span>}
+        {optional && <span className="text-muted"> {t("(optional)")}</span>}
       </label>
       <input
         id={id}

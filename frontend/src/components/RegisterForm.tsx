@@ -14,11 +14,13 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useT } from "@/lib/i18n";
 
 // Fields that have an input on this form; any other field error is shown at the top instead.
 const SHOWN_FIELDS = ["full_name", "email", "password", "student_number", "department"];
 
 export default function RegisterForm() {
+  const t = useT();
   const { login } = useAuth();
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -80,23 +82,23 @@ export default function RegisterForm() {
 
   return (
     <Card className="mx-auto w-full max-w-md">
-      <h1 className="text-3xl">Create your account</h1>
-      <p className="text-muted mt-1">A little planning. A better week.</p>
+      <h1 className="text-3xl">{t("Create your account")}</h1>
+      <p className="text-muted mt-1">{t("A little planning. A better week.")}</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
         {showTopError && <ErrorAlert error={error} />}
         {loginFailed && (
-          <Alert tone="amber" title="Your account was created">
-            Logging in automatically did not work. Please{" "}
+          <Alert tone="amber" title={t("Your account was created")}>
+            {t("Logging in automatically did not work. Please")}{" "}
             <Link href="/login" className="text-primary underline underline-offset-2">
-              log in
+              {t("log in")}
             </Link>{" "}
-            with your new password.
+            {t("with your new password.")}
           </Alert>
         )}
         <TextField
           id="full_name"
-          label="Full name"
+          label={t("Full name")}
           autoComplete="name"
           value={fullName}
           error={errors.full_name}
@@ -104,7 +106,7 @@ export default function RegisterForm() {
         />
         <TextField
           id="email"
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -113,17 +115,17 @@ export default function RegisterForm() {
         />
         <TextField
           id="password"
-          label="Password"
+          label={t("Password")}
           type="password"
           autoComplete="new-password"
-          hint="At least 8 characters."
+          hint={t("At least 8 characters.")}
           value={password}
           error={errors.password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <TextField
           id="student_number"
-          label="Student number"
+          label={t("Student number")}
           optional
           inputMode="numeric"
           value={studentNumber}
@@ -132,21 +134,21 @@ export default function RegisterForm() {
         />
         <TextField
           id="department"
-          label="Department"
+          label={t("Department")}
           optional
           value={department}
           error={errors.department}
           onChange={(e) => setDepartment(e.target.value)}
         />
         <Button type="submit" disabled={!canSubmit} className="w-full md:w-auto">
-          {submitting ? "Creating account…" : "Create account"}
+          {submitting ? t("Creating account…") : t("Create account")}
         </Button>
       </form>
 
       <p className="text-muted mt-6 text-sm">
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link href="/login" className="text-primary underline underline-offset-2">
-          Log in
+          {t("Log in")}
         </Link>
       </p>
     </Card>

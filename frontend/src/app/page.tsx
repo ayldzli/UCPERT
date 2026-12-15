@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { homePath } from "@/lib/routes";
 import Spinner from "@/components/Spinner";
+import { useT } from "@/lib/i18n";
 
 /** How long the spinner shows before the page offers links instead. */
 export const SLOW_REDIRECT_MS = 6000;
 
 /** Home: logged in → the user's start page, logged out → /login. */
 export default function Home() {
+  const t = useT();
   const { user, loading } = useAuth();
   const router = useRouter();
   const [slow, setSlow] = useState(false);
@@ -36,16 +38,16 @@ export default function Home() {
         <p className="text-muted text-sm">
           {target ? (
             <>
-              This is taking longer than usual.{" "}
+              {t("This is taking longer than usual.")}{" "}
               <Link href={target} className="text-primary underline">
-                Continue
+                {t("Continue")}
               </Link>
             </>
           ) : (
             <>
-              Still checking your session. Is the backend running?{" "}
+              {t("Still checking your session. Is the backend running?")}{" "}
               <Link href="/login" className="text-primary underline">
-                Go to log in
+                {t("Go to log in")}
               </Link>
             </>
           )}

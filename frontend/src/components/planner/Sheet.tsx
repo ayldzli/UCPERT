@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 interface SheetProps {
   title: string;
@@ -15,6 +16,7 @@ interface SheetProps {
  * and focus returns to where it was.
  */
 export default function Sheet({ title, onClose, children }: SheetProps) {
+  const t = useT();
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function Sheet({ title, onClose, children }: SheetProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("Close")}
           className="text-muted hover:bg-page absolute top-3 right-3 flex size-11 items-center justify-center rounded-full"
         >
           <X aria-hidden="true" className="size-5" />

@@ -1,5 +1,6 @@
 /** Text formatting that matches docs/design_idea.pdf ("10:30–11:45 AM", "Tu Th", "PSY 101"). */
 import type { Day } from "./types";
+import { currentLocale } from "./i18n";
 
 const DAY_ORDER: Day[] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const DAY_ABBREVIATION: Record<Day, string> = {
@@ -10,6 +11,25 @@ const DAY_ABBREVIATION: Record<Day, string> = {
   FRI: "F",
   SAT: "Sa",
   SUN: "Su",
+};
+// Turkish (beyond the design): standard short forms and 24-hour times.
+const DAY_ABBREVIATION_TR: Record<Day, string> = {
+  MON: "Pzt",
+  TUE: "Sal",
+  WED: "Çar",
+  THU: "Per",
+  FRI: "Cum",
+  SAT: "Cmt",
+  SUN: "Paz",
+};
+const DAY_NAME_TR: Record<Day, string> = {
+  MON: "Pazartesi",
+  TUE: "Salı",
+  WED: "Çarşamba",
+  THU: "Perşembe",
+  FRI: "Cuma",
+  SAT: "Cumartesi",
+  SUN: "Pazar",
 };
 const DAY_NAME: Record<Day, string> = {
   MON: "Monday",
@@ -33,6 +53,7 @@ function split(time: string): { hour12: number; minutes: string; period: "AM" | 
 
 /** `("10:30","11:45")` → `"10:30–11:45 AM"`; the AM/PM is written once when both match. */
 export function formatTimeRange(start: string, end: string): string {
+  if (currentLocale() === "tr") return `${start}–${end}`;
   const a = split(start);
   const b = split(end);
   const from = `${a.hour12}:${a.minutes}`;
@@ -45,12 +66,12 @@ export function formatTimeRange(start: string, end: string): string {
 export function formatDays(meetings: { day: Day }[]): string {
   const days = new Set(meetings.map((m) => m.day));
   return DAY_ORDER.filter((d) => days.has(d))
-    .map((d) => DAY_ABBREVIATION[d])
+    .map((d) => (currentLocale() === "tr" ? DAY_ABBREVIATION_TR : DAY_ABBREVIATION)[d])
     .join(" ");
 }
 
 export function dayName(day: Day): string {
-  return DAY_NAME[day];
+  return (currentLocale() === "tr" ? DAY_NAME_TR : DAY_NAME)[day];
 }
 
 /** `"PSY101"` → `"PSY 101"`. Codes that do not look like letters+digits are returned unchanged. */
@@ -78,6 +99,7 @@ export function formatMeetings(meetings: { day: Day; start: string; end: string 
 /** `14` → `"14 seats open"`, `1` → `"1 seat open"`, `0` → `"Full"`, unknown (`null`) → `""`. */
 export function seatsLabel(seats: number | null): string {
   if (seats === null) return "";
+  if (currentLocale() === "tr") return seats === 0 ? "Dolu" : `${seats} boş yer`;
   if (seats === 0) return "Full";
   return `${seats} ${seats === 1 ? "seat" : "seats"} open`;
 }

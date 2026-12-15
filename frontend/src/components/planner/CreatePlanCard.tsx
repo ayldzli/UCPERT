@@ -6,6 +6,7 @@ import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import * as api from "@/lib/api";
 import type { Plan } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 /** "Create your plan" – shown when the student has no plan yet, or chose "New plan…". */
 export default function CreatePlanCard({
@@ -15,6 +16,7 @@ export default function CreatePlanCard({
   onCreated: (plan: Plan) => void;
   onCancel?: () => void;
 }) {
+  const t = useT();
   const [semester, setSemester] = useState("Fall 2026");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -36,11 +38,13 @@ export default function CreatePlanCard({
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div>
-          <h1 className="text-ink text-2xl">Create your plan</h1>
-          <p className="text-muted mt-1 text-sm">One plan per semester. You can make more later.</p>
+          <h1 className="text-ink text-2xl">{t("Create your plan")}</h1>
+          <p className="text-muted mt-1 text-sm">
+            {t("One plan per semester. You can make more later.")}
+          </p>
         </div>
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Semester
+          {t("Semester")}
           <input
             value={semester}
             onChange={(e) => setSemester(e.target.value)}
@@ -52,11 +56,11 @@ export default function CreatePlanCard({
         <ErrorAlert error={error} />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy || !semester.trim()}>
-            {busy ? "Creating…" : "Create plan"}
+            {busy ? t("Creating…") : t("Create plan")}
           </Button>
           {onCancel && (
             <Button variant="secondary" onClick={onCancel}>
-              Cancel
+              {t("Cancel")}
             </Button>
           )}
         </div>

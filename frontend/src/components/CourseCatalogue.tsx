@@ -12,6 +12,7 @@ import EmptyState from "@/components/EmptyState";
 import ErrorAlert from "@/components/ErrorAlert";
 import PillButton from "@/components/PillButton";
 import Spinner from "@/components/Spinner";
+import { useT } from "@/lib/i18n";
 
 const PAGE_SIZE = 50;
 const DEBOUNCE_MS = 300;
@@ -31,6 +32,7 @@ function subjectOf(code: string): string {
 }
 
 export default function CourseCatalogue() {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -128,13 +130,13 @@ export default function CourseCatalogue() {
   return (
     <Card className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl">Find courses</h1>
+        <h1 className="text-3xl">{t("Find courses")}</h1>
         <SlidersHorizontal aria-hidden="true" className="text-muted size-5" />
       </div>
 
       <div className="relative">
         <label htmlFor="course-search" className="sr-only">
-          Search name or course code
+          {t("Search name or course code")}
         </label>
         <Search
           aria-hidden="true"
@@ -145,14 +147,14 @@ export default function CourseCatalogue() {
           type="search"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search name or course code"
+          placeholder={t("Search name or course code")}
           autoComplete="off"
           className="border-border bg-page text-ink placeholder:text-muted focus-visible:outline-primary min-h-11 w-full rounded-xl border pr-11 pl-10 text-base focus-visible:outline-2 focus-visible:outline-offset-1 md:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
         {input !== "" && (
           <button
             type="button"
-            aria-label="Clear search"
+            aria-label={t("Clear search")}
             onClick={clearSearch}
             className="text-muted hover:text-ink absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg"
           >
@@ -164,7 +166,7 @@ export default function CourseCatalogue() {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
           <label htmlFor="subject-filter" className="sr-only">
-            Subject
+            {t("Subject")}
           </label>
           <select
             id="subject-filter"
@@ -172,7 +174,7 @@ export default function CourseCatalogue() {
             onChange={(e) => setSubject(e.target.value)}
             className="border-border bg-card text-ink hover:bg-page min-h-11 appearance-none rounded-xl border pr-9 pl-4 text-sm"
           >
-            <option value="">All subjects</option>
+            <option value="">{t("All subjects")}</option>
             {subjects.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -185,7 +187,7 @@ export default function CourseCatalogue() {
           />
         </div>
         <PillButton aria-pressed={openSeatsOnly} onClick={() => setOpenSeatsOnly((v) => !v)}>
-          Open seats
+          {t("Open seats")}
         </PillButton>
         <label className="inline-flex min-h-11 items-center gap-2 text-sm">
           <input
@@ -194,7 +196,7 @@ export default function CourseCatalogue() {
             onChange={(e) => setElectivesOnly(e.target.checked)}
             className="accent-primary size-4"
           />
-          Electives only
+          {t("Electives only")}
         </label>
       </div>
 
@@ -202,9 +204,9 @@ export default function CourseCatalogue() {
 
       {!loading && notUploaded && (
         <EmptyState
-          title="No curriculum uploaded yet"
-          text="Upload a JSON, PDF or Excel (.xlsx) curriculum first."
-          action={{ href: "/upload", label: "Upload curriculum" }}
+          title={t("No curriculum uploaded yet")}
+          text={t("Upload a JSON, PDF or Excel (.xlsx) curriculum first.")}
+          action={{ href: "/upload", label: t("Upload curriculum") }}
         />
       )}
       {!loading && loaded?.error != null && !notUploaded && <ErrorAlert error={loaded.error} />}
@@ -212,12 +214,12 @@ export default function CourseCatalogue() {
       {!loading && loaded && loaded.error == null && (
         <>
           <p className="text-muted text-sm" aria-live="polite">
-            {count} {count === 1 ? "course" : "courses"} available
+            {t(count === 1 ? "{n} course available" : "{n} courses available", { n: count })}
           </p>
 
-          {loaded.total === 0 && <EmptyState title={loaded.message ?? "No courses found."} />}
+          {loaded.total === 0 && <EmptyState title={loaded.message ?? t("No courses found.")} />}
           {loaded.total > 0 && visible.length === 0 && (
-            <EmptyState title="No courses match your filters." />
+            <EmptyState title={t("No courses match your filters.")} />
           )}
 
           {visible.length > 0 && (
@@ -232,10 +234,10 @@ export default function CourseCatalogue() {
           {items.length < loaded.total && (
             <div className="flex flex-col items-center gap-2">
               <p className="text-muted text-sm">
-                Showing {items.length} of {loaded.total}
+                {t("Showing {n} of {total}", { n: items.length, total: loaded.total })}
               </p>
               <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore ? "Loading…" : "Show more"}
+                {loadingMore ? t("Loading…") : t("Show more")}
               </Button>
             </div>
           )}

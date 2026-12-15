@@ -1,7 +1,10 @@
+"use client";
+
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import type { ConflictPair, Day } from "@/lib/types";
 import { courseCode, dayName, formatTimeRange } from "@/lib/format";
 import { overlapFacts, plural, WEEK } from "@/lib/timetable";
+import { useT } from "@/lib/i18n";
 
 interface ConflictBannerProps {
   conflicts: ConflictPair[];
@@ -20,6 +23,7 @@ const SHORT_DAY: Record<Day, string> = {
 
 /** Red banner on top of the schedule. Hidden when the plan has no conflicts. */
 export default function ConflictBanner({ conflicts, onDetails }: ConflictBannerProps) {
+  const t = useT();
   if (conflicts.length === 0) return null;
   const pairs = new Set(conflicts.map((c) => [c.section_a.id, c.section_b.id].sort().join("-")));
   const first = conflicts[0];
@@ -31,7 +35,7 @@ export default function ConflictBanner({ conflicts, onDetails }: ConflictBannerP
       c.overlap_end === first.overlap_end,
   );
   const days = WEEK.filter((d) => sameSlot.some((c) => c.day === d))
-    .map((d) => SHORT_DAY[d])
+    .map((d) => t(SHORT_DAY[d]))
     .join(" & ");
   const { days: allDays } = overlapFacts(conflicts);
 
@@ -49,11 +53,16 @@ export default function ConflictBanner({ conflicts, onDetails }: ConflictBannerP
           {plural(conflicts.length, "overlapping meeting")}
         </p>
         <p className="mt-1">
-          {courseCode(first.section_a.course)} and {courseCode(first.section_b.course)} overlap{" "}
-          {days}, {formatTimeRange(first.overlap_start, first.overlap_end)}. Choose another section
-          before registering.
+          {t("{a} and {b} overlap {days}, {time}. Choose another section before registering.", {
+            a: courseCode(first.section_a.course),
+            b: courseCode(first.section_b.course),
+            days,
+            time: formatTimeRange(first.overlap_start, first.overlap_end),
+          })}
         </p>
-        <p className="sr-only">Days with conflicts: {allDays.map(dayName).join(", ")}.</p>
+        <p className="sr-only">
+          {t("Days with conflicts: {days}.", { days: allDays.map(dayName).join(", ") })}
+        </p>
       </div>
       {onDetails && (
         <button
@@ -61,7 +70,7 @@ export default function ConflictBanner({ conflicts, onDetails }: ConflictBannerP
           onClick={onDetails}
           className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium hover:underline print:hidden"
         >
-          Conflict details
+          {t("Conflict details")}
           <ArrowRight aria-hidden="true" className="size-4" />
         </button>
       )}

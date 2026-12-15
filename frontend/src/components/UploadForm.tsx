@@ -10,6 +10,7 @@ import type { UploadResult } from "@/lib/types";
 import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import ErrorAlert from "@/components/ErrorAlert";
+import { t as tNow, useT } from "@/lib/i18n";
 
 const ALLOWED_EXTENSIONS = [".json", ".pdf", ".xlsx"];
 
@@ -21,8 +22,13 @@ function hasAllowedExtension(filename: string): boolean {
 /** The same 415 body the server sends, so a wrong file type reads identically on both sides. */
 function unsupportedTypeError(filename: string): ApiError {
   return new ApiError(415, {
-    error: "Unsupported file type. Please upload a .json, .pdf or .xlsx curriculum file.",
-    details: [{ field: "file", message: `'${filename}' is not JSON, PDF or Excel (.xlsx).` }],
+    error: tNow("Unsupported file type. Please upload a .json, .pdf or .xlsx curriculum file."),
+    details: [
+      {
+        field: "file",
+        message: tNow("'{name}' is not JSON, PDF or Excel (.xlsx).", { name: filename }),
+      },
+    ],
   });
 }
 
@@ -37,6 +43,7 @@ export default function UploadForm({
 }: {
   onUploaded?: (result: UploadResult) => void;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -97,8 +104,8 @@ export default function UploadForm({
         }`}
       >
         <UploadCloud aria-hidden="true" className="text-primary size-8" />
-        <span className="text-base">Choose a curriculum file or drop it here</span>
-        <span className="text-muted text-sm">JSON, PDF or Excel (.xlsx) · up to 5 MB</span>
+        <span className="text-base">{t("Choose a curriculum file or drop it here")}</span>
+        <span className="text-muted text-sm">{t("JSON, PDF or Excel (.xlsx) · up to 5 MB")}</span>
         <input
           ref={inputRef}
           id="curriculum-file"
@@ -119,13 +126,13 @@ export default function UploadForm({
       )}
 
       <p className="text-muted text-sm">
-        Need a template?{" "}
+        {t("Need a template?")}{" "}
         <a
           href="/templates/curriculum_template.json"
           download
           className="text-primary underline underline-offset-2"
         >
-          JSON template
+          {t("JSON template")}
         </a>{" "}
         ·{" "}
         <a
@@ -133,38 +140,44 @@ export default function UploadForm({
           download
           className="text-primary underline underline-offset-2"
         >
-          Excel template
+          {t("Excel template")}
         </a>
       </p>
 
       <Button type="submit" disabled={!file || uploading} className="w-full md:w-auto">
-        {uploading ? "Uploading…" : "Upload"}
+        {uploading ? t("Uploading…") : t("Upload")}
       </Button>
 
       {result && (
         <Alert
           tone="green"
-          title={`Curriculum validated – ${result.course_count} ${
-            result.course_count === 1 ? "course" : "courses"
-          } (${result.program})`}
+          title={t(
+            result.course_count === 1
+              ? "Curriculum validated – {n} course ({program})"
+              : "Curriculum validated – {n} courses ({program})",
+            { n: result.course_count, program: result.program ?? "" },
+          )}
         >
           <p>
-            {result.completed_course_count}{" "}
-            {result.completed_course_count === 1 ? "completed course" : "completed courses"}{" "}
-            recorded.
+            {t(
+              result.completed_course_count === 1
+                ? "{n} completed course recorded."
+                : "{n} completed courses recorded.",
+              { n: result.completed_course_count },
+            )}
           </p>
           <Link
             href="/planner"
             className="bg-primary hover:bg-primary-hover mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-white"
           >
-            Go to planner
+            {t("Go to planner")}
           </Link>
         </Alert>
       )}
       {error != null && <ErrorAlert error={error} />}
 
       <p className="text-muted text-xs">
-        A failed upload does not replace your current curriculum.
+        {t("A failed upload does not replace your current curriculum.")}
       </p>
     </form>
   );

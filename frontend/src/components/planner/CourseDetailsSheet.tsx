@@ -5,6 +5,7 @@ import Button from "@/components/Button";
 import type { PlannedCourse } from "@/lib/timetable";
 import { courseCode, dayName, formatTimeRange } from "@/lib/format";
 import Sheet from "./Sheet";
+import { useT } from "@/lib/i18n";
 
 interface CourseDetailsSheetProps {
   course: PlannedCourse;
@@ -22,6 +23,7 @@ export default function CourseDetailsSheet({
   onTryAnother,
   onClose,
 }: CourseDetailsSheetProps) {
+  const t = useT();
   return (
     <Sheet title={`${courseCode(course.course)} ${course.title}`} onClose={onClose}>
       <div className="flex flex-col gap-4 pr-8">
@@ -42,21 +44,21 @@ export default function CourseDetailsSheet({
         {course.conflict && (
           <p className="text-conflict flex items-center gap-2 text-sm font-medium">
             <AlertTriangle aria-hidden="true" className="size-4" />
-            Conflict – this class overlaps another course in your plan.
+            {t("Conflict – this class overlaps another course in your plan.")}
           </p>
         )}
         {course.outdated && (
           <p className="text-warning text-sm">
-            From a curriculum you have replaced – remove it and add the course again.
+            {t("From a curriculum you have replaced – remove it and add the course again.")}
           </p>
         )}
         <div className="flex flex-wrap gap-3">
           <Button variant="danger" disabled={busy} onClick={onRemove}>
-            Remove from plan
+            {t("Remove from plan")}
           </Button>
           {course.conflict && onTryAnother && (
             <Button variant="secondary" disabled={busy} onClick={onTryAnother}>
-              Try another section
+              {t("Try another section")}
             </Button>
           )}
         </div>

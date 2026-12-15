@@ -1,8 +1,11 @@
+"use client";
+
 import { AlertTriangle } from "lucide-react";
 import type { Day, TimetableBlock } from "@/lib/types";
 import type { CourseColor } from "@/lib/timetable";
 import { courseCode, dayName, formatTimeRange } from "@/lib/format";
 import { BLOCK_STYLES } from "./colors";
+import { useT } from "@/lib/i18n";
 
 interface CourseBlockProps {
   block: TimetableBlock;
@@ -14,16 +17,17 @@ interface CourseBlockProps {
 
 /** One class in a day card: code, title, time, section/location. Red with ⚠ when it conflicts. */
 export default function CourseBlock({ block, day, color, onSelect }: CourseBlockProps) {
+  const t = useT();
   const style = BLOCK_STYLES[block.conflict ? "conflict" : color];
   const time = formatTimeRange(block.start, block.end);
-  const place = block.location ?? `Section ${block.section}`;
+  const place = block.location ?? t("Section {s}", { s: block.section });
   // Starts with exactly the visible text (axe "label-content-name-mismatch", WCAG 2.5.3), then adds
   // what only the colours and the column show: the day and the conflict.
-  const visible = `${courseCode(block.course)} ${block.title} ${time} ${place}${block.outdated ? " · Outdated" : ""}`;
+  const visible = `${courseCode(block.course)} ${block.title} ${time} ${place}${block.outdated ? ` · ${t("Outdated")}` : ""}`;
   const label =
     `${visible}, ${dayName(day)}` +
-    (block.conflict ? ", conflict" : "") +
-    (block.outdated ? ", from a replaced curriculum" : "");
+    (block.conflict ? t(", conflict") : "") +
+    (block.outdated ? t(", from a replaced curriculum") : "");
   const content = (
     <>
       <span className="flex items-start justify-between gap-2">

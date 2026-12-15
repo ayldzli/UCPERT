@@ -4,3 +4,5 @@ coverage
 playwright-report
 test-results
 package-lock.json
+# Exact copies of docs/curriculum_template.* (backend/scripts/make_excel_template.py)
+public/templates

@@ -4,7 +4,7 @@ The user and session repositories are replaced with unittest.mock objects,
 so these tests never touch a database.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy.exc import OperationalError
 
 from app import models
+from app.models import utcnow
 from app.services import security
 from app.services.auth_service import AuthService
 from app.services.errors import Conflict, Forbidden, ServiceUnavailable, Unauthorized, ValidationFailed
@@ -111,7 +112,7 @@ def test_login_with_valid_credentials_creates_session(service, users, sessions):
     assert isinstance(token, str) and len(token) >= 32
     user_id, saved_token, expires = sessions.create.call_args.args
     assert user_id == 7 and saved_token == token
-    assert timedelta(minutes=59) < expires - datetime.utcnow() <= timedelta(hours=1)
+    assert timedelta(minutes=59) < expires - utcnow() <= timedelta(hours=1)
 
 
 @pytest.mark.parametrize(
@@ -134,8 +135,8 @@ def test_login_database_error(service, users):
     "session",
     [
         None,
-        SimpleNamespace(revoked=True, expires_at=datetime.utcnow() + timedelta(hours=1), user="u"),
-        SimpleNamespace(revoked=False, expires_at=datetime.utcnow() - timedelta(seconds=1), user="u"),
+        SimpleNamespace(revoked=True, expires_at=utcnow() + timedelta(hours=1), user="u"),
+        SimpleNamespace(revoked=False, expires_at=utcnow() - timedelta(seconds=1), user="u"),
     ],
     ids=["unknown", "revoked", "expired"],
 )
@@ -147,7 +148,7 @@ def test_resolve_rejects_invalid_sessions(service, sessions, session):
 
 def test_resolve_returns_user_for_valid_session(service, sessions):
     sessions.get.return_value = SimpleNamespace(
-        revoked=False, user="the-user", expires_at=datetime.utcnow() + timedelta(minutes=5)
+        revoked=False, user="the-user", expires_at=utcnow() + timedelta(minutes=5)
     )
     assert service.resolve("tok") == "the-user"
 
@@ -194,7 +195,7 @@ def test_session_tokens_are_stored_as_digests():
 
     db = MagicMock()
     repo = SessionRepository(db)
-    saved = repo.create(7, "raw-token", datetime.utcnow())
+    saved = repo.create(7, "raw-token", utcnow())
     assert saved.token == token_digest("raw-token") != "raw-token" and len(saved.token) == 64
     repo.get("raw-token")
     db.get.assert_called_with(models.SessionToken, token_digest("raw-token"))
@@ -244,3 +245,13 @@ def test_change_password_rehashes_and_ends_other_sessions(service, sessions):
     assert service.change_password(user, "Secret123!", "New-Secret-456", "tok") == 2
     assert user.password_hash != old_hash and security.verify_password("New-Secret-456", user.password_hash)
     sessions.revoke_all_except.assert_called_once_with(user.id, "tok")
+
+
+@pytest.mark.parametrize(
+    "password, problem",
+    [("short", "short"), ("password", "common"), ("PassWord1", "common"), ("Secret123!", None), ("long enough", None)],
+)
+def test_password_problem(password, problem):
+    from app.services.auth_service import password_problem
+
+    assert password_problem(password) == problem

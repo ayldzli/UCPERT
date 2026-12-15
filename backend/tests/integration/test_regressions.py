@@ -498,3 +498,68 @@ def test_bug27_exhausted_pool_answers_503_quickly(client, student, monkeypatch):
     assert r.status_code == 503
     assert r.json()["error"] == "The server is busy right now. Please try again in a moment."
     assert r.headers["Retry-After"] == "2"
+
+
+# ---------- Review 15 Dec: CORS on middleware answers, one plan per semester, common passwords ----------
+
+ORIGIN = {"Origin": "http://localhost:3000"}
+
+
+@pytest.mark.parametrize("url", ["/courses?q=%00", "/shared/%00"], ids=["query", "path"])
+def test_middleware_errors_carry_cors_headers(client, url):
+    # Without them the browser hides the answer and the app can only say "Cannot reach the server".
+    r = client.get(url, headers=ORIGIN)
+    assert r.status_code == 400
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_unhandled_error_500_carries_cors_headers(client, student, monkeypatch):
+    from app.services import plan_service
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr(plan_service, "list_plans", boom)
+    r = client.get("/plans", headers={**student, **ORIGIN})
+    assert r.status_code == 500 and "request_id" in r.json()
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_second_plan_with_the_same_semester_is_409(api, client, student):
+    api.new_plan(student, semester="Fall 2026")
+    r = client.post("/plans", headers=student, json={"semester": "  fall 2026 "})
+    assert r.status_code == 409
+    assert r.json()["error"] == "You already have a plan called fall 2026."
+    assert r.json()["details"][0]["field"] == "semester"
+    assert len(client.get("/plans", headers=student).json()) == 1
+
+
+def test_rename_to_another_plans_semester_is_409_but_own_name_is_fine(api, client, student):
+    first = api.new_plan(student, semester="Fall 2026")
+    second = api.new_plan(student, semester="Spring 2027")
+    assert client.patch(f"/plans/{second}", headers=student, json={"semester": "FALL 2026"}).status_code == 409
+    assert client.patch(f"/plans/{first}", headers=student, json={"semester": "fall 2026"}).status_code == 200
+
+
+def test_same_semester_name_is_fine_for_different_students(api, client, student):
+    other = api.headers_for(email="other@std.yildiz.edu.tr")
+    api.new_plan(student, semester="Fall 2026")
+    assert client.post("/plans", headers=other, json={"semester": "Fall 2026"}).status_code == 201
+
+
+@pytest.mark.parametrize("password", ["password", "Password123", "12345678", "QWERTY123"])
+def test_common_password_is_rejected_at_registration(api, password):
+    r = api.register(password=password)
+    assert r.status_code == 400
+    assert r.json()["details"] == [
+        {"field": "password", "message": "This password is too common. Choose one that is harder to guess."}
+    ]
+
+
+def test_common_password_is_rejected_on_password_change(client, student):
+    r = client.post(
+        "/auth/password", headers=student, json={"current_password": "Secret123!", "new_password": "password1"}
+    )
+    assert r.status_code == 400
+    assert r.json()["error"] == "The new password is too common."
+    assert r.json()["details"][0]["field"] == "new_password"

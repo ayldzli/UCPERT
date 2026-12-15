@@ -4,6 +4,7 @@ Workbooks are built in memory with openpyxl, so there are no binary fixture file
 """
 
 import io
+from pathlib import Path
 
 import pytest
 from openpyxl import Workbook
@@ -170,3 +171,13 @@ def test_xml_attacks_are_blocked_by_defusedxml():
     import openpyxl.xml
 
     assert openpyxl.xml.DEFUSEDXML is True  # openpyxl only defends against entity expansion with defusedxml
+
+
+def test_frontend_download_templates_are_copies_of_the_docs_templates():
+    root = Path(__file__).resolve().parents[3]
+    for name in ("curriculum_template.json", "curriculum_template.xlsx"):
+        docs_copy = (root / "docs" / name).read_bytes()
+        frontend_copy = (root / "frontend" / "public" / "templates" / name).read_bytes()
+        assert frontend_copy == docs_copy, (
+            f"frontend/public/templates/{name} is out of date: run scripts/make_excel_template.py"
+        )

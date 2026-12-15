@@ -9,8 +9,9 @@
 > (Ruff from Step 7 on).
 
 Current state: FastAPI backend implementing the SDD (auth, curriculum JSON/PDF upload, catalogue, plans, conflict engine,
-prerequisites, electives, advisor sharing), 135 tests (78 unit + 57 API), 97 % coverage, Locust load test,
-on local branch `feature/backend-d4-tests`.
+prerequisites, electives, advisor sharing), Excel upload, admin API, logging, account/plan extras, calendar export,
+381 tests (171 unit + 210 API, 15 Dec 2026), 97 % coverage, Locust load test, all merged into `dev`.
+The step numbers below keep the counts they had when each step was written (e.g. "135 passed" in Step 1).
 
 ### Step 1 · Set your git identity and fix the commit author
 - **Branch:** `feature/backend-d4-tests`

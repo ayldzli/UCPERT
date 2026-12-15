@@ -1,4 +1,5 @@
-"""Build docs/curriculum_template.xlsx from docs/curriculum_template.json.
+"""Build docs/curriculum_template.xlsx from docs/curriculum_template.json, and copy both templates to
+frontend/public/templates/ (the upload page's download links).
 
 Run from backend/:  uv run python scripts/make_excel_template.py
 The Excel template is generated (never edited by hand) so it always matches the JSON template;
@@ -14,7 +15,9 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
+FRONTEND_TEMPLATES = ROOT / "frontend" / "public" / "templates"
 HEADER = ["Code", "Title", "Credits", "Type", "Prerequisites", "Section", "Meetings", "Seats", "Instructor"]
 
 
@@ -69,6 +72,9 @@ def main() -> int:
     out = DOCS / "curriculum_template.xlsx"
     out.write_bytes(curriculum_to_xlsx(doc))
     print(f"Wrote {out}")
+    for name in ("curriculum_template.json", "curriculum_template.xlsx"):
+        (FRONTEND_TEMPLATES / name).write_bytes((DOCS / name).read_bytes())
+        print(f"Copied {name} to {FRONTEND_TEMPLATES}")
     return 0
 
 

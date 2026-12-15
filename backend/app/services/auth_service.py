@@ -26,6 +26,57 @@ def _now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+# The most common passwords of 8+ characters (and the Turkish "sifre"/"şifre" ones). Length alone let these
+# through; they are the first guesses of any attacker. Compared case-insensitively.
+COMMON_PASSWORDS = frozenset(
+    {
+        "password",
+        "password1",
+        "password12",
+        "password123",
+        "passw0rd",
+        "12345678",
+        "123456789",
+        "1234567890",
+        "11111111",
+        "00000000",
+        "87654321",
+        "qwerty12",
+        "qwerty123",
+        "qwertyui",
+        "1q2w3e4r",
+        "abcdefgh",
+        "abc12345",
+        "iloveyou",
+        "letmein1",
+        "sunshine",
+        "football",
+        "baseball",
+        "welcome1",
+        "sifre123",
+        "şifre123",
+        "sifresifre",
+        "12341234",
+        "asdfghjk",
+        "zaq12wsx",
+    }
+)
+
+
+TOO_SHORT = "short"
+TOO_COMMON = "common"
+COMMON_MESSAGE = "This password is too common. Choose one that is harder to guess."
+
+
+def password_problem(password: str) -> str | None:
+    """TOO_SHORT or TOO_COMMON when a new password is not acceptable, None when it is fine."""
+    if len(password) < 8:
+        return TOO_SHORT
+    if password.lower() in COMMON_PASSWORDS:
+        return TOO_COMMON
+    return None
+
+
 class UserRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -163,8 +214,10 @@ class AuthService:
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email):
             errors.append({"field": "email", "message": "Enter a valid email address."})
-        if not password or len(password) < 8:
-            errors.append({"field": "password", "message": "Password must be at least 8 characters."})
+        problem = password_problem(password or "")
+        if problem:
+            message = "Password must be at least 8 characters." if problem == TOO_SHORT else COMMON_MESSAGE
+            errors.append({"field": "password", "message": message})
         if not full_name or not full_name.strip():
             errors.append({"field": "full_name", "message": "Full name is required."})
         if role not in (TRUSTED_ROLES if trusted else ROLES):
@@ -234,10 +287,12 @@ class AuthService:
                 [{"field": "current_password", "message": "Enter your current password."}],
             )
         new_password = new_password or ""
-        if len(new_password) < 8:
+        problem = password_problem(new_password)
+        if problem:
+            short = problem == TOO_SHORT
             raise ValidationFailed(
-                "The new password is too short.",
-                [{"field": "new_password", "message": "Use at least 8 characters."}],
+                "The new password is too short." if short else "The new password is too common.",
+                [{"field": "new_password", "message": "Use at least 8 characters." if short else COMMON_MESSAGE}],
             )
         if security.verify_password(new_password, user.password_hash):
             raise ValidationFailed(

@@ -20,9 +20,9 @@ at **Step 23** (PrerequisitePanel). The prompt below still applies – just tell
 ## Things to know from the review
 | # | Point | Where it matters |
 |---|---|---|
-| B-1 | The backend works and is fully tested (262 tests): run it and save **real** responses as your mock fixtures, so mocks and API cannot drift. Demo data: `cd backend && uv run python performance/seed_perf_data.py 3` (student000 has plan 1 with a MATH221/PSY101 conflict, password `LoadTest123!`). | Steps 3, 5 |
-| B-2 | The current pages from PR #4 do not follow the design yet (see `REVIEW_FRONTEND_A.md`). Do not copy their look – build your cards from `design_idea.pdf`. | Steps 4, 7, 11 |
-| B-3 | Dark-mode text bug in `globals.css` (A removes it in their Step 5). Until then test the planner with the phone/browser in light mode. | Steps 7, 11 |
+| B-1 | The backend works and is fully tested (381 tests on 15 Dec 2026): run it and save **real** responses as your mock fixtures, so mocks and API cannot drift. Demo data: `cd backend && uv run python performance/seed_perf_data.py 3` (student000 has plan 1 with a MATH221/PSY101 conflict, password `LoadTest123!`). | Steps 3, 5 |
+| B-2 | ✅ Done (Frontend A rebuilt the pages, PR #24). ~~The current pages from PR #4 do not follow the design yet (see `REVIEW_FRONTEND_A.md`). Do not copy their look – build your cards from `design_idea.pdf`.~~ | Steps 4, 7, 11 |
+| B-3 | ✅ Done (removed by Frontend A). ~~Dark-mode text bug in `globals.css` (A removes it in their Step 5). Until then test the planner with the phone/browser in light mode.~~ | Steps 7, 11 |
 | B-4 | Conflicts must be red **and** carry "⚠ Conflict" text/icon (not colour alone) – checked by TC-31 and the accessibility test. | Steps 7, 11, 18, 28 |
 
 ## API changes you should use (already in `API_CONTRACT.md`)

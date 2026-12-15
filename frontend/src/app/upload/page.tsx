@@ -1,6 +1,6 @@
-
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export default function UploadPage() {
@@ -19,15 +19,13 @@ export default function UploadPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+    <main className="flex items-center justify-center py-4">
       <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <a href="/" className="text-3xl font-bold text-blue-700">
+          <Link href="/" className="text-3xl font-bold text-blue-700">
             UCPERT
-          </a>
-          <h1 className="mt-6 text-2xl font-bold text-slate-900">
-            Upload Your Curriculum
-          </h1>
+          </Link>
+          <h1 className="mt-6 text-2xl font-bold text-slate-900">Upload Your Curriculum</h1>
           <p className="mt-2 text-sm text-slate-500">
             Upload your curriculum file to start planning your courses.
           </p>
@@ -39,12 +37,8 @@ export default function UploadPage() {
             className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center transition hover:border-blue-500"
           >
             <span className="text-4xl">📄</span>
-            <span className="mt-4 font-semibold text-slate-800">
-              Choose a curriculum file
-            </span>
-            <span className="mt-2 text-sm text-slate-500">
-              Supported formats: PDF and JSON
-            </span>
+            <span className="mt-4 font-semibold text-slate-800">Choose a curriculum file</span>
+            <span className="mt-2 text-sm text-slate-500">Supported formats: PDF and JSON</span>
             <input
               id="curriculum"
               type="file"

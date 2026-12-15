@@ -53,7 +53,7 @@ export default function Sheet({ title, onClose, children }: SheetProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center print:hidden">
-      <div aria-hidden="true" className="bg-ink/40 absolute inset-0" onClick={onClose} />
+      <div aria-hidden="true" className="bg-backdrop absolute inset-0" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"

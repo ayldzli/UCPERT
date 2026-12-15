@@ -3,9 +3,9 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-white hover:bg-primary-hover border-primary",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover border-primary",
   secondary: "bg-card text-ink hover:bg-page border-border",
-  danger: "bg-conflict text-white hover:opacity-90 border-conflict",
+  danger: "bg-conflict text-on-conflict hover:opacity-90 border-conflict",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

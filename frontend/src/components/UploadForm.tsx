@@ -155,7 +155,7 @@ export default function UploadForm({
           </p>
           <Link
             href="/planner"
-            className="bg-primary hover:bg-primary-hover mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-white"
+            className="bg-primary hover:bg-primary-hover text-on-primary mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium"
           >
             Go to planner
           </Link>

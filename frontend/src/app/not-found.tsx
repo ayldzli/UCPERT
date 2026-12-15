@@ -15,7 +15,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="bg-primary inline-flex min-h-11 items-center rounded-xl px-5 font-medium text-white"
+        className="bg-primary text-on-primary inline-flex min-h-11 items-center rounded-xl px-5 font-medium"
       >
         Go to the start page
       </Link>

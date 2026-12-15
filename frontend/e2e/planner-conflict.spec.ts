@@ -81,7 +81,7 @@ test("TC-31: conflict flow adds, resolves, and removes classes", async ({ page, 
   await page.getByRole("button", { name: "Switch section to PSY 101 section 02" }).click();
   await expect(conflictBanner).toHaveCount(0);
   await expect(page.getByText("Conflict", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("DRAFT PLAN", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Draft plan", { exact: true }).first()).toBeVisible();
 
   await page
     .getByRole("button", { name: /^MATH 221 Calculus II.*Tuesday/ })

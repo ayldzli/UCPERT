@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/lib/auth-context";
 import AppHeader from "@/components/AppHeader";
+import VerifyEmailBanner from "@/components/account/VerifyEmailBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <div className="mx-auto flex w-full max-w-screen-sm flex-1 flex-col gap-4 p-4 lg:max-w-[1200px]">
             <AppHeader />
+            <VerifyEmailBanner />
             <main className="flex flex-1 flex-col gap-4">{children}</main>
           </div>
         </AuthProvider>

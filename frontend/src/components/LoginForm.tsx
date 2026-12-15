@@ -68,6 +68,11 @@ export default function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <p className="-mt-2 text-sm">
+          <Link href="/forgot-password" className="text-primary underline underline-offset-2">
+            Forgot password?
+          </Link>
+        </p>
         <Button type="submit" disabled={!canSubmit} className="w-full md:w-auto">
           {submitting ? "Logging in…" : waitSeconds > 0 ? `Try again in ${waitSeconds}s` : "Log in"}
         </Button>

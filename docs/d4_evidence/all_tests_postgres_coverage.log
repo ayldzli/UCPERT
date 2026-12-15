@@ -5,24 +5,26 @@ rootdir: /home/claude/repo/UCPERT/backend
 configfile: pytest.ini
 testpaths: tests
 plugins: locust-2.48.0, schemathesis-4.36.1, hypothesis-6.174.0, anyio-4.16.0, cov-7.1.0
-collected 270 items
+collected 304 items
 
 tests/integration/test_account_deletion_api.py .....                                                   [  1%]
-tests/integration/test_auth_api.py ............                                                        [  6%]
-tests/integration/test_curriculum_and_courses_api.py ..................                                [ 12%]
-tests/integration/test_plans_api.py ....................                                               [ 20%]
-tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 23%]
-tests/integration/test_regressions.py ................................................................ [ 47%]
-......                                                                                                 [ 49%]
-tests/unit/test_auth_service.py ................................                                       [ 61%]
-tests/unit/test_conflict_engine.py ..............                                                      [ 66%]
-tests/unit/test_conflict_engine_properties.py ........                                                 [ 69%]
-tests/unit/test_curriculum_parser.py ..............                                                    [ 74%]
-tests/unit/test_curriculum_xlsx.py ................                                                    [ 80%]
-tests/unit/test_elective_recommender.py ........                                                       [ 83%]
-tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 85%]
-tests/unit/test_prerequisite_validator.py ................                                             [ 91%]
-tests/unit/test_rate_limiter.py .......                                                                [ 94%]
+tests/integration/test_admin_api.py ............................                                       [ 10%]
+tests/integration/test_auth_api.py ............                                                        [ 14%]
+tests/integration/test_curriculum_and_courses_api.py ..................                                [ 20%]
+tests/integration/test_plans_api.py ....................                                               [ 27%]
+tests/integration/test_recommendations_and_sharing_api.py .........                                    [ 30%]
+tests/integration/test_regressions.py ................................................................ [ 51%]
+......                                                                                                 [ 53%]
+tests/unit/test_admin_service.py ......                                                                [ 55%]
+tests/unit/test_auth_service.py ................................                                       [ 65%]
+tests/unit/test_conflict_engine.py ..............                                                      [ 70%]
+tests/unit/test_conflict_engine_properties.py ........                                                 [ 73%]
+tests/unit/test_curriculum_parser.py ..............                                                    [ 77%]
+tests/unit/test_curriculum_xlsx.py ................                                                    [ 82%]
+tests/unit/test_elective_recommender.py ........                                                       [ 85%]
+tests/unit/test_plan_and_catalogue_services.py ......                                                  [ 87%]
+tests/unit/test_prerequisite_validator.py ................                                             [ 92%]
+tests/unit/test_rate_limiter.py .......                                                                [ 95%]
 tests/unit/test_sharing_service.py ...............                                                     [100%]
 
 =============================================== tests coverage ===============================================
@@ -33,11 +35,12 @@ Name                                     Stmts   Miss  Cover   Missing
 app/__init__.py                              0      0   100%
 app/config.py                               13      0   100%
 app/database.py                             19      4    79%   26-30
-app/deps.py                                 21      0   100%
+app/deps.py                                 25      0   100%
 app/main.py                                 49      0   100%
-app/models.py                              106      0   100%
+app/models.py                              115      0   100%
 app/params.py                               18      0   100%
 app/routers/__init__.py                      0      0   100%
+app/routers/admin.py                        42      0   100%
 app/routers/auth.py                         57      0   100%
 app/routers/courses.py                      14      0   100%
 app/routers/curriculum.py                   27      3    89%   24, 43-44
@@ -45,7 +48,8 @@ app/routers/plans.py                        55      0   100%
 app/routers/recommendations.py              23      1    96%   42
 app/routers/sharing.py                      34      0   100%
 app/services/__init__.py                     0      0   100%
-app/services/auth_service.py               126      4    97%   48-50, 181
+app/services/admin_service.py               94      3    97%   126-128
+app/services/auth_service.py               128      4    97%   49-51, 189
 app/services/catalogue_service.py           70      3    96%   36-37, 102
 app/services/conflict_engine.py             76      0   100%
 app/services/curriculum_parser.py          321     14    96%   70, 161, 280, 284, 351-352, 374, 387-388, 391, 404-405, 408-409
@@ -57,5 +61,5 @@ app/services/rate_limiter.py                46      0   100%
 app/services/security.py                    22      0   100%
 app/services/sharing_service.py             62      0   100%
 ----------------------------------------------------------------------
-TOTAL                                     1399     35    97%
-======================================= 270 passed in 60.01s (0:01:00) =======================================
+TOTAL                                     1550     38    98%
+======================================= 304 passed in 65.41s (0:01:05) =======================================

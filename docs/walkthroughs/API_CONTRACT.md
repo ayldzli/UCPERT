@@ -12,7 +12,7 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 | Body format | JSON, except curriculum upload (multipart form, field name `file`) |
 | Times | `"HH:MM"` 24-hour strings, e.g. `"09:00"`, `"14:15"` |
 | Days | `"MON" "TUE" "WED" "THU" "FRI" "SAT" "SUN"` |
-| Roles | `student` (default) or `advisor`. Student endpoints return **403** for advisors and vice versa |
+| Roles | `student` (default), `advisor` or `admin`. Student endpoints return **403** for advisors/admins and vice versa; `/admin/*` is admin-only |
 
 ### Error shape (every 4xx/5xx)
 
@@ -300,6 +300,27 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 | `GET /shared` | advisor | 200 – the advisor's inbox, newest first: `[ { "share_token": "…", "plan_id": 1, "semester": "Fall 2026", "status": "shared", "student": {"name","student_number"}, "shared_at": "…" } ]` |
 | `GET /shared/{token}` | advisor | 200 `{ "student": {"name","student_number"}, "timetable": {…}, "conflicts": {…}, "prerequisite_warnings": [ … ] }`; 403 not shared with you; 404 revoked |
 | `POST /shared/{token}/review` `{ "comment": "…" }` | advisor | 200 `{ "plan_id": 1, "status": "reviewed" }` |
+
+---
+
+## Admin (beyond the SRS – backend ready, frontend page later)
+
+Admin accounts cannot register: they are created on the server with
+`uv run python scripts/create_admin.py admin@yildiz.edu.tr "UCPERT Admin"`. Every `/admin` endpoint answers **401**
+without login and **403** `"This action is only available to administrators."` for students and advisors.
+
+| Endpoint | Result |
+|---|---|
+| `GET /admin/stats` | `{ "users": {"total": 63, "student": 60, "advisor": 2, "admin": 1}, "curriculum_uploads": {"active": 60, "failed": 3, "superseded": 4}, "plans": {"valid_draft": 10, "has_conflicts": 50}, "active_share_links": 5 }` |
+| `GET /admin/users?role=&q=&limit=&offset=` | `{ "total": 63, "items": [ { "id", "email", "full_name", "role", "student_number", "department", "created_at", "plan_count", "upload_count" } ] }` – `q` searches email, name and student number; `role` is `student`/`advisor`/`admin` |
+| `GET /admin/users/{id}` | the same object plus `"plans": [ {"id","semester","status"} ]` and `"active_sessions"`; **404** unknown |
+| `POST /admin/users` `{ "email", "password", "full_name", "role": "advisor" \| "student", "student_number"?, "department"? }` | **201** the new user (no advisor code needed); **400** fields / `role: "admin"`; **409** email taken |
+| `DELETE /admin/users/{id}` | **204** deletes the account with all its data (like `DELETE /auth/me`); **403** yourself or another admin; **404** |
+| `POST /admin/users/{id}/logout` | **200** `{ "ended_sessions": 2 }` – ends all their sessions, account stays; **403** yourself or another admin |
+| `GET /admin/audit?limit=&offset=` | `{ "total": 4, "items": [ { "id", "admin", "action": "create_user" \| "delete_user" \| "logout_user", "target", "details", "at" } ] }` newest first |
+
+Every change (create, delete, force logout) writes an audit row in the same transaction; refused or failed attempts
+write none. The audit log is kept even when the admin or the target account is deleted.
 
 ---
 

@@ -1,36 +1,36 @@
-# Schemathesis API fuzzing – Backend Step 22 (re-run after the code-review fixes, 15 Dec 2026)
-# Server: uvicorn + PostgreSQL 16, sample curriculum uploaded, one plan shared with an advisor.
-# Check: not_a_server_error (no 5xx for any generated request). /auth/logout excluded (it would end the test session).
+# Schemathesis API fuzzing – Backend Step 22 (re-run after the code-review fixes, account deletion and admin endpoints, 15 Dec 2026)
+# Server: uvicorn + PostgreSQL 16, sample curriculum uploaded, one plan shared with an advisor, one admin account.
+# Check: not_a_server_error (no 5xx for any generated request). /auth/logout and DELETE /auth/me excluded (they would end the test session).
 # First run (before BUG-12/13 fixes): 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
 
-== PostgreSQL, student token, all endpoints except logout
+== PostgreSQL, student token, all endpoints except logout / delete account / admin
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.26s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.32s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       22 selected / 23 total
+     Operations:       22 selected / 31 total
 
  ✅  API capabilities:
 
      Supports NULL byte in headers:                            ✘
      Accepts backslash and control characters in URL paths:    ✓
 
- ⏭   Examples (in 0.01s)
+ ⏭   Examples (in 0.02s)
 
      ⏭  22 skipped
 
- ✅  Coverage (in 4.94s)
+ ✅  Coverage (in 3.80s)
 
      ✅ 22 passed
 
- ✅  Fuzzing (in 8.69s)
+ ✅  Fuzzing (in 8.85s)
 
      ✅ 22 passed
 
- ✅  Stateful (in 8.36s)
+ ✅  Stateful (in 7.67s)
 
      Scenarios:    122
      API Links:    3 covered / 36 selected / 36 total (36 inferred)
@@ -67,7 +67,7 @@ Schema validation mismatch: 2 operations mostly rejected generated data due to v
 ============================================= SUMMARY ==============================================
 
 API Operations:
-  Selected: 22/23
+  Selected: 22/31
   Tested: 22
 
 Test Phases:
@@ -82,20 +82,20 @@ Warnings:
   ⚠️ Schema validation mismatch: 2 operations mostly rejected generated data
 
 Test cases:
-  1791 generated, 1791 passed
+  1790 generated, 1790 passed
 
 Seed: 42
 
-======================================= 3 warnings in 22.06s =======================================
+======================================= 3 warnings in 20.38s =======================================
 == PostgreSQL, advisor token, /shared endpoints
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.21s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.29s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       3 selected / 23 total
+     Operations:       3 selected / 31 total
 
  ✅  API capabilities:
 
@@ -106,15 +106,15 @@ Schemathesis v4.36.1
 
      ⏭  3 skipped
 
- ✅  Coverage (in 0.31s)
+ ✅  Coverage (in 0.45s)
 
      ✅ 3 passed
 
- ✅  Fuzzing (in 0.48s)
+ ✅  Fuzzing (in 0.97s)
 
      ✅ 3 passed
 
- ✅  Stateful (in 4.88s)
+ ✅  Stateful (in 5.34s)
 
      Scenarios:    123
      API Links:    0 covered / 3 selected / 3 total (3 inferred)
@@ -133,7 +133,7 @@ Missing test data: 2 operations repeatedly returned 404 Not Found, preventing te
 ============================================= SUMMARY ==============================================
 
 API Operations:
-  Selected: 3/23
+  Selected: 3/31
   Tested: 3
 
 Test Phases:
@@ -150,4 +150,67 @@ Test cases:
 
 Seed: 42
 
-======================================== 1 warning in 5.71s ========================================
+======================================== 1 warning in 6.81s ========================================
+== PostgreSQL, admin token, /admin endpoints
+Schemathesis v4.36.1
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.36s)
+
+     Base URL:         http://localhost:8078/
+     Specification:    Open API 3.1.0
+     Operations:       7 selected / 31 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.01s)
+
+     ⏭  7 skipped
+
+ ✅  Coverage (in 2.24s)
+
+     ✅ 7 passed
+
+ ✅  Fuzzing (in 2.82s)
+
+     ✅ 7 passed
+
+ ✅  Stateful (in 8.67s)
+
+     Scenarios:    197
+     API Links:    0 covered / 8 selected / 8 total (8 inferred)
+
+     ✅ 197 passed
+
+============================================= WARNINGS =============================================
+
+Schema validation mismatch: 1 operation mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+
+  - POST /admin/users
+
+💡 Check your schema constraints - API validation may be stricter than documented
+
+============================================= SUMMARY ==============================================
+
+API Operations:
+  Selected: 7/31
+  Tested: 7
+
+Test Phases:
+  ⏭  Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ✅ Stateful
+
+Warnings:
+  ⚠️ Schema validation mismatch: 1 operation mostly rejected generated data
+
+Test cases:
+  1169 generated, 1169 passed
+
+Seed: 42
+
+======================================= 1 warning in 13.79s ========================================

@@ -18,7 +18,8 @@ from app.services import security
 from app.services.errors import Conflict, Forbidden, ServiceUnavailable, Unauthorized, ValidationFailed
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-ROLES = {"student", "advisor"}
+ROLES = {"student", "advisor"}  # roles anyone can ask for when registering
+TRUSTED_ROLES = ROLES | {"admin"}  # admins exist only via scripts/create_admin.py
 
 
 def _now():
@@ -62,6 +63,10 @@ class UserRepository:
             db.delete(upload)  # cascades to courses, sections, meeting times and prerequisite rules
         db.flush()  # delete those first: on PostgreSQL deleting the user would also cascade to them in the database
         db.query(models.SessionToken).filter(models.SessionToken.user_id == user.id).delete(synchronize_session=False)
+        # The admin audit log stays (it records the email as text); only the link to the deleted admin is cleared.
+        db.query(models.AdminAction).filter(models.AdminAction.admin_id == user.id).update(
+            {models.AdminAction.admin_id: None}, synchronize_session=False
+        )
         db.delete(user)  # cascades to completed courses
         db.commit()
 
@@ -125,7 +130,10 @@ class AuthService:
         student_number: str | None = None,
         department: str | None = None,
         advisor_code: str | None = None,
+        trusted: bool = False,
     ):
+        """`trusted=True` is only for server-side code (scripts, AdminService): it may create advisors without
+        the code and admins. The public /auth/register endpoint never sets it."""
         errors = []
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email):
@@ -134,11 +142,11 @@ class AuthService:
             errors.append({"field": "password", "message": "Password must be at least 8 characters."})
         if not full_name or not full_name.strip():
             errors.append({"field": "full_name", "message": "Full name is required."})
-        if role not in ROLES:
+        if role not in (TRUSTED_ROLES if trusted else ROLES):
             errors.append({"field": "role", "message": "Role must be 'student' or 'advisor'."})
         if errors:
             raise ValidationFailed("Registration details are invalid.", errors)
-        if role == "advisor" and not self._advisor_code_ok(advisor_code):
+        if role == "advisor" and not trusted and not self._advisor_code_ok(advisor_code):
             # BUG-20: anyone could create an advisor account. Advisors now need the code set by the
             # department (ADVISOR_REGISTRATION_CODE) or are created with scripts/create_advisor.py.
             raise Forbidden(

@@ -17,7 +17,7 @@ from app import models  # noqa: F401  (registers tables)
 from app.config import CORS_ORIGINS
 from app.database import Base, engine
 from app.params import NUL
-from app.routers import auth, courses, curriculum, plans, recommendations, sharing
+from app.routers import admin, auth, courses, curriculum, plans, recommendations, sharing
 from app.services.errors import ServiceError
 
 log = logging.getLogger("ucpert")
@@ -74,7 +74,15 @@ def create_app(create_tables: bool = True) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    for r in (auth.router, curriculum.router, courses.router, plans.router, recommendations.router, sharing.router):
+    for r in (
+        auth.router,
+        curriculum.router,
+        courses.router,
+        plans.router,
+        recommendations.router,
+        sharing.router,
+        admin.router,
+    ):
         app.include_router(r)
 
     if create_tables:

@@ -30,3 +30,9 @@ def current_advisor(user=Depends(current_user)):
     if user.role != "advisor":
         raise Forbidden("This action is only available to academic advisors.")
     return user
+
+
+def current_admin(user=Depends(current_user)):
+    if user.role != "admin":
+        raise Forbidden("This action is only available to administrators.")
+    return user

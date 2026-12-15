@@ -28,7 +28,7 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     full_name = Column(String(120), nullable=False)
     password_hash = Column(String(255), nullable=False)
-    role = Column(String(20), nullable=False, default="student")  # student | advisor
+    role = Column(String(20), nullable=False, default="student")  # student | advisor | admin
     student_number = Column(String(30))
     department = Column(String(120))
     created_at = Column(DateTime, default=utcnow)
@@ -162,3 +162,17 @@ class SharePermission(Base):
     created_at = Column(DateTime, default=utcnow)
 
     plan = relationship("DraftPlan")
+
+
+class AdminAction(Base):
+    """Audit log: one row per change an admin makes (who, what, to whom, when). Kept when accounts are deleted."""
+
+    __tablename__ = "admin_actions"
+
+    id = Column(Integer, primary_key=True)
+    admin_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    admin_email = Column(String(255), nullable=False)
+    action = Column(String(40), nullable=False)  # create_user | delete_user | logout_user
+    target_email = Column(String(255))
+    details = Column(Text)
+    created_at = Column(DateTime, default=utcnow)

@@ -19,23 +19,24 @@ from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.services.auth_service import AuthService, SessionRepository, UserRepository  # noqa: E402
 from app.services.errors import ServiceError  # noqa: E402
 
+ROLE = "advisor"
+
 
 def main() -> int:
     if len(sys.argv) != 3:
         print(__doc__)
         return 2
     email, full_name = sys.argv[1], sys.argv[2]
-    password = getpass.getpass("Password for the advisor (min. 8 characters): ")
+    password = getpass.getpass(f"Password for the {ROLE} (min. 8 characters): ")
     if password != getpass.getpass("Repeat the password: "):
         print("The passwords do not match.")
         return 1
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        # A one-off code lets the normal register() path (with all its checks) create the advisor.
-        one_off = "create-advisor-script"
-        service = AuthService(UserRepository(db), SessionRepository(db), advisor_code=one_off)
-        user = service.register(email, password, full_name, role="advisor", advisor_code=one_off)
+        # trusted=True: server-side creation through the normal register() checks, without the advisor code.
+        service = AuthService(UserRepository(db), SessionRepository(db))
+        user = service.register(email, password, full_name, role=ROLE, trusted=True)
     except ServiceError as e:
         print(f"Error: {e.message}")
         for d in e.details or []:
@@ -43,7 +44,7 @@ def main() -> int:
         return 1
     finally:
         db.close()
-    print(f"Advisor created: {user.email} (id {user.id})")
+    print(f"{ROLE.capitalize()} created: {user.email} (id {user.id})")
     return 0
 
 

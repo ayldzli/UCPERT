@@ -63,7 +63,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
 
   return (
     <div
-      className="bg-ink/40 fixed inset-0 z-20 flex items-end justify-center p-4 sm:items-center"
+      className="bg-backdrop fixed inset-0 z-20 flex items-end justify-center p-4 sm:items-center"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

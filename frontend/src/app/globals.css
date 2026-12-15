@@ -3,7 +3,8 @@
 /*
  * Design tokens read off docs/design_idea.pdf. Defined once here and used by every component
  * (bg-page, bg-card, text-primary, border-border, bg-conflict-bg, text-course-blue, ...).
- * Never hard-code hex values in components. The design is light-only (no dark mode).
+ * Never hard-code hex values in components. Dark mode (beyond the design) only swaps these values: see the
+ * dark blocks below; components never need `dark:` classes.
  */
 @theme {
   --color-page: #f4f6fa;
@@ -15,6 +16,10 @@
   --color-primary: #24489b;
   --color-primary-hover: #1d3a7e;
   --color-primary-soft: #e8eefb;
+  /* Text on bg-primary / bg-conflict buttons, and the dimmed layer behind dialogs. */
+  --color-on-primary: #ffffff;
+  --color-on-conflict: #ffffff;
+  --color-backdrop: rgb(17 24 39 / 0.4);
 
   --color-conflict: #c62d3c;
   --color-conflict-bg: #fdf0f1;
@@ -61,5 +66,50 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+}
+
+/*
+ * Dark theme. `data-theme="dark"` on <html> forces it; with no data-theme ("System") it follows the device.
+ * src/lib/theme.ts sets the attribute before the first paint. Every pair keeps WCAG AA contrast
+ * (checked by the axe scan in e2e/theme.spec.ts).
+ */
+@layer base {
+  :root[data-theme="dark"] {
+    --color-page: #0f1420;
+    --color-card: #171d2b;
+    --color-border: #2c3447;
+    --color-ink: #e8ecf4;
+    --color-muted: #a3adbf;
+
+    --color-primary: #8fb0ff;
+    --color-primary-hover: #a9c2ff;
+    --color-primary-soft: #1f2b4a;
+    --color-on-primary: #0b1530;
+    --color-on-conflict: #2a0a0f;
+    --color-backdrop: rgb(0 0 0 / 0.6);
+
+    --color-conflict: #ff8f9a;
+    --color-conflict-bg: #351a21;
+    --color-conflict-border: #7d3440;
+
+    --color-warning: #f2c46b;
+    --color-warning-bg: #30260f;
+    --color-warning-border: #6e5622;
+
+    --color-success: #74d6a0;
+    --color-success-bg: #13301f;
+    --color-success-border: #2f6b48;
+
+    --color-course-blue: #a3bcff;
+    --color-course-blue-bg: #1f2b4a;
+    --color-course-purple: #cdb0f5;
+    --color-course-purple-bg: #2b2140;
+    --color-course-green: #84d8aa;
+    --color-course-green-bg: #15301f;
+    --color-course-amber: #f2c46b;
+    --color-course-amber-bg: #30260f;
+
+    color-scheme: dark;
   }
 }

@@ -14,7 +14,7 @@ export default function EmptyState({ title, text, action }: EmptyStateProps) {
       {action && (
         <Link
           href={action.href}
-          className="bg-primary hover:bg-primary-hover mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-white"
+          className="bg-primary hover:bg-primary-hover text-on-primary mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium"
         >
           {action.label}
         </Link>

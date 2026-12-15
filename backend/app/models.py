@@ -176,3 +176,37 @@ class AdminAction(Base):
     target_email = Column(String(255))
     details = Column(Text)
     created_at = Column(DateTime, default=utcnow)
+
+
+class CatalogCurriculum(Base):
+    """A department's curriculum shared with every student (beyond the SRS). An admin uploads it once in the
+    normal curriculum format; a student who selects it gets their own copy (`CatalogSelection`), so the
+    planner, conflict checks and prerequisite checks work exactly as for an uploaded file."""
+
+    __tablename__ = "catalog_curricula"
+    __table_args__ = (UniqueConstraint("university", "department", "term"),)
+
+    id = Column(Integer, primary_key=True)
+    university = Column(String(120), nullable=False)
+    department = Column(String(120), nullable=False)
+    term = Column(String(30), nullable=False)  # e.g. "2026-2027 Fall"
+    program = Column(String(120))
+    source = Column(String(300))  # where the course facts come from (URL or note) and when
+    content = Column(Text, nullable=False)  # the validated curriculum as JSON (no instructors, no grades)
+    course_count = Column(Integer, nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow)  # changes when the admin replaces the file = the version
+
+
+class CatalogSelection(Base):
+    """Links a student's curriculum copy to the catalog curriculum (and version) it was copied from.
+    A separate table, so existing databases need no new columns (the app has no migrations)."""
+
+    __tablename__ = "catalog_selections"
+
+    upload_id = Column(Integer, ForeignKey("curriculum_uploads.id", ondelete="CASCADE"), primary_key=True)
+    catalog_id = Column(Integer, ForeignKey("catalog_curricula.id", ondelete="SET NULL"), index=True)
+    catalog_version = Column(DateTime, nullable=False)
+
+    catalog = relationship("CatalogCurriculum")

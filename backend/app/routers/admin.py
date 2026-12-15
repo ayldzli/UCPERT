@@ -2,14 +2,19 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from pydantic import Field
 from sqlalchemy.orm import Session
 
+from app.config import MAX_UPLOAD_BYTES
 from app.database import get_db
 from app.deps import current_admin
 from app.params import InputModel, Offset, PathId
+from app.services import catalog_service
+from app.services import curriculum_parser as parser
 from app.services.admin_service import AdminService
+from app.services.catalog_service import CatalogService
+from app.services.errors import ValidationFailed
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -75,3 +80,66 @@ def audit(
 ):
     total, items = svc.audit_log(limit, offset)
     return {"total": total, "items": items}
+
+
+# ---------- department curricula (shared with every student; beyond the SRS) ----------
+
+
+def _read_catalog_file(file: UploadFile) -> dict:
+    """Parse and validate an uploaded curriculum file exactly like a student upload."""
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise ValidationFailed("The file is too large (max 5 MB).", [{"field": "file", "message": "Too large."}])
+    filename = (file.filename or "upload").replace("\x00", "")[:255] or "upload"
+    _, parsed = parser.parse_and_validate(filename, file.content_type, data)
+    return parsed
+
+
+def _catalog_out(c, removed: dict) -> dict:
+    return {**catalog_service.summary(c), "removed": removed}
+
+
+@router.get("/catalogs")
+def list_catalogs(_admin=Depends(current_admin), db: Session = Depends(get_db)):
+    svc = CatalogService(db)
+    counts = svc.student_counts()
+    return [catalog_service.summary(c, counts.get(c.id, 0)) for c in svc.list()]
+
+
+@router.post("/catalogs", status_code=201)
+def create_catalog(
+    file: UploadFile = File(...),
+    # Defaults instead of required: a blank field then gets the same clear message as a missing one.
+    university: str = Form(default="", max_length=500),
+    department: str = Form(default="", max_length=500),
+    term: str = Form(default="", max_length=500),
+    source: str | None = Form(default=None, max_length=1000),
+    admin=Depends(current_admin),
+    db: Session = Depends(get_db),
+):
+    # A plain `def`: parsing runs in the thread pool, not on the event loop (BUG-14).
+    meta = catalog_service.clean_meta(university, department, term, source)
+    c, removed = CatalogService(db).create(admin, meta, _read_catalog_file(file))
+    return _catalog_out(c, removed)
+
+
+@router.put("/catalogs/{catalog_id}")
+def replace_catalog(
+    catalog_id: PathId,
+    file: UploadFile = File(...),
+    source: str | None = Form(default=None, max_length=1000),
+    admin=Depends(current_admin),
+    db: Session = Depends(get_db),
+):
+    svc = CatalogService(db)
+    existing = svc.get(catalog_id)
+    if source is not None:
+        source = catalog_service.clean_meta(existing.university, existing.department, existing.term, source)["source"]
+    c, removed = svc.replace(admin, catalog_id, _read_catalog_file(file), source)
+    return _catalog_out(c, removed)
+
+
+@router.delete("/catalogs/{catalog_id}", status_code=204)
+def delete_catalog(catalog_id: PathId, admin=Depends(current_admin), db: Session = Depends(get_db)):
+    CatalogService(db).delete(admin, catalog_id)
+    return Response(status_code=204)

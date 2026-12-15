@@ -147,6 +147,44 @@ A failed upload **keeps the previous curriculum active**. Text fields must be te
 
 ---
 
+### Department curricula (beyond the SRS) – choose instead of upload
+Students can pick a curriculum an admin has shared instead of uploading a file. Selecting **copies** it into the
+student's own active curriculum (exactly like an upload), so search, plans, conflicts and prerequisites work the same.
+
+**`GET /catalogs`** (any logged-in user) → 200, sorted by university, department, newest term first:
+```json
+[ { "id": 2, "university": "Yıldız Teknik Üniversitesi", "department": "Bilgisayar Mühendisliği",
+    "term": "2026-2027 Bahar", "program": "Bilgisayar Mühendisliği Lisans Programı (%30 İngilizce)",
+    "course_count": 240, "source": "Courses, credits and prerequisites: bologna.yildiz.edu.tr … times are made up …",
+    "updated_at": "2026-12-15T15:20:00Z" } ]
+```
+**`POST /curriculum/select`** `{ "catalog_id": 2 }` (student) → **201**, same fields as an upload plus `catalog`:
+`{ "upload_id", "status": "active", "format": "CATALOG", "program", "course_count", "completed_course_count",
+"catalog": { …the item above…, "removed": false, "update_available": false }, "message" }`.
+The previous curriculum is superseded (plans built on it are flagged `outdated`, as after an upload). Completed
+courses are **kept**. **404** unknown id · **403** not a student.
+
+**`GET /curriculum/active`** now also returns `"catalog"`: `null` for an uploaded file, otherwise the department
+curriculum with `"update_available": true` when the admin replaced it after the student selected it (select it again
+to get the new version), or `{ "id": null, "removed": true, "update_available": false }` if it was deleted (the
+student's copy keeps working).
+
+### Completed courses (beyond the SRS) – typed in on the Curriculum page
+**`GET /curriculum/completed`** (student) → 200
+```json
+{ "items": [ { "code": "CS101", "grade": "BB", "title": "Introduction to Programming" },
+             { "code": "MATH121", "grade": "CC", "title": null } ],
+  "grades": ["AA", "BA", "BB", "CB", "CC", "DC", "DD", "FD", "FF"] }
+```
+Sorted by code; `title` comes from the active curriculum (`null` when the course is not in it). `grades` is the
+list for the grade picker, best first.
+
+**`PUT /curriculum/completed`** `{ "courses": [ { "code": "cs 101", "grade": "bb" } ] }` (student) → 200, same
+shape as GET. Replaces the **whole** list (send every row; `[]` clears it). Codes are upper-cased with spaces
+removed. **400** with one entry per bad row: `courses[1].code` "CS101 is listed twice." · `courses[2].code` "Use a
+course code like CS101 or BLM1011." · `courses[2].grade` "Choose a letter grade from AA to FF." – nothing is saved
+then. Max 300 rows. Uploading a file still merges the file's `completed_courses` into this list.
+
 ## Courses
 
 ### `GET /courses?q=&electives_only=&limit=&offset=` → 200
@@ -361,6 +399,19 @@ Every change (create, delete, force logout) writes an audit row in the same tran
 write none. The audit log is kept even when the admin or the target account is deleted.
 
 ---
+
+### Department curricula (admin)
+| Endpoint | Body | Response |
+|---|---|---|
+| `GET /admin/catalogs` | – | 200 list like `GET /catalogs` plus `students` (how many use it now) |
+| `POST /admin/catalogs` | multipart: `file` (JSON/PDF/Excel curriculum), `university`, `department`, `term`, `source` (optional) | **201** item + `"removed": {"instructors": n, "completed_courses": n}`; **400** field errors (details or file, same as an upload); **409** same university + department + term (case-insensitive) |
+| `PUT /admin/catalogs/{id}` | multipart: `file`, `source` (optional) | 200 item; students who selected it see `update_available` |
+| `DELETE /admin/catalogs/{id}` | – | **204**; students keep their copies |
+
+Shared curricula never store instructor names (personal data) or completed courses – both are dropped from the
+uploaded file and counted in `removed`. Every change is in `GET /admin/audit` (`create_catalog`, `replace_catalog`,
+`delete_catalog`). Load the shipped ones (made-up sample + YTU Bilgisayar Mühendisliği spring) with
+`cd backend && uv run python scripts/load_catalogs.py`.
 
 ## Quick demo data
 

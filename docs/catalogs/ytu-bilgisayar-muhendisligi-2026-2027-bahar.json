@@ -1,0 +1,4988 @@
+{
+ "catalog": {
+  "university": "Yıldız Teknik Üniversitesi",
+  "department": "Bilgisayar Mühendisliği",
+  "term": "2026-2027 Bahar",
+  "source": "Courses, credits and prerequisites: bologna.yildiz.edu.tr, program 550 (read 15 Dec 2026). Sections, days, times and seats are made up for testing."
+ },
+ "program": "Bilgisayar Mühendisliği Lisans Programı (%30 İngilizce)",
+ "courses": [
+  {
+   "code": "BLM1031",
+   "title": "Yapısal Programlama",
+   "credits": 4,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "FIZ1951",
+   "title": "Mühendisler için Yarıiletken Fiziği",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM1022",
+   "title": "Sayısal Analiz",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAT1072",
+   "title": "Matematik 2",
+   "credits": 4,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM1033",
+   "title": "Devre Teorisi ve Elektronik Devreler",
+   "credits": 4,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1032",
+   "title": "İleri İngilizce 2",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 80,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2512",
+   "title": "Veri Yapıları ve Algoritmalar",
+   "credits": 4,
+   "category": "core",
+   "prerequisites": [
+    "BLM1011"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      },
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2022",
+   "title": "Bilgisayar Organizasyonu",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [
+    "BLM2611"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2041",
+   "title": "Bilgisayar Mühendisleri için Sinyaller ve Sistemler",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [
+    "BLM2642"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2042",
+   "title": "Sistem Analizi ve Tasarımı",
+   "credits": 2,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "10:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "10:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2502",
+   "title": "Hesaplama Kuramı",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM1992",
+   "title": "İş Sağlığı ve Güvenliği 2",
+   "credits": 2,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "15:50"
+      }
+     ]
+    },
+    {
+     "section": "02",
+     "seats": 70,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3051",
+   "title": "Veri İletişimi ve Bilgisayar Ağları",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 60,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3010",
+   "title": "Bilgisayar Projesi",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [
+    "BLM2042"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 60,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "10:50"
+      },
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3722",
+   "title": "Yazılım Mühendisliği",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [
+    "BLM2042"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 60,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3510",
+   "title": "Yapay Zeka",
+   "credits": 3,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 60,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4002",
+   "title": "Mesleki Staj",
+   "credits": 0,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 60,
+     "meetings": []
+    }
+   ]
+  },
+  {
+   "code": "BLM9000",
+   "title": "Bitirme Çalışması",
+   "credits": 4,
+   "category": "core",
+   "prerequisites": [
+    "BLM3010"
+   ],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": []
+    }
+   ]
+  },
+  {
+   "code": "ATA1032",
+   "title": "Atatürk İlkeleri ve İnkılâp Tarihi 2",
+   "credits": 0,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "10:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB1032",
+   "title": "Türkçe 2",
+   "credits": 0,
+   "category": "core",
+   "prerequisites": [],
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "10:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MTH4710",
+   "title": "Yazılım Sektöründe Çevik Dönüşüm ve Uygulama Pratikleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3140",
+   "title": "Veri Tabanı Sistemlerinin İç Yapısı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3855",
+   "title": "Sağlıkta Yapay Zekâ Uygulamaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3110",
+   "title": "Bilgisayar Mühendisliğinde Özel Konular 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3630",
+   "title": "Bilgisayar Mühendisliğinde Özel Konular 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3320",
+   "title": "Bilgisayar Mühendisliğinde Özel Konular 3",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3120",
+   "title": "Bilgiye Erişim ve Arama Motorları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3130",
+   "title": "Oyun Geliştirmeye Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3520",
+   "title": "Mobil Programlamaya Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3580",
+   "title": "Sistem Programlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3590",
+   "title": "İstatistiksel Veri Analizi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3620",
+   "title": "Sayısal İşaret İşleme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3720",
+   "title": "Bilgisayar Grafiğine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3750",
+   "title": "Dosya Düzenleme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3760",
+   "title": "Uzman Sistemlere Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3780",
+   "title": "Veritabanı Sistemlerinin Gerçekleştirilmesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3810",
+   "title": "Biyoenformatiğe Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4110",
+   "title": "Örün Servisleri ve Servis Odaklı Mimari",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4120",
+   "title": "Büyük Veri İşleme ve Analizi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4130",
+   "title": "Biçimsel Diller ve Soyut Makineler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4500",
+   "title": "Geniş Ölçekli Sistemler için İşletim Sistemi Mimarileri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4520",
+   "title": "Yapay Sinir Ağlarına Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4530",
+   "title": "Bulanık Mantık",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4540",
+   "title": "Görüntü İşleme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4580",
+   "title": "Doğal Dil İşlemeye Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4610",
+   "title": "Bilgisayar Mimarisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4710",
+   "title": "Yönetim Bilgi Sistemleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4760",
+   "title": "Dağıtık Sistemler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4770",
+   "title": "Yazılım Kalite ve Test Süreci",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4780",
+   "title": "Veri Tabanı Sistemlerinde Güncel Konular",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4800",
+   "title": "Veri Madenciliğine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4830",
+   "title": "Robot Teknolojisine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4860",
+   "title": "Derleyici Tasarımı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4900",
+   "title": "İleri Ağ Programlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4920",
+   "title": "Gerçek Zamanlı Bilgisayar Sistemleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4992",
+   "title": "İşletmede Mesleki Eğitim 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4993",
+   "title": "İşletmede Mesleki Eğitim 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4994",
+   "title": "İşletmede Mesleki Eğitim 3",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM2021",
+   "title": "Alt Seviye Programlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3022",
+   "title": "Ağ Teknolojileri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4011",
+   "title": "Bilişim Sistemleri Güvenliği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4021",
+   "title": "Gömülü Sistemler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4590",
+   "title": "Ayrık Olay Simülasyonu",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3740",
+   "title": "Yöneylem Araştırması",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4140",
+   "title": "Kablosuz ve Mobil Ağlar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MTH4700",
+   "title": "Çevik Yaklaşımlarla Yazılım Geliştirme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM3730",
+   "title": "Blokzincir Temelleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 40,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4991",
+   "title": "Çok Disiplinli Tasarım Projesi",
+   "credits": 1,
+   "is_elective": true,
+   "category": "Mesleki Seçmeli 2",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 30,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IKT3322",
+   "title": "Ekonomi Politikaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IKT3562",
+   "title": "Türk İdare Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2301",
+   "title": "Pazarlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3522",
+   "title": "Uluslararası Pazarlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3230",
+   "title": "Nicel Karar Verme Teknikleri 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4611",
+   "title": "Örgütsel Etik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3660",
+   "title": "İşletmelerde İletişim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3930",
+   "title": "Davranışsal Açıdan Kurumsal İtibar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3040",
+   "title": "Örgütlerde Takım Oluşturma ve Geliştirme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4851",
+   "title": "İşletmelerde İnovasyon Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4640",
+   "title": "Girişimcilik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3912",
+   "title": "İnsan Kaynakları Yönetimi (İşletme)",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL1611",
+   "title": "İşletme Bilimine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4420",
+   "title": "Satış Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3621",
+   "title": "Üretim Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4860",
+   "title": "Tüketici Davranışı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL1622",
+   "title": "Davranış Bilimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL1711",
+   "title": "Hukukun Genel Kavramları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL4760",
+   "title": "Finansal ve Maliyet Muhasebesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3631",
+   "title": "Kariyer ve Çalışma Psikolojisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "YZM4015",
+   "title": "Yapay Zekaya Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BYM4721",
+   "title": "Biyomühendislikte Nanoteknoloji",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBU3001",
+   "title": "Uluslararası İlişkilerde Temel Konular",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IKT3610",
+   "title": "Enerji ve Doğal Kaynaklar Ekonomisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EHM4370",
+   "title": "Mikroişlemcili Sistem Tasarımı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EHM4220",
+   "title": "Uydu Haberleşmesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EHM4270",
+   "title": "Hücresel Haberleşme Sistemleri 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GIM4322",
+   "title": "Enerji Ekonomisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GIM4392",
+   "title": "Mühendislik Ekonomisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KIM3557",
+   "title": "Çevre Kimyası ve Teknolojisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KMM3561",
+   "title": "Teknik İletişim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CEV4501",
+   "title": "Doğal Arıtma",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAK4482",
+   "title": "Endüstriyel Otomasyon",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CEV4111",
+   "title": "Çevre ve Halk Sağlığı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "HRT4332",
+   "title": "Navigasyon ve Kinematik Konumlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MIM4341",
+   "title": "Sinemada Mekan ve Tarih",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ELM4010",
+   "title": "Akıllı Şebekelere Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBP1300",
+   "title": "Kent Okumaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBP4310",
+   "title": "Katılımcı Kent Yönetiminde Proje Yönetim Süreci",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KVK4412",
+   "title": "Cultural Heritage Management",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BME4142",
+   "title": "Physiological Control Systems",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IKT3820",
+   "title": "Sosyal Politikalar İktisadı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL3940",
+   "title": "Temel Aktüerya Matematiği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "INS3841",
+   "title": "İnşaat Mevzuatına Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4400",
+   "title": "Bilgisayar Mühendisliğinde Güncel Konular",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM1012",
+   "title": "Yapısal Programlamaya Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BME4110",
+   "title": "Mühendisler için Kuantum Fiziği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDE3557",
+   "title": "Modern Türk Edebiyatında Edebi Tartışmalar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MTM4711",
+   "title": "Matematiksel Modelleme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ELM4071",
+   "title": "Mühendislikte Sayısal Yöntemler ve Uygulamaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KOM4760",
+   "title": "Mühendislikte Temel Optimizasyon Kavramları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KOM4770",
+   "title": "İmalat Teknikleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GMI3850",
+   "title": "Gemi Kaynaklı Deniz Kirliliği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GMI3860",
+   "title": "Yapı Dinamiği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IST3557",
+   "title": "İstatistik ve Bilimsel Düşünme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAT3557",
+   "title": "Şifreleme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "FIZ3557",
+   "title": "Hayatın İçinde Fizik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MBG3557",
+   "title": "Evrim ve Moleküler Ekoloji",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MEM4131",
+   "title": "Malzeme Dünyası",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KVK4422",
+   "title": "Müzecilik ve Müzeografi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GDM4309",
+   "title": "Gıda Okur Yazarlığı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MKT4403",
+   "title": "Mekatronik Sistem Entegrasyonu",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "END4393",
+   "title": "Risk Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Mesleki Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED3011",
+   "title": "Basketbol Temel Teknik Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED3041",
+   "title": "Futbol ve Temel Hareket Öğretimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED4031",
+   "title": "Halk oyunları Temel Figür Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED3051",
+   "title": "Hentbol Temel Teknik Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED3012",
+   "title": "Korfbol Temel Teknik Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED4022",
+   "title": "Tenis Teknik ve Taktik Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED3042",
+   "title": "Voleybolda Temel Teknik Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED4032",
+   "title": "Temel Yüzme Teknikleri Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TRO2261",
+   "title": "Türkçe Öğretiminde Edebi Metinler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SNF2112",
+   "title": "Türkiye Coğrafya ve Jeopolitiği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2560",
+   "title": "Halkla İlişkiler (İİBF)",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2710",
+   "title": "Aile İşletmeleri ve Kurumsallaşma",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2630",
+   "title": "Takım Kurma ve Geliştirme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2901",
+   "title": "Doğrudan Pazarlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2760",
+   "title": "İşletme Lojistiğinin Temelleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBP2031",
+   "title": "Şehir Ekonomisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB2040",
+   "title": "Ekonomi Politikaları ve Uygulamaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3330",
+   "title": "Çevre ve Ekoloji",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB2090",
+   "title": "Demokrasi Kültürünün İlke ve Kurumları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3150",
+   "title": "Tarih ve Sinema",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3020",
+   "title": "Felsefeye Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3040",
+   "title": "20. Yüzyılda Siyasal Gelişmeler-Toplumsal Hareketler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3270",
+   "title": "İstanbul: Dün, Bugün ve Yarın",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ILT1611",
+   "title": "Fotoğraf Teknikleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3260",
+   "title": "Kültürel Çalışmalar ve Kimlik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3420",
+   "title": "Osmanlı Devletinin Toplumsal Yapısı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3210",
+   "title": "Çağdaş Toplum ve İletişim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3220",
+   "title": "Modernite ve Tüketim Toplumu",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3130",
+   "title": "Siyasal İdeolojiler: Kuram ve Tarih",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB2080",
+   "title": "Toplumsal Dönüşüm Sürecinde Kadın",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL2170",
+   "title": "Muhasebe Organizasyonu",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3010",
+   "title": "Sosyoloji",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3550",
+   "title": "İnsan Hakları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3560",
+   "title": "Siyaset Felsefesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3570",
+   "title": "Eğitim Felsefesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3390",
+   "title": "Dünya Uygarlıkları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB2030",
+   "title": "Bilim Felsefesi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB4100",
+   "title": "Toplumsal Yapılar ve Tarihsel Dönüşümler",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ILT1621",
+   "title": "Grafik Tasarım Araçları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBP2082",
+   "title": "Şehir Sosyolojisi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SYP2192",
+   "title": "Kültür Yönetimi ve Etkenleri 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SYP3241",
+   "title": "Halkla İlişkiler (STF)",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MIM1422",
+   "title": "Sanat ve Mimarlık Tarihine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MIM2421",
+   "title": "Mimarlık Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MIM1412",
+   "title": "Uygarlık tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "HRT2941",
+   "title": "Haritacılık Bilim Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB2020",
+   "title": "Bilim Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "INS2462",
+   "title": "Trafik Güvenliği",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB4011",
+   "title": "Almanca Dil Becerilerine Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB4021",
+   "title": "Almanca Dil Becerileri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAK2100",
+   "title": "Makine Teknolojisi Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3250",
+   "title": "Psikolojiye Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB3360",
+   "title": "Sanat Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MTP4760",
+   "title": "16.yüzyıldan Günümüze İstanbulda Dans",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GIM4101",
+   "title": "Mühendislikte İnovasyon ve Girişimcilik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB4011",
+   "title": "Etkili İletişim Ve Hazırlıksız Sunum Becerileri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB4031",
+   "title": "Güzel Konuşma ve Diksiyon",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB4041",
+   "title": "Türk Öykü ve Romanı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB1680",
+   "title": "Çok Sesli Müziğe Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB4051",
+   "title": "Akademik Türkçe",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "DNS1220",
+   "title": "Beden Farkındalığı ve Nefes Teknikleri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "DNS1240",
+   "title": "Yoga ve Anatomi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GIM4151",
+   "title": "İnovasyon ve Girişimcilik",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ITB4040",
+   "title": "Gönüllülük Çalışmaları",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TDB4061",
+   "title": "Yeditepe İstanbul",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ISL1150",
+   "title": "Kariyer Planlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KIM1052",
+   "title": "Hayatın İçinde Kimya",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CEV3333",
+   "title": "Patent ve Ticarileşme",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BED1013",
+   "title": "Pilates Temel Eğitimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1016",
+   "title": "Temel Arapça 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1004",
+   "title": "Temel İspanyolca 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MKT2201",
+   "title": "Kişisel Farkındalık ve Gelişim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "GRA2024",
+   "title": "Sanal Evrene Giriş (Metaverse)",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EUT2022",
+   "title": "NFT'ye Giriş",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1001",
+   "title": "Temel Fransızca 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1003",
+   "title": "Temel İspanyolca 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1007",
+   "title": "Temel İtalyanca 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1009",
+   "title": "Temel Yunanca 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1011",
+   "title": "Temel Çince 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1013",
+   "title": "Temel Japonca 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBO1180",
+   "title": "Türk Kültür Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1015",
+   "title": "Temel Arapça 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1017",
+   "title": "Temel Farsça 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "OKL2350",
+   "title": "Beslenme ve Sağlık",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1019",
+   "title": "Temel Rusça 1",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "RPD2000",
+   "title": "Bağımlılık ve Bağımlılıkla Mücadele",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBP2020",
+   "title": "Deprem ve Planlama",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBO1120",
+   "title": "Türk Kültür Coğrafyası",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "INS4910",
+   "title": "Afet Bilgisi ve Farkındalığı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TRO2730",
+   "title": "Medya Okuryazarlığı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1010",
+   "title": "Temel Yunanca 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CEV3334",
+   "title": "Çevre ve İnsan",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BTO1910",
+   "title": "Eğitim Teknolojilerinde Güncel Uygulamalar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAT4279",
+   "title": "Yükseköğretimde Temel Hak Ve Sorumluluklar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "FBO2260",
+   "title": "Sürdürülebilirlik ve Eğitim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1002",
+   "title": "Temel Fransızca 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "IMO2150",
+   "title": "Lineer Cebirde Kavramlar ve İspatlar",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "ING2350",
+   "title": "İngilizce Akademik Yazma ve Sunum Becerileri",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "15:00",
+       "end": "17:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MDB1008",
+   "title": "Temel İtalyanca 2",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SNF2210",
+   "title": "Gençlik ve Eğitim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "09:00",
+       "end": "11:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBO1190",
+   "title": "Masal ve Hikaye Anlatıcılığı",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBO1230",
+   "title": "Çocuklarla Felsefe",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "MON",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SBO1240",
+   "title": "Çevresel Vatandaşlık ve Eğitim",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "10:00",
+       "end": "12:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "BLM4595",
+   "title": "İnsan Merkezli Yapay Zeka",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "WED",
+       "start": "14:00",
+       "end": "16:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TRO2281",
+   "title": "Türk Dili Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "THU",
+       "start": "11:00",
+       "end": "13:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EGT1022",
+   "title": "Sosyal Antropoloji",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EGT4041",
+   "title": "Eğitim Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "FRI",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EGT2031",
+   "title": "İnsan Kaynakları Yönetimi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "12:00",
+       "end": "14:50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MTM3611",
+   "title": "Matematik Tarihi",
+   "credits": 3,
+   "is_elective": true,
+   "category": "Üniversite Sosyal Seçmeli",
+   "sections": [
+    {
+     "section": "01",
+     "seats": 50,
+     "meetings": [
+      {
+       "day": "TUE",
+       "start": "13:00",
+       "end": "15:50"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -37,8 +37,16 @@ def record_failed_upload(db: Session, user: models.User, filename: str, fmt: str
         db.rollback()
 
 
-def store_curriculum(db: Session, user: models.User, filename: str, fmt: str, data: dict):
-    """Save a validated curriculum and supersede the previous one in a single transaction."""
+def store_curriculum(
+    db: Session,
+    user: models.User,
+    filename: str,
+    fmt: str,
+    data: dict,
+    catalog: models.CatalogCurriculum | None = None,
+):
+    """Save a validated curriculum and supersede the previous one in a single transaction.
+    With `catalog`, the copy is linked to that department curriculum and its current version."""
     try:
         for old in db.query(models.CurriculumUpload).filter_by(owner_id=user.id, status="active"):
             old.status = "superseded"
@@ -76,6 +84,11 @@ def store_curriculum(db: Session, user: models.User, filename: str, fmt: str, da
                     existing[cc["code"]].grade = cc["grade"]
                 else:
                     user.completed_courses.append(models.CompletedCourse(course_code=cc["code"], grade=cc["grade"]))
+        if catalog is not None:
+            db.flush()  # gives the upload its id
+            db.add(
+                models.CatalogSelection(upload_id=upload.id, catalog_id=catalog.id, catalog_version=catalog.updated_at)
+            )
         db.commit()
         db.refresh(upload)
         return upload

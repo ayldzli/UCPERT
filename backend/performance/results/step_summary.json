@@ -1,37 +1,37 @@
 [
   {
     "users": 10,
-    "p50_ms": 17.5,
-    "p95_ms_worst_window": 26.0,
-    "p95_ms_median_window": 25.0,
-    "total_rps": 9.8
+    "p50_ms": 11.0,
+    "p95_ms_worst_window": 27.0,
+    "p95_ms_median_window": 22.0,
+    "total_rps": 10.1
   },
   {
     "users": 25,
-    "p50_ms": 18.0,
-    "p95_ms_worst_window": 31.0,
-    "p95_ms_median_window": 29.0,
-    "total_rps": 24.9
+    "p50_ms": 14.0,
+    "p95_ms_worst_window": 30.0,
+    "p95_ms_median_window": 25.0,
+    "total_rps": 25.0
   },
   {
     "users": 50,
-    "p50_ms": 20.0,
-    "p95_ms_worst_window": 56.0,
-    "p95_ms_median_window": 39.0,
-    "total_rps": 48.8
+    "p50_ms": 14.0,
+    "p95_ms_worst_window": 37.0,
+    "p95_ms_median_window": 30.5,
+    "total_rps": 49.2
   },
   {
     "users": 75,
-    "p50_ms": 25.0,
-    "p95_ms_worst_window": 65.0,
-    "p95_ms_median_window": 59.0,
-    "total_rps": 73.4
+    "p50_ms": 19.0,
+    "p95_ms_worst_window": 70.0,
+    "p95_ms_median_window": 50.5,
+    "total_rps": 72.8
   },
   {
     "users": 100,
-    "p50_ms": 33.5,
-    "p95_ms_worst_window": 99.0,
-    "p95_ms_median_window": 90.0,
-    "total_rps": 96.0
+    "p50_ms": 22.5,
+    "p95_ms_worst_window": 97.0,
+    "p95_ms_median_window": 72.0,
+    "total_rps": 97.9
   }
 ]

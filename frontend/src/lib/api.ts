@@ -82,6 +82,9 @@ interface RequestOptions {
   silentUnauthorized?: boolean;
 }
 
+/** A request that gets no answer in this time fails instead of spinning forever. */
+export const REQUEST_TIMEOUT_MS = 20000;
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", json, formData, silentUnauthorized = false } = options;
   const headers: Record<string, string> = {};
@@ -98,8 +101,16 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}${path}`, { method, headers, body });
-  } catch {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "TimeoutError") {
+      throw new ApiError(0, { error: "The server took too long to answer. Please try again." });
+    }
     throw new ApiError(0, { error: "Cannot reach the server. Is the backend running?" });
   }
 

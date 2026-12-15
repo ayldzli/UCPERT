@@ -121,7 +121,23 @@ def create_app(create_tables: bool = True) -> FastAPI:
 
     @app.get("/health", tags=["meta"])
     def health():
+        """Liveness: the process answers (no database call)."""
         return {"status": "ok"}
+
+    @app.get("/health/ready", tags=["meta"])
+    def ready():
+        """Readiness (beyond the SRS): the API can reach its database. For Docker, hosting and monitoring."""
+        from sqlalchemy import text
+
+        from app.database import engine as db_engine
+
+        try:
+            with db_engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+        except Exception as exc:  # any failure means "not ready" – details only in the log
+            log.warning("Readiness check failed: %r", exc)
+            return JSONResponse(status_code=503, content={"status": "not ready", "database": "unreachable"})
+        return {"status": "ready", "database": "ok"}
 
     for r in (
         auth.router,

@@ -55,6 +55,17 @@ the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curri
 The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
 `uv run python scripts/make_excel_template.py`; a unit test fails if the two templates drift apart.
 
+## Plans and password (beyond the SRS)
+`PATCH /plans/{id}` renames a plan, `DELETE /plans/{id}` deletes it with its courses and share links.
+`POST /auth/password` changes the password after checking the current one and logs out every other session
+(wrong current passwords count towards the login rate limit). `GET /health/ready` also checks the database
+(503 when it is unreachable) – use it for Docker or monitoring; `/health` only says the process is up.
+
+## Calendar export (beyond the SRS)
+`GET /plans/{id}/calendar.ics?start=2026-09-21&weeks=14` returns the plan as an `.ics` file: one weekly repeating
+event per class meeting in Europe/Istanbul time, stable event ids (importing again updates instead of duplicating),
+conflict warnings in the event description. Tested by parsing the output with the `icalendar` library (dev only).
+
 ## Account deletion
 `DELETE /auth/me` with `{"password": "..."}` deletes the logged-in account and everything it owns (curricula,
 plans, share links, sessions) in one transaction. Wrong passwords answer 403 and count towards the login rate limit.

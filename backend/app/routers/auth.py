@@ -81,6 +81,36 @@ def me(user=Depends(current_user)):
     return user_out(user)
 
 
+class ChangePasswordIn(InputModel):
+    current_password: str = Field(max_length=256)
+    new_password: str = Field(max_length=256)
+
+
+@router.post("/password")
+def change_password(
+    body: ChangePasswordIn,
+    request: Request,
+    token: str = Depends(bearer_token),
+    user=Depends(current_user),
+    auth: AuthService = Depends(get_auth_service),
+):
+    """Change the password (beyond the SRS). Ends all *other* sessions; this one stays logged in.
+    Wrong current passwords count towards the login rate limit."""
+    key = login_key(request.client.host if request.client else None, user.email)
+    if login_limiter.is_blocked(key):
+        log.warning("Password change blocked (rate limit) user=%s", user.id)
+        raise TooManyRequests("Too many wrong passwords. Try again in a minute.", login_limiter.retry_after(key))
+    try:
+        ended = auth.change_password(user, body.current_password, body.new_password, token)
+    except Forbidden:
+        login_limiter.hit(key)
+        log.warning("Password change refused (wrong current password) user=%s", user.id)
+        raise
+    login_limiter.reset(key)
+    log.info("Password changed user=%s other_sessions_ended=%s", user.id, ended)
+    return {"message": "Password changed.", "other_sessions_ended": ended}
+
+
 class DeleteAccountIn(InputModel):
     password: str = Field(max_length=256)
 

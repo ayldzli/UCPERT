@@ -100,6 +100,35 @@ def create_plan(db: Session, user: models.User, semester: str) -> models.DraftPl
     return plan
 
 
+def rename_plan(db: Session, user: models.User, plan_id: int, semester: str) -> models.DraftPlan:
+    """Change a plan's semester name (beyond the SRS). Sharing and status are kept."""
+    if not semester or not semester.strip():
+        raise ValidationFailed(
+            "Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}]
+        )
+    plan = get_plan(db, plan_id, user)
+    plan.semester = semester.strip()
+    try:
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise ServiceUnavailable("Could not rename the plan. Please try again.") from exc
+    return plan
+
+
+def delete_plan(db: Session, user: models.User, plan_id: int) -> None:
+    """Delete a plan with its planned sections and share links (beyond the SRS). Cannot be undone."""
+    plan = get_plan(db, plan_id, user)
+    try:
+        # Share links first: done explicitly so it also works on SQLite, where foreign keys are off.
+        db.query(models.SharePermission).filter_by(plan_id=plan.id).delete(synchronize_session=False)
+        db.delete(plan)  # cascades to the planned sections
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise ServiceUnavailable("Could not delete the plan. Nothing was changed.") from exc
+
+
 def add_section(db: Session, user: models.User, plan_id: int, section_id: int, force: bool = False):
     plan = get_plan(db, plan_id, user)
     section = cat.get_section(db, user.id, section_id)

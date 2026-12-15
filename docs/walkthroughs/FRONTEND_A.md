@@ -200,12 +200,11 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
      ```yaml
      name: frontend-tests
      on:
-       pull_request:
-         paths: ["frontend/**", ".github/workflows/frontend-tests.yml"]
+       pull_request:          # no "paths" filter – see the note below
        push:
          branches: [main, dev]
      jobs:
-       test:
+       frontend:              # not "test": that name is already the backend check
          runs-on: ubuntu-latest
          defaults: { run: { working-directory: frontend } }
          steps:
@@ -220,8 +219,10 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
            - run: npm run build
      ```
      (Playwright runs locally only this week – it needs the backend.)
+     **Why no `paths` filter:** once this check is *required* by branch protection, a check that never starts
+     (because a PR only touches `backend/` or `docs/`) would block that PR forever.
   2. Push, open PR → `dev`, request review from Frontend B **and** Backend.
-  3. Merge, then ask Backend to add `test (frontend-tests)` as a required check (Backend Step 5).
+  3. Merge, then ask Backend to add **`frontend`** as a second required check on `dev` and `main` (Backend Step 5).
   4. Message Frontend B: "setup merged – start Frontend B Step 9".
 - **Done when:** PR merged with all CI steps green and Frontend B told.
 

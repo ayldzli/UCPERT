@@ -2,8 +2,9 @@ name: backend-tests
 on:
   push:
     branches: [main, dev]
+  # Runs on every PR (no path filter): branch protection requires this "test" check,
+  # and a check that never starts would block frontend- or docs-only PRs forever.
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
 jobs:
   test:
     runs-on: ubuntu-latest

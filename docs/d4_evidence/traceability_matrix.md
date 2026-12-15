@@ -26,7 +26,7 @@ Status: **Pass** = automated tests pass · **Pass (evidence)** = checked by tool
 | **FR-16** | Check prerequisite rules when academic data is available | US-14 | TC-24 | 4 · `test_all_prerequisites_met`, `test_best_grades_keeps_highest_attempt`, `test_meets_grade_scale` … | – | Pass |
 | **FR-17** | Warn when data indicates an unmet prerequisite | US-14 | TC-24 | 4 · `test_prerequisite_warnings`, `test_reports_course_not_taken`, `test_reports_grade_below_minimum_with_actual_grade` … | – | Pass |
 | **FR-18** | Basic rule-based elective suggestions | US-15 | TC-25, TC-26 | 13 · `test_course_already_in_plan_is_not_suggested`, `test_course_without_published_times_is_still_suggested_with_note`, `test_excludes_completed_unmet_prereq_clashing_and_full_courses` … | – | Pass |
-| **NFR-PER-01** | Conflict queries < 200 ms | – | TC-30 | 1 · `test_detection_is_fast_for_a_full_week` | Locust: p95 56 ms at 50 users, 99 ms at 100 (report 4.3/5.2) | Pass |
+| **NFR-PER-01** | Conflict queries < 200 ms | – | TC-30 | 1 · `test_detection_is_fast_for_a_full_week` | Locust on a laptop: p95 79 ms at 50 users, 150 ms at 75; over target at 100 users – BUG-27 open (report 4.3) | Pass |
 | **NFR-PER-02** | Schedule generation/checking < 2 minutes | – | TC-30 | – | Covered by NFR-PER-01 (milliseconds) | Pass (evidence) |
 | **NFR-PER-03** | Performance tests record dataset and environment | – | TC-30 | – | seed_perf_data.py (60 students) + environment in report 4.3 | Pass (evidence) |
 | **NFR-SEC-01** | Authentication before personal planning data | – | TC-07 | 4 · `test_protected_endpoint_without_token_returns_401`, `test_upload_requires_login`, `test_list_plans_requires_login` … | – | Pass |

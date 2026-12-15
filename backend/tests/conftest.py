@@ -24,6 +24,16 @@ FIXTURES = Path(__file__).parent / "fixtures"
 TEST_DB_URL = os.getenv("TEST_DATABASE_URL", "sqlite://")
 
 
+@pytest.fixture(autouse=True)
+def _reset_login_limiter():
+    """Each test starts with no recorded failed logins."""
+    from app.services.rate_limiter import login_limiter
+
+    login_limiter.clear()
+    yield
+    login_limiter.clear()
+
+
 @pytest.fixture
 def sample_curriculum() -> dict:
     return json.loads((FIXTURES / "sample_curriculum.json").read_text())

@@ -3,10 +3,11 @@ class ServiceError(Exception):
 
     status_code = 400
 
-    def __init__(self, message: str, details=None):
+    def __init__(self, message: str, details=None, headers: dict[str, str] | None = None):
         super().__init__(message)
         self.message = message
         self.details = details
+        self.headers = headers
 
 
 class ValidationFailed(ServiceError):
@@ -31,6 +32,14 @@ class Unauthorized(ServiceError):
 
 class Forbidden(ServiceError):
     status_code = 403
+
+
+class TooManyRequests(ServiceError):
+    status_code = 429
+
+    def __init__(self, message: str, retry_after: int):
+        super().__init__(message, headers={"Retry-After": str(retry_after)})
+        self.retry_after = retry_after
 
 
 class ServiceUnavailable(ServiceError):

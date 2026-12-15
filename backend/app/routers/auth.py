@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 
 from app.deps import bearer_token, current_user, get_auth_service
 from app.services.auth_service import AuthService
+from app.services.errors import TooManyRequests, Unauthorized
+from app.services.rate_limiter import login_key, login_limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -38,8 +40,18 @@ def register(body: RegisterIn, auth: AuthService = Depends(get_auth_service)):
 
 
 @router.post("/login")
-def login(body: LoginIn, auth: AuthService = Depends(get_auth_service)):
-    return {"access_token": auth.login(body.email, body.password), "token_type": "bearer"}
+def login(body: LoginIn, request: Request, auth: AuthService = Depends(get_auth_service)):
+    key = login_key(request.client.host if request.client else None, body.email)
+    if login_limiter.is_blocked(key):
+        # Refused before the (deliberately slow) password check runs.
+        raise TooManyRequests("Too many failed login attempts. Try again in a minute.", login_limiter.retry_after(key))
+    try:
+        token = auth.login(body.email, body.password)
+    except Unauthorized:
+        login_limiter.hit(key)
+        raise
+    login_limiter.reset(key)
+    return {"access_token": token, "token_type": "bearer"}
 
 
 @router.post("/logout", status_code=204)

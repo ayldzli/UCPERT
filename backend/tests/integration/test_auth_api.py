@@ -57,3 +57,44 @@ def test_logout_ends_session(api, client):
     assert client.post("/auth/logout", headers=headers).status_code == 204
     # US-03: after logout a protected page requires login again
     assert client.get("/auth/me", headers=headers).status_code == 401
+
+
+# ---------- login rate limiting (Backend Step 12) ----------
+
+
+def test_sixth_failed_login_within_a_minute_returns_429(api):
+    # Arrange
+    api.register()
+    # Act – five wrong passwords are ordinary 401s
+    statuses = [api.login(password="Wrong-pass-1").status_code for _ in range(5)]
+    blocked = api.login(password="Wrong-pass-1")
+    # Assert
+    assert statuses == [401] * 5
+    assert blocked.status_code == 429
+    assert blocked.json() == {"error": "Too many failed login attempts. Try again in a minute."}
+    assert 1 <= int(blocked.headers["Retry-After"]) <= 60
+
+
+def test_correct_password_is_also_refused_while_blocked(api):
+    api.register()
+    for _ in range(5):
+        api.login(password="Wrong-pass-1")
+    assert api.login().status_code == 429  # no guessing "around" the block
+
+
+def test_successful_login_resets_the_counter(api):
+    api.register()
+    for _ in range(4):
+        api.login(password="Wrong-pass-1")
+    assert api.login().status_code == 200
+    assert [api.login(password="Wrong-pass-1").status_code for _ in range(4)] == [401] * 4
+
+
+def test_block_is_per_account_not_per_network(api):
+    # Two students on the same campus IP: one being blocked must not block the other
+    api.register()
+    api.register(email="mert@std.yildiz.edu.tr")
+    for _ in range(5):
+        api.login(password="Wrong-pass-1")
+    assert api.login().status_code == 429
+    assert api.login(email="mert@std.yildiz.edu.tr").status_code == 200

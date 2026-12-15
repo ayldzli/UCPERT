@@ -159,28 +159,29 @@ on local branch `feature/backend-d4-tests`.
   3. Existing API tests must pass unchanged (behaviour must not change).
 - **Done when:** ≥5 new unit tests, all API tests unchanged and green. You now have **7** unit-tested components.
 
-### Step 12 · Rate-limit the login endpoint (SDD Fig. 1 gap, helps BUG-10)
+### Step 12 · Rate-limit failed logins (SDD Fig. 1 gap)
 - **Branch:** `feature/backend-rate-limit`
 - **Do:**
-  1. Write `app/services/rate_limiter.py`: an in-memory sliding-window limiter (no new library):
-     `RateLimiter(max_attempts=5, window_seconds=60)`, method `hit(key) -> bool`, using a `dict[str, deque[float]]`
-     and `time.monotonic()`; make the clock injectable for tests.
-  2. Apply it to `POST /auth/login` only, keyed by client IP (`request.client.host`). When over the limit raise a
-     new `TooManyRequests(ServiceError)` with `status_code = 429` and message
-     `"Too many login attempts. Try again in a minute."`; add header `Retry-After: 60`.
-  3. Settings in `app/config.py`: `LOGIN_RATE_LIMIT` (default 5), `LOGIN_RATE_WINDOW` (60). In `tests/conftest.py`
-     reset the limiter between tests so existing tests are not affected.
-  4. Tests: unit (5 hits allowed, 6th blocked, allowed again after window using a fake clock);
-     API (6 rapid wrong logins → last one 429 with the error shape).
-  5. Note in `backend/README.md`: the limiter is per worker process; a shared store (e.g. Redis) would be needed for
-     multiple servers – acceptable for this release.
-  6. Update API_CONTRACT.md: add 429 to `/auth/login`.
-- **Done when:** tests pass; the load-test login spike (BUG-10) is re-checked in Step 20.
+  1. `app/services/rate_limiter.py`: in-memory sliding-window limiter (no new library),
+     `RateLimiter(max_attempts=5, window_seconds=60, clock=time.monotonic)` with `is_blocked`, `hit`, `retry_after`,
+     `reset`, `clear`; injectable clock for tests; old keys are forgotten so memory stays bounded.
+  2. Key = **client IP + email** and only **failed** logins count. Per-IP-only would lock out a whole lab or campus
+     sharing one public IP. A successful login resets the counter.
+  3. `POST /auth/login`: if blocked → `TooManyRequests` (**429**, `Retry-After` header,
+     `"Too many failed login attempts. Try again in a minute."`) **before** the slow password check runs.
+  4. Settings `LOGIN_RATE_LIMIT` (5) and `LOGIN_RATE_WINDOW` (60 s) in `app/config.py`; an autouse fixture in
+     `tests/conftest.py` clears the limiter between tests.
+  5. Tests: 7 unit (fake clock: limit, window expiry, retry-after countdown, independent keys, reset, memory, key format)
+     and 4 API (6th failure → 429; correct password also refused while blocked; success resets; another student on the
+     same network is not blocked).
+  6. `backend/README.md` (per-process limitation) and API_CONTRACT.md (429 on `/auth/login`) updated.
+- **Done when:** tests pass on SQLite and PostgreSQL; PR merged.
 
 ### Step 13 · Record SDD deviations
 - **Branch:** any open backend branch
 - **Do:** create `docs/d4_evidence/sdd_conformance.md` with one table row per SDD element and its status. Start with
-  the Step-1 results: gateway (CORS ✅, rate limit ✅ after Step 12, HTTPS/proxy = deployment), services ✅,
+  the Step-1 results: gateway (CORS ✅, rate limiting ✅ after Step 12 – failed logins per IP + email, in memory per
+  worker process; HTTPS/proxy = deployment), services ✅,
   Sharing Service ✅ after Step 11, **upload buffer = deliberate deviation** (file validated in memory, only valid data
   stored; satisfies AD-1 "keep existing data"), CI/linting ✅ after Step 9.
 - **Done when:** the file exists; Step 18 extends it.
@@ -261,7 +262,7 @@ on local branch `feature/backend-d4-tests`.
   1. `createdb -U postgres ucpert_perf`;
      `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_perf uv run python performance/seed_perf_data.py 60`
   2. Start the API with the same `DATABASE_URL`: `uv run uvicorn app.main:app --port 8000 --workers 2`
-     **Set `LOGIN_RATE_LIMIT=1000` for the load test** (60 users log in from one IP).
+     (No rate-limit change needed: only *failed* logins are limited, and the seeded users log in correctly.)
   3. Second terminal: `uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html`
   4. `uv run python performance/plot_results.py performance/results/ucpert_stats_history.csv`
   5. Write down your machine (CPU, RAM, OS) – it goes into section 4.3.

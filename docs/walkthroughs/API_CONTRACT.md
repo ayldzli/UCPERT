@@ -32,6 +32,7 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 | 403 | Logged in but not allowed (other student's plan, wrong role) | Show error, don't retry |
 | 404 | Not found (no curriculum uploaded yet, unknown section, …) | Show error; for "No curriculum uploaded yet" link to `/upload` |
 | 409 | Business rule conflict (duplicate, overlapping section, email taken) | Show error; for overlap open the conflict dialog |
+| 429 | Too many failed logins | Show error; retry after the `Retry-After` header's seconds |
 | 415 | Unsupported upload type | Show error |
 | 503 | Database problem | Show "try again" |
 
@@ -64,6 +65,10 @@ Errors: **400** (field list, e.g. below), **409** `"An account with this email a
 { "access_token": "RRgnc3ny9NRLEPYPBuxQ9HVnUKTMis4JaiUsM9OniLg", "token_type": "bearer" }
 ```
 Errors: **401** `{ "error": "Incorrect email or password." }` (same message for unknown email).
+**429** after 5 failed attempts for the same email from the same IP within 60 s:
+`{ "error": "Too many failed login attempts. Try again in a minute." }` with a `Retry-After: <seconds>` header.
+While blocked, even the correct password gets 429; a successful login resets the count. Show the message and
+disable the Log in button for `Retry-After` seconds.
 Tokens expire after 12 hours.
 
 ### `GET /auth/me` → 200

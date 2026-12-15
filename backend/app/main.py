@@ -27,7 +27,9 @@ def create_app(create_tables: bool = True) -> FastAPI:
         body = {"error": exc.message}
         if exc.details is not None:
             body["details"] = exc.details
-        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        headers = dict(exc.headers or {})
+        if exc.status_code == 401:
+            headers["WWW-Authenticate"] = "Bearer"
         return JSONResponse(status_code=exc.status_code, content=body, headers=headers)
 
     @app.exception_handler(RequestValidationError)

@@ -1,7 +1,6 @@
-import contextlib
 import logging
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import Field
 from sqlalchemy.orm import Session
 
@@ -114,11 +113,12 @@ RESET_SENT = "If an account exists for this email address, we sent a link to res
 
 
 @router.post("/password-reset/request", status_code=202)
-def request_password_reset(body: ResetRequestIn, db: Session = Depends(get_db)):
-    """Always the same answer, so it cannot tell anyone whether an account exists."""
-    # A mail failure is logged in the mailer; the answer must not differ for existing accounts.
-    with contextlib.suppress(MailError):
-        recovery.request_reset(db, body.email)
+def request_password_reset(body: ResetRequestIn, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Always the same answer, as fast for unknown emails as for real accounts: the email is sent after the
+    response (a mail failure is only logged), so neither the text nor the timing tells whether an account exists."""
+    deliver = recovery.request_reset(db, body.email)
+    if deliver is not None:
+        background.add_task(deliver)
     return {"message": RESET_SENT}
 
 

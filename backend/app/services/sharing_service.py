@@ -17,6 +17,16 @@ from app.services.errors import Forbidden, NotFound, ServiceUnavailable, Validat
 log = logging.getLogger("ucpert.sharing")
 
 
+def release_shared_status(db: Session, plan: models.DraftPlan) -> None:
+    """SM-1: a "Shared" plan that no advisor can open any more (last link revoked, advisor account deleted) goes
+    back to its draft status. A "Reviewed" plan keeps its status and comment."""
+    if plan.status != "shared":
+        return
+    still_shared = db.query(models.SharePermission.id).filter_by(plan_id=plan.id, is_revoked=False).first() is not None
+    if not still_shared:
+        ps.refresh_status(plan)
+
+
 class SharingService:
     def __init__(self, db: Session):
         self.db = db
@@ -36,18 +46,34 @@ class SharingService:
         advisor = self.db.query(models.User).filter_by(email=email, role="advisor").first()
         if advisor is None:
             raise NotFound("No academic advisor account uses that email.")
-        perm = models.SharePermission(share_token=security.new_token(), plan_id=plan.id, advisor_id=advisor.id)
-        self.db.add(perm)
-        plan.status = "shared"
+        # Already shared with this advisor: reuse that link, so the advisor's inbox never shows the plan twice.
+        perm = (
+            self.db.query(models.SharePermission)
+            .filter_by(plan_id=plan.id, advisor_id=advisor.id, is_revoked=False)
+            .order_by(models.SharePermission.id)
+            .first()
+        )
+        already = perm is not None
+        if perm is None:
+            perm = models.SharePermission(share_token=security.new_token(), plan_id=plan.id, advisor_id=advisor.id)
+            self.db.add(perm)
+        plan.status = "shared"  # also when re-sharing after an edit: the advisor is asked to look again
         self._commit("The plan could not be shared. Please try again.")
-        log.info("Plan shared plan=%s student=%s advisor=%s", plan.id, plan.owner_id, advisor.id)
-        return {"share_token": perm.share_token, "advisor": advisor.email, "status": plan.status}
+        log.info("Plan shared plan=%s student=%s advisor=%s again=%s", plan.id, plan.owner_id, advisor.id, already)
+        return {
+            "share_token": perm.share_token,
+            "advisor": advisor.email,
+            "status": plan.status,
+            "already_shared": already,
+        }
 
     def revoke(self, plan: models.DraftPlan, token: str) -> None:
         perm = self.db.query(models.SharePermission).filter_by(share_token=token, plan_id=plan.id).first()
         if perm is None:
             raise NotFound("Share link not found.")
         perm.is_revoked = True
+        self.db.flush()
+        release_shared_status(self.db, plan)
         self._commit("The share link could not be revoked. Please try again.")
         log.info("Share revoked plan=%s advisor=%s", plan.id, perm.advisor_id)
 

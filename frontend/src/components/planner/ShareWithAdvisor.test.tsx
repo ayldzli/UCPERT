@@ -49,6 +49,22 @@ describe("ShareWithAdvisor", () => {
     expect(onShared).toHaveBeenCalledOnce();
   });
 
+  it("says when the plan was already shared with that advisor", async () => {
+    vi.mocked(api.listShares).mockResolvedValue([LINK]);
+    vi.mocked(api.sharePlan).mockResolvedValue({
+      share_token: "tok-1",
+      advisor: "hoca@yildiz.edu.tr",
+      status: "shared",
+      already_shared: true,
+    });
+    const user = userEvent.setup();
+    render(<ShareWithAdvisor planId={4} />);
+    await user.type(await screen.findByLabelText("Advisor’s email"), "hoca@yildiz.edu.tr");
+    await user.click(screen.getByRole("button", { name: "Share plan" }));
+    expect(await screen.findByText("Already shared with hoca@yildiz.edu.tr")).toBeInTheDocument();
+    expect(screen.getByText(/still in their advisor inbox/)).toBeInTheDocument();
+  });
+
   it("stops sharing with one advisor", async () => {
     vi.mocked(api.listShares).mockResolvedValue([LINK]);
     vi.mocked(api.revokeShare).mockResolvedValue(undefined);

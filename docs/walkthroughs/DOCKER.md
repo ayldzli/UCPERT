@@ -81,6 +81,12 @@ The frontend is not in Docker – run it with `npm run dev` as usual; it talks t
   ```powershell
   docker compose exec -it backend uv run --no-sync python scripts/create_admin.py admin@yildiz.edu.tr "UCPERT Admin"
   ```
+  Emails (forgot password, email verification) are written as `.eml` files inside the container. To read them,
+  copy the folder out and open the newest file:
+  ```powershell
+  docker compose cp backend:/app/outbox ./backend/outbox
+  ```
+  (`backend/outbox/` is git-ignored – it holds live one-time links, never share it.)
 - **Done when:** logging in as student000 in `/docs` (Authorize) and calling `GET /plans/1` shows the timetable.
 
 ### Step 8 · Run the tests against the Docker database

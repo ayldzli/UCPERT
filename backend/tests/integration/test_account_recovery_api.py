@@ -124,6 +124,33 @@ def test_mail_failure_does_not_change_the_reset_answer(client, student, monkeypa
     assert _request_reset(client).status_code == 202
 
 
+def test_failed_reset_email_saves_nothing_and_the_earlier_link_keeps_working(client, student, db_session, monkeypatch):
+    assert _request_reset(client).status_code == 202
+    first = _link(mailer.SENT[-1], "reset-password")
+    real_send = mailer.send
+
+    def broken(*args, **kwargs):
+        raise mailer.MailError("down")
+
+    monkeypatch.setattr(mailer, "send", broken)
+    assert _request_reset(client).status_code == 202
+    assert db_session.query(models.PasswordResetToken).count() == 1  # the failed email left no row behind
+    monkeypatch.setattr(mailer, "send", real_send)
+    r = client.post("/auth/password-reset/confirm", json={"token": first, "new_password": "Fresh-Start-2027"})
+    assert r.status_code == 200
+
+
+def test_reset_email_is_sent_after_the_answer(student, db_session):
+    """The request itself does no mail work, so existing and unknown emails answer equally fast."""
+    mailer.SENT.clear()
+    assert recovery.request_reset(db_session, "nobody@std.yildiz.edu.tr") is None
+    deliver = recovery.request_reset(db_session, EMAIL)
+    assert deliver is not None and mailer.SENT == []
+    deliver()
+    assert len(mailer.SENT) == 1
+    assert db_session.query(models.PasswordResetToken).count() == 1
+
+
 # ---------- email verification ----------
 
 
@@ -158,6 +185,28 @@ def test_resend_waits_a_minute_between_emails(api, client, db_session):
     assert client.post("/auth/verify-email/resend", headers=headers).status_code == 200
     assert len(mailer.SENT) == 1
     assert client.post("/auth/verify-email/resend").status_code == 401
+
+
+def test_failed_verification_email_does_not_block_send_again(api, client, db_session, monkeypatch):
+    api.register(email="selin@std.yildiz.edu.tr")
+    headers = _auth(api, "selin@std.yildiz.edu.tr")
+    first = _link(mailer.SENT[-1], "verify-email")
+    row = db_session.query(models.EmailVerification).one()
+    row.sent_at = utcnow() - timedelta(seconds=61)
+    db_session.commit()
+    real_send = mailer.send
+
+    def broken(*args, **kwargs):
+        raise mailer.MailError("down")
+
+    monkeypatch.setattr(mailer, "send", broken)
+    assert client.post("/auth/verify-email/resend", headers=headers).status_code == 503
+    monkeypatch.setattr(mailer, "send", real_send)
+    # Not "just sent, wait a minute": the failed email was not recorded …
+    assert client.post("/auth/verify-email/resend", headers=headers).status_code == 200
+    # … and a link from before a failure is replaced only by an email that really went out.
+    assert client.post("/auth/verify-email", json={"token": first}).status_code == 400
+    assert client.post("/auth/verify-email", json={"token": _link(mailer.SENT[-1], "verify-email")}).status_code == 200
 
 
 def test_password_reset_also_confirms_the_email(api, client):

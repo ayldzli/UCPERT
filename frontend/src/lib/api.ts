@@ -8,6 +8,7 @@ import type {
   CourseList,
   ElectiveResponse,
   ElectivesParams,
+  GraduationProgress,
   LoginResponse,
   OverlapDetails,
   Plan,
@@ -218,6 +219,11 @@ export function activeCurriculum(): Promise<ActiveCurriculum> {
 }
 
 // ---- courses --------------------------------------------------------------------------------
+
+/** Graduation progress; with a plan id its courses count as planned. */
+export function graduationProgress(planId?: number): Promise<GraduationProgress> {
+  return request<GraduationProgress>(`/curriculum/progress${planId ? `?plan_id=${planId}` : ""}`);
+}
 
 export function searchCourses(params: SearchCoursesParams = {}): Promise<CourseList> {
   const query = new URLSearchParams();

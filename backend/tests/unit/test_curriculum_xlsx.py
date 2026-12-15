@@ -152,6 +152,7 @@ def test_excel_template_gives_the_same_curriculum_as_the_json_template():
     # Act
     _, from_json = parse_and_validate("curriculum_template.json", "application/json", json_bytes)
     _, from_xlsx = parse_and_validate("curriculum_template.xlsx", XLSX, xlsx_bytes)
+    from_json.pop("graduation")  # JSON only: an Excel file has no place for graduation requirements
     # Assert – identical courses, sections, meetings, prerequisites and completed courses
     assert from_xlsx == from_json, "docs/curriculum_template.xlsx is out of date: run scripts/make_excel_template.py"
     assert json.loads(json_bytes)["program"] == from_xlsx["program"]

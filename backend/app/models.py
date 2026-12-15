@@ -60,6 +60,18 @@ class CurriculumUpload(Base):
     created_at = Column(DateTime, default=utcnow)
 
     courses = relationship("Course", back_populates="upload", cascade="all, delete-orphan")
+    graduation = relationship("CurriculumGraduation", uselist=False, cascade="all, delete-orphan")
+
+
+class CurriculumGraduation(Base):
+    """Optional graduation requirements of an upload (beyond the SRS). A table of its own: no migration needed."""
+
+    __tablename__ = "curriculum_graduation"
+
+    upload_id = Column(Integer, ForeignKey("curriculum_uploads.id", ondelete="CASCADE"), primary_key=True)
+    required_codes = Column(Text)  # JSON list, or NULL = the upload's non-elective courses
+    elective_credits = Column(Integer)
+    total_credits = Column(Integer)
 
 
 class Course(Base):

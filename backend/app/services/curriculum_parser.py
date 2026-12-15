@@ -493,13 +493,72 @@ def validate_curriculum(doc: dict) -> dict:
         completed[cc_code] = _best_grade(completed[cc_code], grade) if cc_code in completed else grade
 
     program = _optional_text(doc.get("program"), "program", "Program name", "program", err)
+    graduation = _graduation(doc.get("graduation"), err)
     if errors:
         raise ValidationFailed("The curriculum is missing required data.", errors)
-    return {
+    result = {
         "program": program,
         "courses": normalised,
         "completed_courses": [{"code": k, "grade": v} for k, v in completed.items()],
     }
+    if graduation:
+        result["graduation"] = graduation
+    return result
+
+
+MAX_PROGRAM_CREDITS = 400
+MAX_REQUIRED_COURSES = 300
+
+
+def _graduation(value, err) -> dict | None:
+    """Optional "graduation": {"required": [...], "elective_credits": 30, "total_credits": 240} (JSON only).
+
+    `required` items are codes ("CS101") or {"code", "title", "credits"} objects – the object form is for courses of
+    other terms that are not in this file (the whole programme). Without `required` the file's non-elective courses
+    are the required ones."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        err("graduation", 'Graduation must be an object like {"required": ["CS101"], "elective_credits": 30}.')
+        return None
+    out: dict = {}
+    for key in ("elective_credits", "total_credits"):
+        n = value.get(key)
+        if n is None:
+            continue
+        if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= MAX_PROGRAM_CREDITS:
+            err(f"graduation.{key}", f"Use a whole number from 0 to {MAX_PROGRAM_CREDITS}.")
+        else:
+            out[key] = n
+    required = value.get("required")
+    if required is not None:
+        if not isinstance(required, list) or len(required) > MAX_REQUIRED_COURSES:
+            err("graduation.required", f"Required courses must be a list of at most {MAX_REQUIRED_COURSES} codes.")
+        else:
+            items: list[dict] = []
+            for i, raw in enumerate(required):
+                item = raw if isinstance(raw, dict) else {"code": raw}
+                code = item.get("code").strip().upper().replace(" ", "") if isinstance(item.get("code"), str) else ""
+                title, credits = item.get("title"), item.get("credits")
+                if not CODE_RE.match(code):
+                    err(f"graduation.required[{i}]", "Use a course code like CS101.")
+                elif any(x["code"] == code for x in items):
+                    err(f"graduation.required[{i}]", f"{code} is listed twice.")
+                elif title is not None and (not isinstance(title, str) or not title.strip() or len(title) > 200):
+                    err(f"graduation.required[{i}].title", "Title must be text of at most 200 characters.")
+                elif credits is not None and (
+                    isinstance(credits, bool) or not isinstance(credits, int) or not 0 <= credits <= 60
+                ):
+                    err(f"graduation.required[{i}].credits", "Credits must be a whole number from 0 to 60.")
+                else:
+                    entry = {"code": code}
+                    if title is not None:
+                        entry["title"] = title.strip()
+                    if credits is not None:
+                        entry["credits"] = credits
+                    items.append(entry)
+            out["required"] = items
+    return out or None
 
 
 def _nul_fields(value, path: str = "") -> list[str]:

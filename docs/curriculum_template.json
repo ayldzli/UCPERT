@@ -1,5 +1,14 @@
 {
   "program": "Computer Engineering (B.Sc.)",
+  "graduation": {
+    "required": [
+      "CS101", "CS112", "CS201",
+      {"code": "MATH121", "title": "Calculus I", "credits": 4},
+      "MATH221", "ENG210", "CS315"
+    ],
+    "elective_credits": 9,
+    "total_credits": 34
+  },
   "completed_courses": [
     {"code": "CS101", "grade": "BB"},
     {"code": "MATH121", "grade": "CC"},

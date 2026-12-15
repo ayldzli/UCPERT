@@ -234,7 +234,8 @@ on local branch `feature/backend-d4-tests`.
 
 ### Step 17 · Develop on PostgreSQL locally
 - **Do:**
-  1. Install PostgreSQL 16 (Windows/macOS installer, or `docker run -d --name ucpert-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`).
+  1. Install PostgreSQL 19, the same version CI uses (Windows/macOS installer from postgresql.org, or `docker run -d --name ucpert-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:19`).
+     On Windows add `C:\Program Files\PostgreSQL\19\bin` to `Path` so `psql` and `createdb` work in PowerShell.
   2. `createdb -U postgres ucpert_db` and `createdb -U postgres ucpert_test` (or via pgAdmin).
   3. Put in your shell profile / a git-ignored `.env`:
      `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_db`
@@ -266,7 +267,7 @@ on local branch `feature/backend-d4-tests`.
      (No rate-limit change needed: only *failed* logins are limited, and the seeded users log in correctly.)
   3. Second terminal: `uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html`
   4. `uv run python performance/plot_results.py performance/results/ucpert_stats_history.csv`
-  5. Write down your machine (CPU, RAM, OS) – it goes into section 4.3.
+  5. Write down your machine (CPU, RAM, OS, PostgreSQL 19) – it goes into section 4.3, replacing the draft's "PostgreSQL 16" measurements (those were taken before the switch to 19).
 - **Done when:** new `response_time_vs_users.png`, `timeline.png`, `step_summary.json` exist; p95 at 50 users < 200 ms.
 
 ### Step 20 · Investigate BUG-10 (login spike)

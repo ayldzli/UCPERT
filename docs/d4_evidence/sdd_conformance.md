@@ -20,7 +20,7 @@ Test names refer to `backend/tests/` (`unit/…` or `integration/…`).
 | **Conflict Engine** – overlap check < 200 ms, alternatives | `services/conflict_engine.py` | ✅ | Pure functions; p95 56 ms at 50 users in the load test |
 | **Prerequisites & Electives** – rule checks, suggestions | `services/prerequisite_validator.py`, `services/elective_recommender.py` | ✅ | Turkish letter-grade scale; suggestions carry reasons and section ids |
 | **Sharing Service** | `services/sharing_service.py`, `routers/sharing.py` | ✅ | Moved out of the router into its own service in PR #5 |
-| **Data** – PostgreSQL (users, courses, plans) | `app/models.py`, `app/database.py` | ✅ | SQLite fallback for local development and fast tests; full suite also runs on PostgreSQL 16 in CI |
+| **Data** – PostgreSQL (users, courses, plans) | `app/models.py`, `app/database.py` | ✅ | SQLite fallback for local development and fast tests; full suite also runs on PostgreSQL 19 in CI |
 | **Data** – temporary upload buffer (JSON/PDF) | Uploaded file read **in memory**, validated, only valid data stored | ◐ | Nothing half-checked is ever written, so AD-1 "keep existing data" holds without a buffer table. Failed uploads are still recorded in `curriculum_uploads` with the error |
 | **DevOps** – GitHub repo, branch/PR flow | `main` / `dev` / `feature/*`, PRs into `dev` | ✅ | Branch protection: 1 approval + `test` check on `dev` and `main` |
 | **DevOps** – automated tests (pytest, unit + API) | `backend/tests/` | ✅ | Unit tests mock dependencies; API tests via TestClient |

@@ -58,7 +58,8 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 { "id": 1, "email": "ece@std.yildiz.edu.tr", "full_name": "Ece Yilmaz", "role": "student",
   "student_number": "21011001", "department": "Computer Engineering" }
 ```
-`role`, `student_number`, `department` are optional. Password ≥ 8 chars. Email is lower-cased.
+`role`, `student_number`, `department` are optional. Password ≥ 8 chars and not one of the most common passwords
+(`"password"`, `"12345678"`, … → `"This password is too common. Choose one that is harder to guess."`). Email is lower-cased.
 **Advisors:** `"role": "advisor"` also needs `"advisor_code"` (the department's code, server setting
 `ADVISOR_REGISTRATION_CODE`), otherwise **403** with `details[0].field == "advisor_code"`. The register page should
 offer student accounts only; demo advisors are created with `backend/scripts/create_advisor.py`.
@@ -98,7 +99,7 @@ No body. The token stops working immediately.
 ```
 Ends every **other** session (other devices are logged out); the current token keeps working.
 **403** wrong current password (`details[0].field == "current_password"`, user stays logged in) · **400** new
-password shorter than 8 characters or the same as before (`field: "new_password"`) · **429** after 5 wrong current
+password shorter than 8 characters, too common or the same as before (`field: "new_password"`) · **429** after 5 wrong current
 passwords in a minute · **401** not logged in.
 
 ### `DELETE /auth/me` → 204 – delete my account (beyond the SRS)
@@ -194,11 +195,13 @@ Newest first. Empty list if the student has no plans. `advisor_comment` is `null
 // response
 { "id": 1, "semester": "Fall 2026", "status": "empty" }
 ```
-**400** if `semester` missing or blank.
+**400** if `semester` missing or blank. **409** `"You already have a plan called Fall 2026."` (`details[0].field ==
+"semester"`) – one plan per semester name, compared case-insensitively.
 
 ### `PATCH /plans/{id}` → 200 – rename (beyond the SRS)
 Request `{ "semester": "Spring 2027" }` → `{ "id": 1, "semester": "Spring 2027", "status": "valid_draft" }`.
-Courses, status and share links stay. **400** blank or longer than 30 characters · **403** not your plan · **404**.
+Courses, status and share links stay. **400** blank or longer than 30 characters · **409** another of your plans
+already has that name · **403** not your plan · **404**.
 
 ### `DELETE /plans/{id}` → 204 – delete (beyond the SRS)
 Deletes the plan with its courses and share links (advisors lose access). Cannot be undone – ask for confirmation.

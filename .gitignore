@@ -13,3 +13,7 @@ node_modules/
 .next/
 .hypothesis/
 .schemathesis/
+
+# Load-test output changes on every run; the copies used in the report live in docs/d4_evidence/.
+backend/performance/results/*
+!backend/performance/results/.gitkeep

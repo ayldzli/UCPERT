@@ -6,7 +6,8 @@ alternative sections, prerequisite warnings and rule-based elective suggestions,
 
 ## Where things are
 - `backend/` – FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback). Run/test instructions: `backend/README.md`.
-- `frontend/` – Next.js (App Router, TypeScript, Tailwind), being built during Assignment 4.
+- `frontend/` – Next.js (App Router, TypeScript, Tailwind): login/register, upload, course catalogue, planner. The
+  advisor inbox is Frontend B's remaining work.
 - `docs/` – D1 SDP, D2 SRS, D3 SDD (`UCPERT_D*_*.pdf`), UI design `design_idea.pdf`, D4 report draft and evidence.
 - **`docs/walkthroughs/`** – the current task plan. Start with `docs/walkthroughs/README.md`.
 

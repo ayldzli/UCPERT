@@ -17,7 +17,7 @@ Test names refer to `backend/tests/` (`unit/…` or `integration/…`).
 | **Auth & Access Service** – hashing, sessions, role access | `services/auth_service.py`, `services/security.py`, `deps.py` | ✅ | PBKDF2-SHA256 with per-user salt; DB-backed session tokens revoked on logout; `current_student` / `current_advisor` role checks |
 | **Curriculum Service** – JSON/PDF parser + validator | `services/curriculum_parser.py`, `services/catalogue_service.py` | ✅ | Every error reported with its field path; Excel is added later as a feature beyond the SRS (Step 14) |
 | **Catalogue Service** – browse, search by code/name | `services/catalogue_service.py`, `routers/courses.py` | ✅ | LIKE wildcards escaped (BUG-06) |
-| **Conflict Engine** – overlap check < 200 ms, alternatives | `services/conflict_engine.py` | ✅ | Pure functions; load test on a laptop (PostgreSQL 19): p95 79 ms at 50 users, 150 ms at 75; over target at 100 users (BUG-27, open) |
+| **Conflict Engine** – overlap check < 200 ms, alternatives | `services/conflict_engine.py` | ✅ | Pure functions; load test on a laptop (PostgreSQL 19): p95 79 ms at 50 users, 150 ms at 75; the 30 s stalls at 100 users were a pool deadlock, fixed (BUG-27) |
 | **Prerequisites & Electives** – rule checks, suggestions | `services/prerequisite_validator.py`, `services/elective_recommender.py` | ✅ | Turkish letter-grade scale; suggestions carry reasons and section ids |
 | **Sharing Service** | `services/sharing_service.py`, `routers/sharing.py` | ✅ | Moved out of the router into its own service in PR #5 |
 | **Data** – PostgreSQL (users, courses, plans) | `app/models.py`, `app/database.py` | ✅ | SQLite fallback for local development and fast tests; full suite also runs on PostgreSQL 19 in CI |

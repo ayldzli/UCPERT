@@ -53,7 +53,8 @@ optional `Program | <name>` row above the header and an optional `Completed` she
 the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curriculum_parser.py`.
 
 The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
-`uv run python scripts/make_excel_template.py`; a unit test fails if the two templates drift apart.
+`uv run python scripts/make_excel_template.py` (it also copies both templates to `frontend/public/templates/`, the upload
+page's download links); a unit test fails if any copy drifts apart.
 
 ## Plans and password (beyond the SRS)
 `PATCH /plans/{id}` renames a plan, `DELETE /plans/{id}` deletes it with its courses and share links.

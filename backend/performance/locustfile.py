@@ -6,7 +6,7 @@ and try to add a clashing section (server runs the conflict engine and answers 4
 
 Run headless (from backend/, server already running on :8000):
     locust -f performance/locustfile.py --host http://localhost:8000 --headless \
-           --csv performance/results/ucpert --csv-full-history --html performance/results/report.html
+           --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html
 
 Success criteria: p95 < 200 ms for GET /plans/{id}/conflicts at 50 concurrent users, error rate < 1 %.
 """

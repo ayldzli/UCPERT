@@ -3,6 +3,7 @@
 Converts ORM rows into conflict-engine dataclasses and keeps the plan state machine up to date.
 """
 
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
@@ -88,11 +89,26 @@ def list_plans(db: Session, user: models.User) -> list[models.DraftPlan]:
     )
 
 
+def _ensure_unique_semester(db: Session, user: models.User, semester: str, except_plan_id: int | None = None):
+    """One plan per semester name (case-insensitive), so the plan picker never shows the same name twice."""
+    query = db.query(models.DraftPlan).filter(
+        models.DraftPlan.owner_id == user.id, func.lower(models.DraftPlan.semester) == semester.lower()
+    )
+    if except_plan_id is not None:
+        query = query.filter(models.DraftPlan.id != except_plan_id)
+    if query.first() is not None:
+        raise Conflict(
+            f"You already have a plan called {semester}.",
+            [{"field": "semester", "message": "Choose another name, or open the existing plan."}],
+        )
+
+
 def create_plan(db: Session, user: models.User, semester: str) -> models.DraftPlan:
     if not semester or not semester.strip():  # BUG-07
         raise ValidationFailed(
             "Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}]
         )
+    _ensure_unique_semester(db, user, semester.strip())
     plan = models.DraftPlan(owner_id=user.id, semester=semester.strip(), status="empty")
     db.add(plan)
     db.commit()
@@ -107,6 +123,7 @@ def rename_plan(db: Session, user: models.User, plan_id: int, semester: str) -> 
             "Semester is required.", [{"field": "semester", "message": "Enter a semester, e.g. Fall 2026."}]
         )
     plan = get_plan(db, plan_id, user)
+    _ensure_unique_semester(db, user, semester.strip(), except_plan_id=plan.id)
     plan.semester = semester.strip()
     try:
         db.commit()

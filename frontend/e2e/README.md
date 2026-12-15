@@ -9,7 +9,7 @@ npm run e2e                        # chromium (flows + axe), mobile (Pixel 7), i
 npx playwright test --project=chromium
 ```
 
-Playwright is not part of the CI workflow yet because it needs the backend.
+CI runs these tests in the `e2e` job of `.github/workflows/frontend-tests.yml` (backend on SQLite); it is not a required check.
 
 ## What is covered
 

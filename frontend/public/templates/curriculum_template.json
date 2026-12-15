@@ -1,207 +1,60 @@
 {
   "program": "Computer Engineering (B.Sc.)",
   "completed_courses": [
-    { "code": "CS101", "grade": "BB" },
-    { "code": "MATH121", "grade": "CC" },
-    { "code": "CS112", "grade": "DD" }
+    {"code": "CS101", "grade": "BB"},
+    {"code": "MATH121", "grade": "CC"},
+    {"code": "CS112", "grade": "DD"}
   ],
   "courses": [
-    {
-      "code": "CS101",
-      "title": "Introduction to Programming",
-      "credits": 4,
-      "category": "core",
-      "sections": [
-        {
-          "section": "01",
-          "seats": 40,
-          "meetings": [{ "day": "MON", "start": "13:00", "end": "14:50" }]
-        }
-      ]
-    },
-    {
-      "code": "CS112",
-      "title": "Discrete Structures",
-      "credits": 3,
-      "category": "core",
-      "sections": [
-        {
-          "section": "01",
-          "seats": 40,
-          "meetings": [{ "day": "TUE", "start": "13:00", "end": "14:50" }]
-        }
-      ]
-    },
-    {
-      "code": "CS201",
-      "title": "Data Structures",
-      "credits": 4,
-      "category": "core",
-      "prerequisites": ["CS101"],
-      "sections": [
-        {
-          "section": "01",
-          "instructor": "Dr. Kaya",
-          "seats": 35,
-          "meetings": [
-            { "day": "MON", "start": "09:00", "end": "09:50" },
-            { "day": "WED", "start": "09:00", "end": "09:50" },
-            { "day": "FRI", "start": "09:00", "end": "09:50" }
-          ]
-        },
-        {
-          "section": "02",
-          "instructor": "Dr. Demir",
-          "seats": 0,
-          "meetings": [{ "day": "TUE", "start": "15:00", "end": "16:50" }]
-        }
-      ]
-    },
-    {
-      "code": "MATH221",
-      "title": "Calculus II",
-      "credits": 4,
-      "category": "core",
-      "prerequisites": [{ "code": "MATH121", "min_grade": "DD" }],
-      "sections": [
-        {
-          "section": "01",
-          "seats": 50,
-          "meetings": [
-            { "day": "TUE", "start": "10:00", "end": "11:00" },
-            { "day": "THU", "start": "10:00", "end": "11:00" }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "PSY101",
-      "title": "Introduction to Psychology",
-      "credits": 3,
-      "is_elective": true,
-      "category": "social",
-      "sections": [
-        {
-          "section": "01",
-          "seats": 20,
-          "meetings": [
-            { "day": "TUE", "start": "10:30", "end": "11:45" },
-            { "day": "THU", "start": "10:30", "end": "11:45" }
-          ]
-        },
-        {
-          "section": "02",
-          "seats": 14,
-          "meetings": [
-            { "day": "MON", "start": "12:00", "end": "12:50" },
-            { "day": "WED", "start": "12:00", "end": "12:50" },
-            { "day": "FRI", "start": "12:00", "end": "12:50" }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "ECON101",
-      "title": "Principles of Microeconomics",
-      "credits": 3,
-      "is_elective": true,
-      "category": "social",
-      "sections": [
-        {
-          "section": "01",
-          "seats": 30,
-          "meetings": [
-            { "day": "TUE", "start": "14:00", "end": "15:15" },
-            { "day": "THU", "start": "14:00", "end": "15:15" }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "CS341",
-      "title": "Introduction to Machine Learning",
-      "credits": 3,
-      "is_elective": true,
-      "category": "ai",
-      "prerequisites": ["CS201", "MATH221"],
-      "sections": [
-        {
-          "section": "01",
-          "seats": 25,
-          "meetings": [{ "day": "WED", "start": "14:00", "end": "16:50" }]
-        }
-      ]
-    },
-    {
-      "code": "CS315",
-      "title": "Web Programming",
-      "credits": 3,
-      "is_elective": true,
-      "category": "software",
-      "prerequisites": ["CS101"],
-      "sections": [
-        {
-          "section": "01",
-          "seats": 30,
-          "meetings": [{ "day": "THU", "start": "15:00", "end": "17:50" }]
-        }
-      ]
-    },
-    {
-      "code": "CS318",
-      "title": "Logic Programming",
-      "credits": 3,
-      "is_elective": true,
-      "category": "ai",
-      "prerequisites": ["CS112"],
-      "sections": [
-        {
-          "section": "01",
-          "seats": 25,
-          "meetings": [{ "day": "FRI", "start": "13:00", "end": "15:50" }]
-        }
-      ]
-    },
-    {
-      "code": "ART105",
-      "title": "Visual Thinking",
-      "credits": 3,
-      "is_elective": true,
-      "category": "arts",
-      "sections": [
-        {
-          "section": "02",
-          "seats": 12,
-          "meetings": [
-            { "day": "MON", "start": "15:00", "end": "16:15" },
-            { "day": "WED", "start": "15:00", "end": "16:15" }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "HIST120",
-      "title": "World History",
-      "credits": 3,
-      "is_elective": true,
-      "category": "social",
-      "sections": [{ "section": "01", "seats": 9 }]
-    },
-    {
-      "code": "ENG210",
-      "title": "Academic Writing",
-      "credits": 3,
-      "category": "core",
-      "sections": [
-        {
-          "section": "01",
-          "seats": 25,
-          "meetings": [
-            { "day": "MON", "start": "13:00", "end": "14:15" },
-            { "day": "WED", "start": "13:00", "end": "14:15" }
-          ]
-        }
-      ]
-    }
+    {"code": "CS101", "title": "Introduction to Programming", "credits": 4, "category": "core",
+     "sections": [{"section": "01", "seats": 40, "meetings": [{"day": "MON", "start": "13:00", "end": "14:50"}]}]},
+    {"code": "CS112", "title": "Discrete Structures", "credits": 3, "category": "core",
+     "sections": [{"section": "01", "seats": 40, "meetings": [{"day": "TUE", "start": "13:00", "end": "14:50"}]}]},
+    {"code": "CS201", "title": "Data Structures", "credits": 4, "category": "core",
+     "prerequisites": ["CS101"],
+     "sections": [
+       {"section": "01", "instructor": "Dr. Kaya", "seats": 35,
+        "meetings": [{"day": "MON", "start": "09:00", "end": "09:50"},
+                     {"day": "WED", "start": "09:00", "end": "09:50"},
+                     {"day": "FRI", "start": "09:00", "end": "09:50"}]},
+       {"section": "02", "instructor": "Dr. Demir", "seats": 0,
+        "meetings": [{"day": "TUE", "start": "15:00", "end": "16:50"}]}
+     ]},
+    {"code": "MATH221", "title": "Calculus II", "credits": 4, "category": "core",
+     "prerequisites": [{"code": "MATH121", "min_grade": "DD"}],
+     "sections": [{"section": "01", "seats": 50,
+                   "meetings": [{"day": "TUE", "start": "10:00", "end": "11:00"},
+                                {"day": "THU", "start": "10:00", "end": "11:00"}]}]},
+    {"code": "PSY101", "title": "Introduction to Psychology", "credits": 3, "is_elective": true, "category": "social",
+     "sections": [
+       {"section": "01", "seats": 20,
+        "meetings": [{"day": "TUE", "start": "10:30", "end": "11:45"},
+                     {"day": "THU", "start": "10:30", "end": "11:45"}]},
+       {"section": "02", "seats": 14,
+        "meetings": [{"day": "MON", "start": "12:00", "end": "12:50"},
+                     {"day": "WED", "start": "12:00", "end": "12:50"},
+                     {"day": "FRI", "start": "12:00", "end": "12:50"}]}
+     ]},
+    {"code": "ECON101", "title": "Principles of Microeconomics", "credits": 3, "is_elective": true, "category": "social",
+     "sections": [{"section": "01", "seats": 30,
+                   "meetings": [{"day": "TUE", "start": "14:00", "end": "15:15"},
+                                {"day": "THU", "start": "14:00", "end": "15:15"}]}]},
+    {"code": "CS341", "title": "Introduction to Machine Learning", "credits": 3, "is_elective": true, "category": "ai",
+     "prerequisites": ["CS201", "MATH221"],
+     "sections": [{"section": "01", "seats": 25, "meetings": [{"day": "WED", "start": "14:00", "end": "16:50"}]}]},
+    {"code": "CS315", "title": "Web Programming", "credits": 3, "is_elective": true, "category": "software",
+     "prerequisites": ["CS101"],
+     "sections": [{"section": "01", "seats": 30, "meetings": [{"day": "THU", "start": "15:00", "end": "17:50"}]}]},
+    {"code": "CS318", "title": "Logic Programming", "credits": 3, "is_elective": true, "category": "ai",
+     "prerequisites": ["CS112"],
+     "sections": [{"section": "01", "seats": 25, "meetings": [{"day": "FRI", "start": "13:00", "end": "15:50"}]}]},
+    {"code": "ART105", "title": "Visual Thinking", "credits": 3, "is_elective": true, "category": "arts",
+     "sections": [{"section": "02", "seats": 12, "meetings": [{"day": "MON", "start": "15:00", "end": "16:15"},
+                                                             {"day": "WED", "start": "15:00", "end": "16:15"}]}]},
+    {"code": "HIST120", "title": "World History", "credits": 3, "is_elective": true, "category": "social",
+     "sections": [{"section": "01", "seats": 9}]},
+    {"code": "ENG210", "title": "Academic Writing", "credits": 3, "category": "core",
+     "sections": [{"section": "01", "seats": 25, "meetings": [{"day": "MON", "start": "13:00", "end": "14:15"},
+                                                             {"day": "WED", "start": "13:00", "end": "14:15"}]}]}
   ]
 }

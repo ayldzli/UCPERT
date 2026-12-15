@@ -11,6 +11,8 @@ Each person follows **one** walkthrough, Step 1, Step 2, … in order.
 
 **Code review of 15 Dec 2026:** frontend developers, read [REVIEW_FRONTEND_A.md](REVIEW_FRONTEND_A.md) / [REVIEW_FRONTEND_B.md](REVIEW_FRONTEND_B.md) first – findings, API changes and a ready-to-paste prompt for your agent.
 
+Optional for everyone: **[DOCKER.md](DOCKER.md)** – PostgreSQL 19 + backend with one command (`docker compose up -d --build`).
+
 Shared reference for everyone: **[API_CONTRACT.md](API_CONTRACT.md)** – every endpoint, request and real response.
 
 Related documents: `docs/UCPERT_D1_SDP.pdf` (plan), `docs/UCPERT_D2_SRS.pdf` (requirements), `docs/UCPERT_D3_SDD.pdf`

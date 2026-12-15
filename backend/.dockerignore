@@ -1,0 +1,13 @@
+# Keep the image small and free of local files and secrets
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.schemathesis/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+.env
+performance/results/

@@ -22,6 +22,10 @@ Copy `.env.example` to `.env` in this folder and fill in your own values (e.g. y
 scripts. A variable set in the shell (`$env:X=...` / `export X=...`) wins over the file.
 Special characters in the password must be URL-encoded in the URL (`@` → `%40`, `#` → `%23`, `:` → `%3A`).
 
+## Docker (optional)
+`docker compose up -d --build` in the repo root starts PostgreSQL 19 (on `localhost:5433`) and this API (on port 8000)
+together – step-by-step guide incl. installing Docker Desktop: `docs/walkthroughs/DOCKER.md`.
+
 ## Run the API
 ```bash
 # Uses DATABASE_URL from .env (or the shell); without it, a local SQLite file ucpert_dev.db

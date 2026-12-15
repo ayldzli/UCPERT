@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import CourseCard from "@/app/components/CourseCard";
 
 type Course = {
@@ -14,12 +15,54 @@ type Course = {
 };
 
 const courseData: Course[] = [
-  { id: 1, code: "CSE101", name: "Introduction to Programming", department: "Computer Engineering", credits: 4, semester: "Fall" },
-  { id: 2, code: "MATH101", name: "Calculus I", department: "Mathematics", credits: 4, semester: "Fall" },
-  { id: 3, code: "PHY101", name: "Physics I", department: "Physics", credits: 3, semester: "Fall" },
-  { id: 4, code: "CSE201", name: "Data Structures", department: "Computer Engineering", credits: 4, semester: "Spring" },
-  { id: 5, code: "MATH201", name: "Linear Algebra", department: "Mathematics", credits: 3, semester: "Spring" },
-  { id: 6, code: "CSE301", name: "Database Systems", department: "Computer Engineering", credits: 4, semester: "Spring" },
+  {
+    id: 1,
+    code: "CSE101",
+    name: "Introduction to Programming",
+    department: "Computer Engineering",
+    credits: 4,
+    semester: "Fall",
+  },
+  {
+    id: 2,
+    code: "MATH101",
+    name: "Calculus I",
+    department: "Mathematics",
+    credits: 4,
+    semester: "Fall",
+  },
+  {
+    id: 3,
+    code: "PHY101",
+    name: "Physics I",
+    department: "Physics",
+    credits: 3,
+    semester: "Fall",
+  },
+  {
+    id: 4,
+    code: "CSE201",
+    name: "Data Structures",
+    department: "Computer Engineering",
+    credits: 4,
+    semester: "Spring",
+  },
+  {
+    id: 5,
+    code: "MATH201",
+    name: "Linear Algebra",
+    department: "Mathematics",
+    credits: 3,
+    semester: "Spring",
+  },
+  {
+    id: 6,
+    code: "CSE301",
+    name: "Database Systems",
+    department: "Computer Engineering",
+    credits: 4,
+    semester: "Spring",
+  },
 ];
 
 export default function CoursesPage() {
@@ -48,15 +91,20 @@ export default function CoursesPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <a href="/" className="text-2xl font-bold text-blue-700">UCPERT</a>
+            <Link href="/" className="text-2xl font-bold text-blue-700">
+              UCPERT
+            </Link>
             <h1 className="mt-4 text-3xl font-bold">Course Catalog</h1>
             <p className="mt-2 text-slate-500">
               Explore and search available courses.
             </p>
           </div>
-          <a href="/upload" className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">
+          <Link
+            href="/upload"
+            className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+          >
             Upload Curriculum
-          </a>
+          </Link>
         </div>
 
         <div className="mb-8 grid gap-4 rounded-xl border bg-white p-5 md:grid-cols-3">
@@ -99,8 +147,8 @@ export default function CoursesPage() {
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredCourses.map((course) => (
-  <CourseCard key={course.id} course={course} />
-))}
+            <CourseCard key={course.id} course={course} />
+          ))}
         </div>
 
         {filteredCourses.length === 0 && (

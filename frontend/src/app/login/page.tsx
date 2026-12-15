@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -16,16 +17,18 @@ export default function LoginPage() {
       return;
     }
 
-    setMessage("Login interface is ready. Authentication will be connected later.");
+    setMessage(
+      "Login interface is ready. Authentication will be connected later.",
+    );
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <a href="/" className="text-3xl font-bold text-blue-700">
+          <Link href="/" className="text-3xl font-bold text-blue-700">
             UCPERT
-          </a>
+          </Link>
           <h1 className="mt-6 text-2xl font-bold text-slate-900">
             Welcome Back
           </h1>
@@ -51,7 +54,10 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium"
+            >
               Password
             </label>
             <input
@@ -80,16 +86,18 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{" "}
-          <a href="/register" className="font-semibold text-blue-700 hover:underline">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-blue-700 hover:underline"
+          >
             Create Account
-          </a>
+          </Link>
         </p>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          © 2026 UCPERT
-        </p>
+        <p className="mt-6 text-center text-xs text-slate-400">© 2026 UCPERT</p>
       </div>
     </main>
   );
 }
+

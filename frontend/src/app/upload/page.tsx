@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -15,16 +16,18 @@ export default function UploadPage() {
       return;
     }
 
-    setMessage(`${file.name} selected successfully. Backend upload will be connected later.`);
+    setMessage(
+      `${file.name} selected successfully. Backend upload will be connected later.`,
+    );
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <a href="/" className="text-3xl font-bold text-blue-700">
+          <Link href="/" className="text-3xl font-bold text-blue-700">
             UCPERT
-          </a>
+          </Link>
           <h1 className="mt-6 text-2xl font-bold text-slate-900">
             Upload Your Curriculum
           </h1>
@@ -84,3 +87,4 @@ export default function UploadPage() {
     </main>
   );
 }
+

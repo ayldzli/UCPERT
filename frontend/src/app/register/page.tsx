@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -23,16 +24,18 @@ export default function RegisterPage() {
       return;
     }
 
-    setMessage("Registration interface is ready. Backend connection will be added later.");
+    setMessage(
+      "Registration interface is ready. Backend connection will be added later.",
+    );
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <a href="/" className="text-3xl font-bold text-blue-700">
+          <Link href="/" className="text-3xl font-bold text-blue-700">
             UCPERT
-          </a>
+          </Link>
           <h1 className="mt-6 text-2xl font-bold text-slate-900">
             Create Your Account
           </h1>
@@ -73,7 +76,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium"
+            >
               Password
             </label>
             <input
@@ -89,7 +95,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="mb-2 block text-sm font-medium">
+            <label
+              htmlFor="confirmPassword"
+              className="mb-2 block text-sm font-medium"
+            >
               Confirm Password
             </label>
             <input
@@ -119,9 +128,12 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{" "}
-          <a href="/login" className="font-semibold text-blue-700 hover:underline">
+          <Link
+            href="/login"
+            className="font-semibold text-blue-700 hover:underline"
+          >
             Sign In
-          </a>
+          </Link>
         </p>
       </div>
     </main>

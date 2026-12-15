@@ -1,4 +1,3 @@
-
 type Course = {
   id: number;
   code: string;
@@ -20,16 +19,12 @@ export default function CourseCard({ course }: CourseCardProps) {
           {course.code}
         </span>
 
-        <span className="text-sm text-slate-500">
-          {course.credits} Credits
-        </span>
+        <span className="text-sm text-slate-500">{course.credits} Credits</span>
       </div>
 
       <h3 className="text-lg font-bold">{course.name}</h3>
 
-      <p className="mt-2 text-sm text-slate-500">
-        {course.department}
-      </p>
+      <p className="mt-2 text-sm text-slate-500">{course.department}</p>
 
       <div className="mt-5 border-t pt-4 text-sm text-slate-600">
         Semester: <strong>{course.semester}</strong>

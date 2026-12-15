@@ -1,13 +1,18 @@
-
 export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <nav className="flex items-center justify-between border-b bg-white px-8 py-5">
         <h1 className="text-2xl font-bold text-blue-700">UCPERT</h1>
         <div className="flex gap-6 text-sm font-medium">
-          <a href="#features" className="hover:text-blue-600">Features</a>
-          <a href="#about" className="hover:text-blue-600">About</a>
-          <a href="/login" className="hover:text-blue-600">Login</a>
+          <a href="#features" className="hover:text-blue-600">
+            Features
+          </a>
+          <a href="#about" className="hover:text-blue-600">
+            About
+          </a>
+          <a href="/login" className="hover:text-blue-600">
+            Login
+          </a>
         </div>
       </nav>
 
@@ -22,8 +27,8 @@ export default function Home() {
         </h2>
 
         <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-          Manage your courses, organize your academic schedule,
-          check course conflicts and plan your university journey.
+          Manage your courses, organize your academic schedule, check course
+          conflicts and plan your university journey.
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-4">
@@ -63,7 +68,10 @@ export default function Home() {
         </div>
       </section>
 
-      <footer id="about" className="border-t bg-white py-6 text-center text-sm text-slate-500">
+      <footer
+        id="about"
+        className="border-t bg-white py-6 text-center text-sm text-slate-500"
+      >
         © 2026 UCPERT - University Course Planning Platform
       </footer>
     </main>

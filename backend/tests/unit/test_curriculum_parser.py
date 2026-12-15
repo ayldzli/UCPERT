@@ -43,12 +43,16 @@ def test_valid_json_is_parsed_and_normalised(sample_curriculum):
 
 @pytest.mark.parametrize(
     "filename, ctype",
-    [("schedule.xlsx", "application/vnd.ms-excel"), ("notes.txt", "text/plain"), ("image.png", "image/png")],
+    [
+        ("plan.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        ("notes.txt", "text/plain"),
+        ("image.png", "image/png"),
+    ],
 )
 def test_unsupported_file_type_is_rejected(filename, ctype):
     with pytest.raises(UnsupportedFormat) as e:
         parse_and_validate(filename, ctype, b"some bytes")
-    assert "Please upload a .json or .pdf" in e.value.message
+    assert "Please upload a .json, .pdf or .xlsx" in e.value.message
 
 
 def test_empty_file_is_rejected():

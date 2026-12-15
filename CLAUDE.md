@@ -1,7 +1,7 @@
 # UCPERT – notes for Claude Code
 
 UCPERT (University Course Planner) is a 3-person student project for YZM2021 Principles of Software Engineering.
-Web app: students upload their curriculum (JSON/PDF), build a weekly course plan, get time-conflict detection with
+Web app: students upload their curriculum (JSON/PDF/Excel), build a weekly course plan, get time-conflict detection with
 alternative sections, prerequisite warnings and rule-based elective suggestions, and can share a plan with an advisor.
 
 ## Where things are

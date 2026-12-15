@@ -25,15 +25,46 @@ def test_upload_valid_pdf_returns_201(api, client):
     assert r.status_code == 201 and r.json()["format"] == "PDF"
 
 
+def test_upload_valid_xlsx_returns_201(api, client):
+    from tests.unit.test_curriculum_xlsx import ROWS, XLSX, make_xlsx
+
+    headers = api.headers_for()
+    r = client.post(
+        "/curriculum/upload", headers=headers, files={"file": ("curriculum.xlsx", io.BytesIO(make_xlsx(ROWS)), XLSX)}
+    )
+    assert r.status_code == 201
+    assert r.json()["format"] == "XLSX" and r.json()["course_count"] == 3
+    assert client.get("/courses", params={"q": "CS318"}, headers=headers).json()["total"] == 1
+
+
+def test_upload_invalid_xlsx_returns_400_with_row_numbers(api, client):
+    from tests.unit.test_curriculum_xlsx import XLSX, make_xlsx
+
+    rows = [["CS201", "Data Structures", 4, "core", "-", "01", "MON 9am-10am", 35]]
+    r = client.post(
+        "/curriculum/upload",
+        headers=api.headers_for(),
+        files={"file": ("curriculum.xlsx", io.BytesIO(make_xlsx(rows)), XLSX)},
+    )
+    assert r.status_code == 400
+    assert {d["field"] for d in r.json()["details"]} == {"Row 2, Meetings"}
+
+
 def test_upload_unsupported_type_returns_415(api, client):
     headers = api.headers_for()
     r = client.post(
         "/curriculum/upload",
         headers=headers,
-        files={"file": ("plan.xlsx", io.BytesIO(b"PK\x03\x04"), "application/vnd.ms-excel")},
+        files={
+            "file": (
+                "plan.docx",
+                io.BytesIO(b"PK\x03\x04"),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
     )
     assert r.status_code == 415
-    assert ".json or .pdf" in r.json()["error"]
+    assert ".json, .pdf or .xlsx" in r.json()["error"]
 
 
 def test_upload_missing_fields_returns_400_and_keeps_previous_curriculum(api, client, sample_curriculum):

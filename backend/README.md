@@ -39,6 +39,16 @@ uv run pytest --cov=app --cov-report=term-missing  # with coverage
 #   macOS/Linux:  TEST_DATABASE_URL=postgresql+psycopg://postgres:PASSWORD@localhost:5432/ucpert_test uv run pytest
 ```
 
+## Curriculum file formats
+Uploads accept **JSON**, **PDF** and **Excel (.xlsx)**. Templates: `docs/curriculum_template.json` and
+`docs/curriculum_template.xlsx`. The Excel layout (first sheet, one row per section under a header row starting
+with `Code`): `Code | Title | Credits | Type | Prerequisites | Section | Meetings | Seats | Instructor (optional)`,
+optional `Program | <name>` row above the header and an optional `Completed` sheet (`Code | Grade`). Errors name
+the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curriculum_parser.py`.
+
+The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
+`uv run python scripts/make_excel_template.py`; a unit test fails if the two templates drift apart.
+
 ## Login rate limiting
 After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
 (default 60 s), `POST /auth/login` answers **429** with a `Retry-After` header until the oldest failure is a minute old.

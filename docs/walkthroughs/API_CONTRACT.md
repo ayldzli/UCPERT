@@ -86,15 +86,17 @@ No body. The token stops working immediately.
 { "upload_id": 3, "status": "active", "format": "JSON", "program": "Computer Engineering (B.Sc.)",
   "course_count": 12, "completed_course_count": 3, "message": "Curriculum validated and ready to use." }
 ```
-Accepted: `.json`, `.pdf` (`.xlsx` planned – see Backend Step 14). Max 5 MB.
+Accepted: `.json`, `.pdf`, `.xlsx` (Excel – layout in `docs/curriculum_template.xlsx`). Max 5 MB. `format` in the
+response is `"JSON"`, `"PDF"` or `"XLSX"`. For Excel files, `details[].field` names the spreadsheet row and column,
+e.g. `"Row 7, Meetings"` (or `"Completed sheet row 3"`), so show it as-is.
 A failed upload **keeps the previous curriculum active**.
 ```json
 // 400 – invalid content
 { "error": "The curriculum is missing required data.",
   "details": [ { "field": "courses[0].title", "message": "Course title is required." } ] }
 // 415 – wrong type
-{ "error": "Unsupported file type. Please upload a .json or .pdf curriculum file.",
-  "details": [ { "field": "file", "message": "'c.xlsx' is not JSON or PDF." } ] }
+{ "error": "Unsupported file type. Please upload a .json, .pdf or .xlsx curriculum file.",
+  "details": [ { "field": "file", "message": "'plan.docx' is not JSON, PDF or Excel (.xlsx)." } ] }
 ```
 
 ### `GET /curriculum/active` → 200

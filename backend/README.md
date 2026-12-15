@@ -55,6 +55,8 @@ the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curri
 The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
 `uv run python scripts/make_excel_template.py` (it also copies both templates to `frontend/public/templates/`, the upload
 page's download links); a unit test fails if any copy drifts apart.
+Optional in JSON files only: `"credit_limits": {"min": 12, "max": 24}` – the term's credit range; the planner warns
+when a plan is outside it (server defaults: `TERM_MIN_CREDITS` / `TERM_MAX_CREDITS`, 0 = none).
 
 ## Plans and password (beyond the SRS)
 `PATCH /plans/{id}` renames a plan, `DELETE /plans/{id}` deletes it with its courses and share links.

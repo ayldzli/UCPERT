@@ -176,3 +176,14 @@ class AdminAction(Base):
     target_email = Column(String(255))
     details = Column(Text)
     created_at = Column(DateTime, default=utcnow)
+
+
+class CurriculumCreditLimits(Base):
+    """A curriculum's credit range for one term (beyond the SRS), from its optional "credit_limits". A separate
+    table, so existing databases need no new column."""
+
+    __tablename__ = "curriculum_credit_limits"
+
+    upload_id = Column(Integer, ForeignKey("curriculum_uploads.id", ondelete="CASCADE"), primary_key=True)
+    min_credits = Column(Integer)
+    max_credits = Column(Integer)

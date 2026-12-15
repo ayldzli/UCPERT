@@ -116,6 +116,10 @@ class UserRepository:
         ).delete(synchronize_session=False)
         for plan in db.query(models.DraftPlan).filter(models.DraftPlan.owner_id == user.id):
             db.delete(plan)  # cascades to its planned sections
+        upload_ids = [u.id for u in db.query(models.CurriculumUpload.id).filter_by(owner_id=user.id)]
+        db.query(models.CurriculumCreditLimits).filter(models.CurriculumCreditLimits.upload_id.in_(upload_ids)).delete(
+            synchronize_session=False
+        )
         for upload in db.query(models.CurriculumUpload).filter(models.CurriculumUpload.owner_id == user.id):
             db.delete(upload)  # cascades to courses, sections, meeting times and prerequisite rules
         db.flush()  # delete those first: on PostgreSQL deleting the user would also cascade to them in the database

@@ -1,5 +1,6 @@
 {
   "program": "Computer Engineering (B.Sc.)",
+  "credit_limits": {"min": 12, "max": 24},
   "completed_courses": [
     {"code": "CS101", "grade": "BB"},
     {"code": "MATH121", "grade": "CC"},

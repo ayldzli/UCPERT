@@ -33,3 +33,7 @@ LOG_BACKUP_DAYS = int(os.getenv("LOG_BACKUP_DAYS", "14"))
 # Advisor accounts: registering with role "advisor" needs this code. Empty (the default) means
 # advisors cannot self-register at all – create them with `scripts/create_advisor.py`.
 ADVISOR_REGISTRATION_CODE = os.getenv("ADVISOR_REGISTRATION_CODE", "")
+
+# Credit range per term when the curriculum file has no "credit_limits" (beyond the SRS). 0 = no limit.
+TERM_MIN_CREDITS = int(os.getenv("TERM_MIN_CREDITS", "0"))
+TERM_MAX_CREDITS = int(os.getenv("TERM_MAX_CREDITS", "0"))

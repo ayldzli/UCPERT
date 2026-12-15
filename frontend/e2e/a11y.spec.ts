@@ -37,7 +37,7 @@ test("/upload has no serious accessibility violations", async ({ page, request }
   await signIn(page, token);
   await page.goto("/upload");
   await expect(page.getByText("Active curriculum")).toBeVisible();
-  await expect(page.getByText("curriculum_template.json")).toBeVisible();
+  await expect(page.getByText("curriculum_template.json", { exact: true })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });
 

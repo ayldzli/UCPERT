@@ -15,6 +15,8 @@ const tabs = [
   { href: "/courses", label: "Courses" },
   { href: "/upload", label: "Curriculum" },
 ];
+/** Admins only manage shared data (beyond the SRS). */
+const adminTabs = [{ href: "/admin/catalogs", label: "Department curricula" }];
 
 function initials(name: string): string {
   return name
@@ -37,8 +39,8 @@ function Logo({ role }: { role?: Role }) {
       </span>
       <span className="leading-tight">
         <span className="block text-base">UCPERT</span>
-        <span className="text-muted block text-[10px] tracking-wide uppercase">
-          Plan your semester
+        <span className="text-muted block text-[10px] tracking-wide whitespace-nowrap uppercase">
+          Course planner
         </span>
       </span>
     </Link>
@@ -123,7 +125,7 @@ export default function AppHeader() {
 
         {user && (
           <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
-            {tabs.map((tab) => {
+            {(user.role === "admin" ? adminTabs : tabs).map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link

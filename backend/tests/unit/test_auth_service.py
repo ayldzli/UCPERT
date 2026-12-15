@@ -219,3 +219,28 @@ def test_delete_account_database_error_becomes_service_unavailable(service, user
     users.delete_with_data.side_effect = OperationalError("DELETE", {}, Exception("db down"))
     with pytest.raises(ServiceUnavailable, match="Nothing was changed"):
         service.delete_account(stored_user(), "Secret123!")
+
+
+# ---------- change password (beyond the SRS) ----------
+
+
+def test_change_password_checks_current_password_first(service, sessions):
+    with pytest.raises(Forbidden):
+        service.change_password(stored_user(), "wrong-pass", "New-Secret-456", "tok")
+    sessions.revoke_all_except.assert_not_called()
+
+
+@pytest.mark.parametrize("new", ["short", "Secret123!"], ids=["too-short", "unchanged"])
+def test_change_password_rejects_weak_or_unchanged_passwords(service, sessions, new):
+    with pytest.raises(ValidationFailed):
+        service.change_password(stored_user(), "Secret123!", new, "tok")
+    sessions.revoke_all_except.assert_not_called()
+
+
+def test_change_password_rehashes_and_ends_other_sessions(service, sessions):
+    user = stored_user()
+    old_hash = user.password_hash
+    sessions.revoke_all_except.return_value = 2
+    assert service.change_password(user, "Secret123!", "New-Secret-456", "tok") == 2
+    assert user.password_hash != old_hash and security.verify_password("New-Secret-456", user.password_hash)
+    sessions.revoke_all_except.assert_called_once_with(user.id, "tok")

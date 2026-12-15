@@ -100,6 +100,25 @@ class SessionRepository:
     def get(self, token: str):
         return self.db.get(models.SessionToken, token_digest(token))
 
+    def revoke_all_except(self, user_id: int, keep_token: str) -> int:
+        """End all the user's active sessions except the one with `keep_token`; commits (with any pending change)."""
+        keep = token_digest(keep_token)
+        try:
+            ended = (
+                self.db.query(models.SessionToken)
+                .filter(
+                    models.SessionToken.user_id == user_id,
+                    models.SessionToken.token != keep,
+                    models.SessionToken.revoked.is_(False),
+                )
+                .update({models.SessionToken.revoked: True}, synchronize_session=False)
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        return ended
+
     def revoke(self, token: str):
         s = self.db.get(models.SessionToken, token_digest(token))
         if s:
@@ -203,6 +222,34 @@ class AuthService:
         if not self.advisor_code:
             return False
         return hmac.compare_digest((given or "").encode("utf-8"), self.advisor_code.encode("utf-8"))
+
+    def change_password(self, user, current_password: str, new_password: str, keep_token: str) -> int:
+        """Change the password after re-checking the current one (beyond the SRS).
+
+        Every other session of the user is ended, so a stolen session stops working; the session that made the
+        change (`keep_token`) stays logged in. Returns how many sessions were ended."""
+        if not security.verify_password(current_password or "", user.password_hash):
+            raise Forbidden(
+                "Current password is incorrect. Your password was not changed.",
+                [{"field": "current_password", "message": "Enter your current password."}],
+            )
+        new_password = new_password or ""
+        if len(new_password) < 8:
+            raise ValidationFailed(
+                "The new password is too short.",
+                [{"field": "new_password", "message": "Use at least 8 characters."}],
+            )
+        if security.verify_password(new_password, user.password_hash):
+            raise ValidationFailed(
+                "The new password is the same as the current one.",
+                [{"field": "new_password", "message": "Choose a password you have not used here."}],
+            )
+        try:
+            user.password_hash = security.hash_password(new_password)
+            ended = self.sessions.revoke_all_except(user.id, keep_token)
+        except SQLAlchemyError as exc:
+            raise ServiceUnavailable("The password could not be changed. Nothing was changed.") from exc
+        return ended
 
     def delete_account(self, user, password: str) -> None:
         """Permanently delete the user's account and data after re-checking the password."""

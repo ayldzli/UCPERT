@@ -43,6 +43,18 @@ def create(body: PlanIn, db: Session = Depends(get_db), user=Depends(current_stu
     return {"id": plan.id, "semester": plan.semester, "status": plan.status}
 
 
+@router.patch("/{plan_id}")
+def rename(plan_id: PathId, body: PlanIn, db: Session = Depends(get_db), user=Depends(current_student)):
+    plan = ps.rename_plan(db, user, plan_id, body.semester)
+    return {"id": plan.id, "semester": plan.semester, "status": plan.status}
+
+
+@router.delete("/{plan_id}", status_code=204)
+def delete(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
+    ps.delete_plan(db, user, plan_id)
+    return Response(status_code=204)
+
+
 @router.get("/{plan_id}")
 def get(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     return ps.timetable(ps.get_plan(db, plan_id, user))

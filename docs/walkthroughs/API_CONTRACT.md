@@ -8,7 +8,8 @@ The live, always-current version is the OpenAPI page at `http://localhost:8000/d
 | Item | Value |
 |---|---|
 | Base URL (local) | `http://localhost:8000` (frontend reads it from `NEXT_PUBLIC_API_URL`) |
-| Auth | `Authorization: Bearer <access_token>` on every endpoint except `/auth/register`, `/auth/login`, `/health` |
+| Auth | `Authorization: Bearer <access_token>` on every endpoint except `/auth/register`, `/auth/login`, `/health`, `/health/ready` |
+| Health | `GET /health` → `{"status":"ok"}` (process up) · `GET /health/ready` → `{"status":"ready","database":"ok"}` or **503** `{"status":"not ready","database":"unreachable"}` |
 | Body format | JSON, except curriculum upload (multipart form, field name `file`) |
 | Times | `"HH:MM"` 24-hour strings, e.g. `"09:00"`, `"14:15"` |
 | Days | `"MON" "TUE" "WED" "THU" "FRI" "SAT" "SUN"` |
@@ -87,6 +88,18 @@ Returns the same user object as register. **401** `{ "error": "Authentication re
 
 ### `POST /auth/logout` → 204
 No body. The token stops working immediately.
+
+### `POST /auth/password` → 200 – change my password (beyond the SRS)
+```json
+// request
+{ "current_password": "Secret123!", "new_password": "New-Secret-456" }
+// response
+{ "message": "Password changed.", "other_sessions_ended": 1 }
+```
+Ends every **other** session (other devices are logged out); the current token keeps working.
+**403** wrong current password (`details[0].field == "current_password"`, user stays logged in) · **400** new
+password shorter than 8 characters or the same as before (`field: "new_password"`) · **429** after 5 wrong current
+passwords in a minute · **401** not logged in.
 
 ### `DELETE /auth/me` → 204 – delete my account (beyond the SRS)
 ```json
@@ -182,6 +195,14 @@ Newest first. Empty list if the student has no plans. `advisor_comment` is `null
 { "id": 1, "semester": "Fall 2026", "status": "empty" }
 ```
 **400** if `semester` missing or blank.
+
+### `PATCH /plans/{id}` → 200 – rename (beyond the SRS)
+Request `{ "semester": "Spring 2027" }` → `{ "id": 1, "semester": "Spring 2027", "status": "valid_draft" }`.
+Courses, status and share links stay. **400** blank or longer than 30 characters · **403** not your plan · **404**.
+
+### `DELETE /plans/{id}` → 204 – delete (beyond the SRS)
+Deletes the plan with its courses and share links (advisors lose access). Cannot be undone – ask for confirmation.
+The curriculum is not touched. **403** not your plan · **404**.
 
 ### `GET /plans/{id}` → 200 – the weekly timetable
 ```json

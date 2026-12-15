@@ -55,6 +55,10 @@ the row and column (e.g. `Row 7, Meetings`). Full details in `app/services/curri
 The Excel template is **generated** from the JSON one – after changing `curriculum_template.json` run
 `uv run python scripts/make_excel_template.py`; a unit test fails if the two templates drift apart.
 
+## Account deletion
+`DELETE /auth/me` with `{"password": "..."}` deletes the logged-in account and everything it owns (curricula,
+plans, share links, sessions) in one transaction. Wrong passwords answer 403 and count towards the login rate limit.
+
 ## Advisor accounts
 Registering with `"role": "advisor"` needs `"advisor_code"` equal to the server setting `ADVISOR_REGISTRATION_CODE`.
 It is empty by default, which closes advisor self-registration. Create advisors (for a demo, or as the department)

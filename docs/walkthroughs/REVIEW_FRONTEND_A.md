@@ -31,6 +31,8 @@ Frontend B is waiting for your Step 14 merge (setup + `api.ts` + CI), so please 
 - Validation errors say `"Some fields are missing or invalid."` with one `details` entry per field – show the field
   messages under the inputs (`fieldErrors`).
 - The "no curriculum" 404 now says "Upload a JSON, PDF or Excel (.xlsx) curriculum first."
+- **New: delete account** – `DELETE /auth/me` with `{ "password": "…" }` (see API_CONTRACT). Step 18 now also has a
+  "Delete account" item in the user menu with a confirmation dialog.
 - New endpoints for Frontend B's sharing step: `GET /plans/{id}/shares` and `GET /shared` – please add
   `listShares(planId)` and `sharedWithMe()` to `src/lib/api.ts` (and their types) in Step 9, so B can use them.
 - `frontend/.gitignore` now keeps `.env.example` (Step 7 commits it); `frontend/README.md` was rewritten.

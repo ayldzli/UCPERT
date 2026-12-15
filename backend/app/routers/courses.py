@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import current_student
+from app.params import Offset
 from app.services import catalogue_service as cat
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -13,7 +14,7 @@ def list_courses(
     q: str | None = Query(default=None, max_length=100),
     electives_only: bool = False,
     limit: int = Query(default=50, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    offset: Offset = 0,
     db: Session = Depends(get_db),
     user=Depends(current_student),
 ):

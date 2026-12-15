@@ -29,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
     try {
-      const current = await api.me();
+      // Silent: an expired token must not bounce someone off a public page such as /register.
+      // Protected pages are sent to /login by <RequireAuth> once `user` is null.
+      const current = await api.me({ silent: true });
       setUser(current);
       return current;
     } catch {

@@ -75,10 +75,15 @@ interface RequestOptions {
   method?: "GET" | "POST" | "DELETE" | "PUT" | "PATCH";
   json?: unknown;
   formData?: FormData;
+  /**
+   * On 401 still drop the stored token, but do not call the `onUnauthorized` redirect. Used for
+   * "who am I?" checks on page load, so a stale token never pushes someone off a public page.
+   */
+  silentUnauthorized?: boolean;
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", json, formData } = options;
+  const { method = "GET", json, formData, silentUnauthorized = false } = options;
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -116,7 +121,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     );
     if (response.status === 401 && path !== "/auth/login") {
       clearToken();
-      unauthorizedHandler?.();
+      if (!silentUnauthorized) unauthorizedHandler?.();
     }
     throw error;
   }
@@ -175,8 +180,9 @@ export async function logout(): Promise<void> {
   }
 }
 
-export function me(): Promise<User> {
-  return request<User>("/auth/me");
+/** Current user. With `silent`, a 401 clears the stale token but does not trigger a redirect. */
+export function me(options: { silent?: boolean } = {}): Promise<User> {
+  return request<User>("/auth/me", { silentUnauthorized: options.silent });
 }
 
 /** DELETE /auth/me – permanently deletes the account (password confirms). */

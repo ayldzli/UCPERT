@@ -19,6 +19,15 @@ JSON template (see docs/curriculum_template.json):
 PDF layout: one course-section per line, pipe separated:
   CODE | Title | credits | core/elective[:category] | prereq: A, B | section | MON 09:00-09:50; WED 09:00-09:50 | seats
 A line "PROGRAM: <name>" sets the programme name.
+
+Excel (.xlsx) layout – a feature beyond the SRS (see docs/curriculum_template.xlsx):
+  first sheet, one row per course section, under a header row whose first cell is "Code":
+  Code | Title | Credits | Type | Prerequisites | Section | Meetings | Seats | Instructor (optional)
+  - Type: "core" or "elective", optionally ":<category>" (e.g. "elective:ai"); bare "core" = category "core"
+  - Prerequisites: "CS101, MATH121" or "-"
+  - Meetings: "MON 09:00-09:50; WED 09:00-09:50" or "-"  - optional row above the header: "Program" | <name>
+  - optional second sheet "Completed": Code | Grade
+  Validation errors name the spreadsheet row and column, e.g. "Row 7, Meetings".
 """
 
 import io
@@ -33,15 +42,21 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 CODE_RE = re.compile(r"^[A-Z]{2,5}\s?\d{3,4}[A-Z]?$")
 
 
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
 def detect_format(filename: str, content_type: str | None, data: bytes) -> str:
     name = (filename or "").lower()
     if name.endswith(".json") or (content_type or "").endswith("/json"):
         return "JSON"
     if name.endswith(".pdf") or content_type == "application/pdf" or data[:5] == b"%PDF-":
         return "PDF"
+    # Not detected by the "PK" magic bytes: .docx and .zip files start with them too.
+    if name.endswith(".xlsx") or content_type == XLSX_CONTENT_TYPE:
+        return "XLSX"
     raise UnsupportedFormat(
-        "Unsupported file type. Please upload a .json or .pdf curriculum file.",
-        [{"field": "file", "message": f"'{filename}' is not JSON or PDF."}],
+        "Unsupported file type. Please upload a .json, .pdf or .xlsx curriculum file.",
+        [{"field": "file", "message": f"'{filename}' is not JSON, PDF or Excel (.xlsx)."}],
     )
 
 
@@ -56,6 +71,15 @@ def parse_json_bytes(data: bytes) -> dict:
             [{"field": "$", "message": "Expected an object with a 'courses' list."}],
         )
     return doc
+
+
+def _category(kind: str, category: str) -> str | None:
+    """Type column "core" / "elective" with optional ":category". A bare "core" means category "core"
+    (as in the JSON template); a bare "elective" has no category."""
+    category = category.strip()
+    if category:
+        return category
+    return "core" if kind.strip().lower() == "core" else None
 
 
 def _parse_meetings(text: str) -> list[dict]:
@@ -101,7 +125,7 @@ def parse_pdf_bytes(data: bytes) -> dict:
                 "title": title,
                 "credits": int(credits) if credits.isdigit() else credits,
                 "is_elective": kind_name.strip().lower() == "elective",
-                "category": category.strip() or None,
+                "category": _category(kind_name, category),
                 "prerequisites": [
                     p.strip()
                     for p in prereq.split(":", 1)[-1].split(",")
@@ -123,6 +147,130 @@ def parse_pdf_bytes(data: bytes) -> dict:
             [{"field": "file", "message": "Use the UCPERT PDF layout: one pipe-separated row per section."}],
         )
     return {"program": program, "courses": list(courses.values())}
+
+
+XLSX_COLUMNS = ("code", "title", "credits", "type", "prerequisites", "section", "meetings", "seats", "instructor")
+
+
+def _cell(value) -> str:
+    """Excel cells can be text, numbers or empty: normalise to text (4.0 -> "4")."""
+    if value is None:
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
+def _number_or_text(text: str):
+    return int(text) if text.isdigit() else (text or None)
+
+
+def parse_xlsx_bytes(data: bytes) -> tuple[dict, dict]:
+    """Return (curriculum dict, row map). The row map links courses[i] / sections[k] /
+    completed_courses[j] to spreadsheet row numbers so errors can point at the right row."""
+    try:
+        from openpyxl import load_workbook
+
+        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        sheets = {ws.title.strip().lower(): ws for ws in wb.worksheets}
+        rows = [[_cell(v) for v in r] for r in wb.worksheets[0].iter_rows(values_only=True)]
+        completed_rows = (
+            [[_cell(v) for v in r] for r in sheets["completed"].iter_rows(values_only=True)]
+            if "completed" in sheets
+            else []
+        )
+    except Exception as exc:  # openpyxl raises many different error types for corrupt files
+        raise ValidationFailed(
+            "The Excel file could not be read.", [{"field": "file", "message": str(exc) or type(exc).__name__}]
+        ) from exc
+
+    program, header_at = None, None
+    for i, r in enumerate(rows):
+        first = r[0].lower().rstrip(":") if r else ""
+        if first == "program" and len(r) > 1:
+            program = r[1] or None
+        if first == "code":
+            header_at = i
+            break
+    if header_at is None:
+        raise ValidationFailed(
+            "No header row was found in the Excel file.",
+            [{"field": "file", "message": "Add a header row starting with 'Code' (see the template)."}],
+        )
+
+    courses: dict[str, dict] = {}
+    rowmap: dict = {}
+    for i in range(header_at + 1, len(rows)):
+        cells = (rows[i] + [""] * len(XLSX_COLUMNS))[: len(XLSX_COLUMNS)]
+        if not any(cells):
+            continue  # empty row
+        row_no = i + 1  # Excel rows are 1-based
+        c = dict(zip(XLSX_COLUMNS, cells, strict=True))
+        code = c["code"]
+        if code not in courses:
+            kind, _, category = c["type"].partition(":")
+            courses[code] = {
+                "code": code,
+                "title": c["title"],
+                "credits": _number_or_text(c["credits"]),
+                "is_elective": kind.strip().lower() == "elective",
+                "category": _category(kind, category),
+                "prerequisites": [p.strip() for p in c["prerequisites"].split(",") if p.strip() and p.strip() != "-"],
+                "sections": [],
+            }
+            rowmap[(len(courses) - 1, None)] = row_no
+        course_index = list(courses).index(code)
+        course = courses[code]
+        rowmap[(course_index, len(course["sections"]))] = row_no
+        course["sections"].append(
+            {
+                "section": c["section"],
+                "instructor": c["instructor"] or None,
+                "seats": _number_or_text(c["seats"]),
+                "meetings": _parse_meetings(c["meetings"]) if c["meetings"] not in ("", "-") else [],
+            }
+        )
+    if not courses:
+        raise ValidationFailed(
+            "No course rows were found in the Excel file.",
+            [{"field": "file", "message": "Add one row per course section under the header row."}],
+        )
+
+    completed = []
+    for i, r in enumerate(completed_rows):
+        if not r or not any(r) or r[0].lower() == "code":
+            continue
+        rowmap[("completed", len(completed))] = i + 1
+        completed.append({"code": r[0], "grade": r[1] if len(r) > 1 else ""})
+    return {"program": program, "courses": list(courses.values()), "completed_courses": completed}, rowmap
+
+
+_FIELD_COLUMN = {
+    "code": "Code",
+    "title": "Title",
+    "credits": "Credits",
+    "prerequisites": "Prerequisites",
+    "section": "Section",
+    "seats": "Seats",
+    "meetings": "Meetings",
+}
+_PATH = re.compile(r"^courses\[(\d+)\](?:\.sections\[(\d+)\])?(?:\.([a-z_]+))?")
+
+
+def _xlsx_field(field: str, rowmap: dict) -> str:
+    """courses[2].sections[0].meetings[0].start -> 'Row 7, Meetings'."""
+    m = re.match(r"^completed_courses\[(\d+)\]", field)
+    if m and ("completed", int(m.group(1))) in rowmap:
+        return f"Completed sheet row {rowmap[('completed', int(m.group(1)))]}"
+    m = _PATH.match(field)
+    if not m:
+        return field
+    course, section, attr = int(m.group(1)), m.group(2), m.group(3)
+    row = rowmap.get((course, int(section)) if section is not None else (course, None))
+    if row is None:
+        return field
+    column = _FIELD_COLUMN.get(attr or "", "")
+    return f"Row {row}, {column}" if column else f"Row {row}"
 
 
 def to_minutes(hhmm: str) -> int:
@@ -261,5 +409,12 @@ def parse_and_validate(filename: str, content_type: str | None, data: bytes) -> 
     if not data:
         raise ValidationFailed("The uploaded file is empty.", [{"field": "file", "message": "Empty file."}])
     fmt = detect_format(filename, content_type, data)
+    if fmt == "XLSX":
+        doc, rowmap = parse_xlsx_bytes(data)
+        try:
+            return fmt, validate_curriculum(doc)
+        except ValidationFailed as e:
+            e.details = [{"field": _xlsx_field(d["field"], rowmap), "message": d["message"]} for d in e.details]
+            raise
     doc = parse_json_bytes(data) if fmt == "JSON" else parse_pdf_bytes(data)
     return fmt, validate_curriculum(doc)

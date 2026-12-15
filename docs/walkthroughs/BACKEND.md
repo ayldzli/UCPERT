@@ -316,10 +316,12 @@ on local branch `feature/backend-d4-tests`.
 - **Done when:** three clean outputs saved.
 
 ### Step 24 · Requirements traceability matrix
-- **Do:** create the table for report section 3 (or an appendix): one row per FR-01…FR-18 and per NFR
-  (PER, SEC, USA, REL, MAI, COM) → user story → TC-ids → automated test names → status (Pass / Planned / Out of scope).
-  Frontend NFRs (USA-01, COM-02) point to FA/FB tests. Use `uv run pytest --collect-only -q` for test names.
-- **Done when:** every SRS requirement has a row; none is silently missing.
+- **Do:** `uv run python scripts/make_traceability.py` (from `backend/`) writes `docs/d4_evidence/traceability_matrix.md`:
+  every FR and NFR of the SRS → user story → TC ids → automated tests (count + examples) → other evidence → status
+  (Pass / Pass (evidence) / Process / Planned (frontend) / Out of scope). The requirement → test-pattern table lives in
+  the script; it matches the patterns against the tests pytest really collects and **fails if a pattern matches
+  nothing**, so the matrix can never cite a test that doesn't exist. Re-run it after merging new tests.
+- **Done when:** the script succeeds and every SRS requirement has a row.
 
 ### Step 25 · (Optional) one Gherkin showcase feature
 - **Do:** `uv add --dev pytest-bdd`; `tests/features/schedule_conflicts.feature` with 4–6 scenarios copied from SRS

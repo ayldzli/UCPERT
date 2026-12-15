@@ -1,0 +1,154 @@
+{
+  "plan_id": 1,
+  "semester": "Fall 2026",
+  "status": "has_conflicts",
+  "advisor_comment": null,
+  "total_credits": 20,
+  "course_count": 6,
+  "days": {
+    "MON": [
+      {
+        "section_id": 3,
+        "course": "CS201",
+        "title": "Data Structures",
+        "section": "01",
+        "start": "09:00",
+        "end": "09:50",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      },
+      {
+        "section_id": 14,
+        "course": "ENG210",
+        "title": "Academic Writing",
+        "section": "01",
+        "start": "13:00",
+        "end": "14:15",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "TUE": [
+      {
+        "section_id": 5,
+        "course": "MATH221",
+        "title": "Calculus II",
+        "section": "01",
+        "start": "10:00",
+        "end": "11:00",
+        "location": null,
+        "conflict": true,
+        "outdated": false
+      },
+      {
+        "section_id": 6,
+        "course": "PSY101",
+        "title": "Introduction to Psychology",
+        "section": "01",
+        "start": "10:30",
+        "end": "11:45",
+        "location": null,
+        "conflict": true,
+        "outdated": false
+      },
+      {
+        "section_id": 8,
+        "course": "ECON101",
+        "title": "Principles of Microeconomics",
+        "section": "01",
+        "start": "14:00",
+        "end": "15:15",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "WED": [
+      {
+        "section_id": 3,
+        "course": "CS201",
+        "title": "Data Structures",
+        "section": "01",
+        "start": "09:00",
+        "end": "09:50",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      },
+      {
+        "section_id": 14,
+        "course": "ENG210",
+        "title": "Academic Writing",
+        "section": "01",
+        "start": "13:00",
+        "end": "14:15",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "THU": [
+      {
+        "section_id": 5,
+        "course": "MATH221",
+        "title": "Calculus II",
+        "section": "01",
+        "start": "10:00",
+        "end": "11:00",
+        "location": null,
+        "conflict": true,
+        "outdated": false
+      },
+      {
+        "section_id": 6,
+        "course": "PSY101",
+        "title": "Introduction to Psychology",
+        "section": "01",
+        "start": "10:30",
+        "end": "11:45",
+        "location": null,
+        "conflict": true,
+        "outdated": false
+      },
+      {
+        "section_id": 8,
+        "course": "ECON101",
+        "title": "Principles of Microeconomics",
+        "section": "01",
+        "start": "14:00",
+        "end": "15:15",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "FRI": [
+      {
+        "section_id": 3,
+        "course": "CS201",
+        "title": "Data Structures",
+        "section": "01",
+        "start": "09:00",
+        "end": "09:50",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      },
+      {
+        "section_id": 11,
+        "course": "CS318",
+        "title": "Logic Programming",
+        "section": "01",
+        "start": "13:00",
+        "end": "15:50",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ]
+  },
+  "time_unavailable": [],
+  "outdated_section_ids": []
+}

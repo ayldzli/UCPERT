@@ -12,6 +12,14 @@ mobile-first.**
 > AppHeader or the shared UI pieces (Frontend A owns them) – if you need a change there, ask A. Never edit `backend/`.
 > Run `npm run lint && npm run test` before every commit.
 
+> **Status (15 Dec 2026):** Steps 4–22 (planner core) were built in PR #23 – the `/planner` page with plan
+> picker, schedule (Week | List), conflict banner, Find courses, add flow with the "Resolve a time conflict" sheet,
+> switch section, course details + remove, error/loading/empty states, `src/lib/timetable.ts`, real API fixtures in
+> `src/test/fixtures/planner/` and 33 tests. **Frontend B: do Steps 1–3 (your setup), read the code of PR #23, then
+> continue at Step 23.** Step 25 (desktop) is partly done (two columns on `lg`, five day columns on `xl`) – check it.
+> Step 26 already has component tests for the schedule, resolve card, find courses and the planner page – add the
+> PrerequisitePanel / ElectivePanel tests.
+
 **What you build:** the weekly planner – the core of UCPERT and the whole of `design_idea.pdf`. A student picks a plan,
 adds course sections, sees them as **one card per day** (Monday … Friday), sees conflicts in red **with a ⚠ icon and the
 word "Conflict"** (not colour alone), resolves them with the "Resolve a time conflict" card, and sees prerequisite

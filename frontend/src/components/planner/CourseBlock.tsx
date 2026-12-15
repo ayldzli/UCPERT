@@ -8,12 +8,19 @@ interface CourseBlockProps {
   block: TimetableBlock;
   day: Day;
   color: CourseColor;
+  prerequisiteMissing?: boolean;
   /** Opens the course details. Without it the block is read-only (advisor view). */
   onSelect?: (sectionId: number) => void;
 }
 
 /** One class in a day card: code, title, time, section/location. Red with ⚠ when it conflicts. */
-export default function CourseBlock({ block, day, color, onSelect }: CourseBlockProps) {
+export default function CourseBlock({
+  block,
+  day,
+  color,
+  prerequisiteMissing = false,
+  onSelect,
+}: CourseBlockProps) {
   const style = BLOCK_STYLES[block.conflict ? "conflict" : color];
   const time = formatTimeRange(block.start, block.end);
   const place = block.location ?? `Section ${block.section}`;
@@ -23,6 +30,7 @@ export default function CourseBlock({ block, day, color, onSelect }: CourseBlock
   const label =
     `${visible}, ${dayName(day)}` +
     (block.conflict ? ", conflict" : "") +
+    (prerequisiteMissing ? ", prerequisite missing" : "") +
     (block.outdated ? ", from a replaced curriculum" : "");
   const content = (
     <>
@@ -42,6 +50,9 @@ export default function CourseBlock({ block, day, color, onSelect }: CourseBlock
         {place}
         {block.outdated && " · Outdated"}
       </span>
+      {prerequisiteMissing && (
+        <span className="text-warning mt-1 block text-xs font-medium">Prerequisite missing</span>
+      )}
     </>
   );
   const className = `block w-full min-w-0 rounded-xl border p-3 text-left break-words hyphens-auto xl:p-2 ${style}`;

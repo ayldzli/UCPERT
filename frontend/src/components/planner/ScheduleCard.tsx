@@ -23,7 +23,9 @@ import { BLOCK_STYLES } from "./colors";
 interface ScheduleCardProps {
   timetable: Timetable;
   conflicts: ConflictPair[];
+  missingPrerequisiteCodes?: Set<string>;
   onSelectBlock?: (sectionId: number) => void;
+  onRemoveBlock?: (sectionId: number) => void;
   onConflictDetails?: () => void;
 }
 
@@ -33,7 +35,9 @@ type View = "week" | "list";
 export default function ScheduleCard({
   timetable,
   conflicts,
+  missingPrerequisiteCodes,
   onSelectBlock,
+  onRemoveBlock,
   onConflictDetails,
 }: ScheduleCardProps) {
   const [view, setView] = useState<View>("week");
@@ -81,6 +85,7 @@ export default function ScheduleCard({
               day={day}
               blocks={blocksOf(timetable, day)}
               allCodes={codes}
+              missingPrerequisiteCodes={missingPrerequisiteCodes}
               onSelectBlock={onSelectBlock}
             />
           ))}
@@ -89,29 +94,47 @@ export default function ScheduleCard({
         <ul className="flex flex-col gap-2" aria-label="Courses in this plan">
           {uniqueCourses(timetable).map((c) => (
             <li key={c.sectionId}>
-              <button
-                type="button"
-                disabled={!onSelectBlock}
-                onClick={() => onSelectBlock?.(c.sectionId)}
-                className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${BLOCK_STYLES[c.conflict ? "conflict" : courseColor(c.course, codes)]}`}
+              <div
+                className={`flex items-center gap-2 rounded-xl border p-2 ${BLOCK_STYLES[c.conflict ? "conflict" : courseColor(c.course, codes)]}`}
               >
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold">
-                    {courseCode(c.course)} · Section {c.section}
+                <button
+                  type="button"
+                  disabled={!onSelectBlock}
+                  onClick={() => onSelectBlock?.(c.sectionId)}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3 p-1 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold">
+                      {courseCode(c.course)} · Section {c.section}
+                    </span>
+                    <span className="block font-medium">{c.title}</span>
+                    <span className="block text-sm">
+                      {formatDays(c.meetings)} ·{" "}
+                      {formatTimeRange(c.meetings[0].start, c.meetings[0].end)}
+                    </span>
+                    {missingPrerequisiteCodes?.has(c.course) && (
+                      <span className="text-warning block text-sm font-medium">
+                        Prerequisite missing
+                      </span>
+                    )}
                   </span>
-                  <span className="block font-medium">{c.title}</span>
-                  <span className="block text-sm">
-                    {formatDays(c.meetings)} ·{" "}
-                    {formatTimeRange(c.meetings[0].start, c.meetings[0].end)}
-                  </span>
-                </span>
-                {c.conflict && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
-                    <AlertTriangle aria-hidden="true" className="size-4" />
-                    Conflict
-                  </span>
+                  {c.conflict && (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
+                      <AlertTriangle aria-hidden="true" className="size-4" />
+                      Conflict
+                    </span>
+                  )}
+                </button>
+                {onRemoveBlock && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveBlock(c.sectionId)}
+                    className="text-conflict min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium hover:underline"
+                  >
+                    Remove
+                  </button>
                 )}
-              </button>
+              </div>
             </li>
           ))}
         </ul>

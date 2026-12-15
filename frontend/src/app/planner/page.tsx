@@ -16,6 +16,8 @@ import { sectionToResolve, uniqueCourses } from "@/lib/timetable";
 import CourseDetailsSheet from "@/components/planner/CourseDetailsSheet";
 import CreatePlanCard from "@/components/planner/CreatePlanCard";
 import FindCoursesCard from "@/components/planner/FindCoursesCard";
+import PrerequisitePanel from "@/components/planner/PrerequisitePanel";
+import ElectivePanel from "@/components/planner/ElectivePanel";
 import PlanHeaderCard, { NEW_PLAN } from "@/components/planner/PlanHeaderCard";
 import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
@@ -155,6 +157,15 @@ function PlanView({
     () => new Set(conflicts.flatMap((c) => [c.section_a.id, c.section_b.id])),
     [conflicts],
   );
+  const missingPrerequisiteCodes = useMemo(
+    () =>
+      new Set(
+        (data?.prerequisites?.warnings ?? []).flatMap((warning) =>
+          warning.course ? [warning.course] : [],
+        ),
+      ),
+    [data],
+  );
   // The section to offer alternatives for: the one the student picked, else the one added last.
   const resolveTarget =
     inline && conflictIds.has(inline.sectionId) ? inline.sectionId : sectionToResolve(conflicts);
@@ -289,7 +300,9 @@ function PlanView({
         <ScheduleCard
           timetable={timetable}
           conflicts={conflicts}
+          missingPrerequisiteCodes={missingPrerequisiteCodes}
           onSelectBlock={setSelected}
+          onRemoveBlock={(id) => run(() => api.removeSection(planId, id))}
           onConflictDetails={() =>
             resolveRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
           }
@@ -300,7 +313,15 @@ function PlanView({
         <FindCoursesCard
           plannedIds={plannedIds}
           plannedCodes={plannedCodes}
+          missingPrerequisiteCodes={missingPrerequisiteCodes}
           busy={busy}
+          onAdd={(id) => add(id)}
+        />
+        <PrerequisitePanel report={data.prerequisites} />
+        <ElectivePanel
+          planId={planId}
+          busy={busy}
+          refreshKey={`${timetable.course_count}-${timetable.status}`}
           onAdd={(id) => add(id)}
         />
         {showInline && (

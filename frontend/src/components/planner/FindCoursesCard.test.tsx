@@ -75,4 +75,9 @@ describe("FindCoursesCard", () => {
       expect(api.searchCourses).toHaveBeenLastCalledWith({ q: "psy", limit: 100 }),
     );
   });
+
+  it("marks a course card when a prerequisite is missing", async () => {
+    renderCard({ missingPrerequisiteCodes: new Set(["PSY101"]) });
+    expect((await screen.findAllByText("Prerequisite missing")).length).toBe(2);
+  });
 });

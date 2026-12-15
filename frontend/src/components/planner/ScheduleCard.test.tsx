@@ -76,4 +76,24 @@ describe("ScheduleCard", () => {
     render(<ScheduleCard timetable={timetableTimeUnavailable} conflicts={[]} />);
     expect(screen.getByRole("status")).toHaveTextContent(/HIST120/);
   });
+
+  it("provides the responsive schedule columns and a removable List view row", async () => {
+    const onRemoveBlock = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <ScheduleCard
+        timetable={timetableConflict}
+        conflicts={conflicts.conflicts}
+        onRemoveBlock={onRemoveBlock}
+      />,
+    );
+
+    // md=768 two columns, lg=1024 three columns, xl=1440 five columns.
+    const grid = container.querySelector(".md\\:grid-cols-2");
+    expect(grid).toHaveClass("lg:grid-cols-3", "xl:grid-cols-5");
+
+    await user.click(screen.getByRole("button", { name: "List" }));
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    expect(onRemoveBlock).toHaveBeenCalled();
+  });
 });

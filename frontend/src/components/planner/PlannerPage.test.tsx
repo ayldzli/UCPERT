@@ -31,6 +31,7 @@ vi.mock("@/lib/api", async (original) => ({
   getConflicts: vi.fn(),
   getPrerequisites: vi.fn(),
   getAlternatives: vi.fn(),
+  getElectives: vi.fn(),
   searchCourses: vi.fn(),
   addSection: vi.fn(),
   removeSection: vi.fn(),
@@ -43,6 +44,10 @@ beforeEach(() => {
   vi.mocked(api.getConflicts).mockReset().mockResolvedValue(noConflicts);
   vi.mocked(api.getPrerequisites).mockReset().mockResolvedValue(prerequisites);
   vi.mocked(api.getAlternatives).mockReset().mockResolvedValue(alternatives);
+  vi.mocked(api.getElectives).mockReset().mockResolvedValue({
+    available: true,
+    suggestions: [],
+  });
   vi.mocked(api.searchCourses).mockReset().mockResolvedValue(courses);
   vi.mocked(api.addSection).mockReset();
   vi.mocked(api.removeSection).mockReset().mockResolvedValue(undefined);

@@ -14,15 +14,17 @@ router = APIRouter(prefix="/curriculum", tags=["curriculum"])
 @router.post("/upload", status_code=201)
 async def upload(file: UploadFile = File(...), db: Session = Depends(get_db), user=Depends(current_student)):
     data = await file.read(MAX_UPLOAD_BYTES + 1)
+    # BUG-13: the filename is stored as text; drop NUL characters and keep it to the column size
+    filename = (file.filename or "upload").replace("\x00", "")[:255] or "upload"
     fmt = "?"
     try:
         if len(data) > MAX_UPLOAD_BYTES:
             raise ValidationFailed("The file is too large (max 5 MB).", [{"field": "file", "message": "Too large."}])
-        fmt, parsed = parser.parse_and_validate(file.filename, file.content_type, data)
+        fmt, parsed = parser.parse_and_validate(filename, file.content_type, data)
     except ServiceError as e:
-        cat.record_failed_upload(db, user, file.filename or "upload", fmt, e.message)
+        cat.record_failed_upload(db, user, filename, fmt, e.message)
         raise
-    up = cat.store_curriculum(db, user, file.filename, fmt, parsed)
+    up = cat.store_curriculum(db, user, filename, fmt, parsed)
     return {
         "upload_id": up.id,
         "status": up.status,

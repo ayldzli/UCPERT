@@ -10,3 +10,4 @@ htmlcov/
 node_modules/
 .next/
 .hypothesis/
+.schemathesis/

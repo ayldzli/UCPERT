@@ -1,0 +1,157 @@
+# Schemathesis API fuzzing – Backend Step 22
+# Server: uvicorn + PostgreSQL 16, sample curriculum uploaded, one plan shared with an advisor.
+# Check: not_a_server_error (no 5xx for any generated request). /auth/logout excluded (it would end the test session).
+# Before the fixes: 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
+
+== PostgreSQL, student token, all endpoints except logout
+Schemathesis v4.36.1
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.24s)
+
+     Base URL:         http://localhost:8078/
+     Specification:    Open API 3.1.0
+     Operations:       20 selected / 21 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.01s)
+
+     ⏭  20 skipped
+
+ ✅  Coverage (in 3.20s)
+
+     ✅ 20 passed
+
+ ✅  Fuzzing (in 9.13s)
+
+     ✅ 20 passed
+
+ ✅  Stateful (in 16.98s)
+
+     Scenarios:    261
+     API Links:    5 covered / 30 selected / 30 total (30 inferred)
+
+     ✅ 261 passed
+
+=================================== WARNINGS ===================================
+
+Authentication failed: 3 operations returned only 401/403 responses
+
+403 Forbidden (2 operations):
+  - GET /shared/{token}
+  - POST /shared/{token}/review
+401 Unauthorized (1 operation):
+  - POST /auth/login
+
+💡 Ensure valid authentication credentials are set via `--auth` or `-H`
+
+Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+  - DELETE /plans/{plan_id}/share/{token}
+  - POST /plans/{plan_id}/share
+
+💡 Check the operations that create this data - their responses do not yield usable identifiers
+
+Schema validation mismatch: 2 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+
+  - POST /auth/register
+  - POST /curriculum/upload
+
+💡 Check your schema constraints - API validation may be stricter than documented
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 20/21
+  Tested: 20
+
+Test Phases:
+  ⏭  Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ✅ Stateful
+
+Warnings:
+  ⚠️ Authentication failed: 3 operations returned only 401/403 responses
+  ⚠️ Missing test data: 2 operations repeatedly returned 404 responses
+  ⚠️ Schema validation mismatch: 2 operations mostly rejected generated data
+
+Test cases:
+  2282 generated, 2282 passed
+
+Seed: 42
+
+============================= 3 warnings in 29.37s =============================
+== PostgreSQL, advisor token, /shared endpoints
+Schemathesis v4.36.1
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.36s)
+
+     Base URL:         http://localhost:8078/
+     Specification:    Open API 3.1.0
+     Operations:       2 selected / 21 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.01s)
+
+     ⏭  2 skipped
+
+ ✅  Coverage (in 0.37s)
+
+     ✅ 2 passed
+
+ ✅  Fuzzing (in 0.56s)
+
+     ✅ 2 passed
+
+ ✅  Stateful (in 6.70s)
+
+     Scenarios:    151
+     API Links:    0 covered / 1 selected / 1 total (1 inferred)
+
+     ✅ 151 passed
+
+=================================== WARNINGS ===================================
+
+Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+No links point to this operation - nothing in the schema appears to provide the data it needs:
+  - GET /shared/{token}
+
+💡 Schemathesis found no operation that creates this data - create it outside the test run and provide the identifiers in your config file
+
+Reachable via links, but stateful testing never reached it:
+  - POST /shared/{token}/review
+
+💡 Raise `phases.stateful.max-steps` or run longer so stateful testing reaches these operations
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 2/21
+  Tested: 2
+
+Test Phases:
+  ⏭  Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ✅ Stateful
+
+Warnings:
+  ⚠️ Missing test data: 2 operations repeatedly returned 404 responses
+
+Test cases:
+  827 generated, 827 passed
+
+Seed: 42
+
+============================== 1 warning in 7.68s ==============================

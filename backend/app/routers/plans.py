@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, Response
-from pydantic import BaseModel, Field
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import current_student
+from app.params import BodyId, InputModel, PathId
 from app.services import catalogue_service as cat
 from app.services import conflict_engine as ce
 from app.services import plan_service as ps
@@ -11,12 +12,12 @@ from app.services import plan_service as ps
 router = APIRouter(prefix="/plans", tags=["plans"])
 
 
-class PlanIn(BaseModel):
+class PlanIn(InputModel):
     semester: str = Field(min_length=1, max_length=30)
 
 
-class AddSectionIn(BaseModel):
-    section_id: int
+class AddSectionIn(InputModel):
+    section_id: BodyId
     force: bool = False  # add even if it overlaps (plan moves to "has_conflicts")
 
 
@@ -35,29 +36,29 @@ def create(body: PlanIn, db: Session = Depends(get_db), user=Depends(current_stu
 
 
 @router.get("/{plan_id}")
-def get(plan_id: int, db: Session = Depends(get_db), user=Depends(current_student)):
+def get(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     return ps.timetable(ps.get_plan(db, plan_id, user))
 
 
 @router.post("/{plan_id}/sections", status_code=201)
-def add_section(plan_id: int, body: AddSectionIn, db: Session = Depends(get_db), user=Depends(current_student)):
+def add_section(plan_id: PathId, body: AddSectionIn, db: Session = Depends(get_db), user=Depends(current_student)):
     plan, conflicts = ps.add_section(db, user, plan_id, body.section_id, body.force)
     return {"plan": ps.timetable(plan), "conflicts": conflicts}
 
 
 @router.delete("/{plan_id}/sections/{section_id}", status_code=204)
-def remove_section(plan_id: int, section_id: int, db: Session = Depends(get_db), user=Depends(current_student)):
+def remove_section(plan_id: PathId, section_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     ps.remove_section(db, user, plan_id, section_id)
     return Response(status_code=204)
 
 
 @router.get("/{plan_id}/conflicts")
-def conflicts(plan_id: int, db: Session = Depends(get_db), user=Depends(current_student)):
+def conflicts(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     return ps.conflict_report(ps.get_plan(db, plan_id, user))
 
 
 @router.get("/{plan_id}/sections/{section_id}/alternatives")
-def alternatives(plan_id: int, section_id: int, db: Session = Depends(get_db), user=Depends(current_student)):
+def alternatives(plan_id: PathId, section_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     plan = ps.get_plan(db, plan_id, user)
     section = cat.get_section(db, user.id, section_id)
     target = ps.to_section_info(section)
@@ -71,7 +72,7 @@ def alternatives(plan_id: int, section_id: int, db: Session = Depends(get_db), u
 
 
 @router.get("/{plan_id}/prerequisites")
-def prerequisites(plan_id: int, db: Session = Depends(get_db), user=Depends(current_student)):
+def prerequisites(plan_id: PathId, db: Session = Depends(get_db), user=Depends(current_student)):
     plan = ps.get_plan(db, plan_id, user)
     warnings = ps.prerequisite_warnings(plan, user)
     return {"plan_id": plan_id, "all_met": not warnings, "warnings": warnings}

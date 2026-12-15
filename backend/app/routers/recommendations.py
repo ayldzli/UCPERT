@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import current_student
+from app.params import OptionalQueryId
 from app.services import catalogue_service as cat
 from app.services import elective_recommender as er
 from app.services import plan_service as ps
@@ -13,7 +14,7 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
 @router.get("/electives")
 def electives(
-    plan_id: int | None = None,
+    plan_id: OptionalQueryId = None,
     interests: str | None = Query(default=None, max_length=200),
     limit: int = Query(default=5, ge=1, le=20),
     db: Session = Depends(get_db),

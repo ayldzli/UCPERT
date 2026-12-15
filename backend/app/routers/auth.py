@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import BaseModel
+from pydantic import Field
 
 from app.deps import bearer_token, current_user, get_auth_service
+from app.params import InputModel
 from app.services.auth_service import AuthService
 from app.services.errors import TooManyRequests, Unauthorized
 from app.services.rate_limiter import login_key, login_limiter
@@ -9,18 +10,19 @@ from app.services.rate_limiter import login_key, login_limiter
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-class RegisterIn(BaseModel):
-    email: str
-    password: str
-    full_name: str
-    role: str = "student"
-    student_number: str | None = None
-    department: str | None = None
+class RegisterIn(InputModel):
+    # max lengths match the database columns (app/models.py), so long input is a 400, not a DB error
+    email: str = Field(max_length=255)
+    password: str = Field(max_length=256)
+    full_name: str = Field(max_length=120)
+    role: str = Field(default="student", max_length=20)
+    student_number: str | None = Field(default=None, max_length=30)
+    department: str | None = Field(default=None, max_length=120)
 
 
-class LoginIn(BaseModel):
-    email: str
-    password: str
+class LoginIn(InputModel):
+    email: str = Field(max_length=255)
+    password: str = Field(max_length=256)
 
 
 def user_out(u) -> dict:

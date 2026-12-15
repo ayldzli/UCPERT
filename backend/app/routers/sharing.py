@@ -1,22 +1,23 @@
 """Sharing endpoints – thin layer over SharingService (SDD UC-2)."""
 
 from fastapi import APIRouter, Depends, Response
-from pydantic import BaseModel, Field
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import current_advisor, current_student
+from app.params import InputModel, PathId
 from app.services import plan_service as ps
 from app.services.sharing_service import SharingService
 
 router = APIRouter(tags=["sharing"])
 
 
-class ShareIn(BaseModel):
-    advisor_email: str
+class ShareIn(InputModel):
+    advisor_email: str = Field(max_length=255)
 
 
-class ReviewIn(BaseModel):
+class ReviewIn(InputModel):
     comment: str = Field(default="", max_length=2000)
 
 
@@ -26,7 +27,7 @@ def get_sharing_service(db: Session = Depends(get_db)) -> SharingService:
 
 @router.post("/plans/{plan_id}/share", status_code=201)
 def share(
-    plan_id: int,
+    plan_id: PathId,
     body: ShareIn,
     db: Session = Depends(get_db),
     user=Depends(current_student),
@@ -37,7 +38,7 @@ def share(
 
 @router.delete("/plans/{plan_id}/share/{token}", status_code=204)
 def revoke(
-    plan_id: int,
+    plan_id: PathId,
     token: str,
     db: Session = Depends(get_db),
     user=Depends(current_student),

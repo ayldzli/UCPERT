@@ -292,6 +292,14 @@ def _is_whole_number(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)  # BUG-05: True is an int in Python
 
 
+# Database column sizes (app/models.py) – longer text is reported as a field error instead of failing on save.
+MAX_LEN = {"program": 120, "title": 200, "category": 60, "section": 10, "instructor": 120, "location": 60}
+
+
+def _too_long(value, key) -> bool:
+    return isinstance(value, str) and len(value.strip()) > MAX_LEN[key]
+
+
 def validate_curriculum(doc: dict) -> dict:
     """Validate and normalise a parsed curriculum. Raises ValidationFailed listing every problem."""
     errors: list[dict] = []
@@ -324,6 +332,10 @@ def validate_curriculum(doc: dict) -> dict:
         title = str(c.get("title", "")).strip()
         if not title:
             err(f"{p}.title", "Course title is required.")
+        elif _too_long(title, "title"):
+            err(f"{p}.title", f"Course title is too long (max {MAX_LEN['title']} characters).")
+        if _too_long(c.get("category"), "category"):
+            err(f"{p}.category", f"Category is too long (max {MAX_LEN['category']} characters).")
 
         credits = c.get("credits")
         if credits is not None and (not _is_whole_number(credits) or credits < 0 or credits > 30):
@@ -347,6 +359,10 @@ def validate_curriculum(doc: dict) -> dict:
             if not isinstance(s, dict) or not str(s.get("section", "")).strip():
                 err(f"{sp}.section", "Section code is required.")
                 continue
+            if _too_long(str(s["section"]), "section"):
+                err(f"{sp}.section", f"Section code is too long (max {MAX_LEN['section']} characters).")
+            if _too_long(s.get("instructor"), "instructor"):
+                err(f"{sp}.instructor", f"Instructor name is too long (max {MAX_LEN['instructor']} characters).")
             seats = s.get("seats")
             if seats is not None and (not _is_whole_number(seats) or seats < 0):
                 err(f"{sp}.seats", "Seats must be zero or a positive whole number.")
@@ -368,6 +384,9 @@ def validate_curriculum(doc: dict) -> dict:
                         ok = False
                 if ok and to_minutes(start) >= to_minutes(end):
                     err(mp, f"Start time {start} must be before end time {end}.")
+                    ok = False
+                if _too_long(m.get("location"), "location"):
+                    err(f"{mp}.location", f"Location is too long (max {MAX_LEN['location']} characters).")
                     ok = False
                 if ok:
                     # BUG-11: a section's own meetings must not repeat or overlap each other
@@ -419,9 +438,31 @@ def validate_curriculum(doc: dict) -> dict:
             continue
         completed.append({"code": str(cc["code"]).strip().upper().replace(" ", ""), "grade": grade})
 
+    if _too_long(doc.get("program"), "program"):
+        err("program", f"Program name is too long (max {MAX_LEN['program']} characters).")
     if errors:
         raise ValidationFailed("The curriculum is missing required data.", errors)
     return {"program": doc.get("program"), "courses": normalised, "completed_courses": completed}
+
+
+def _nul_fields(value, path: str = "") -> list[str]:
+    """Paths of every text value containing a NUL (0x00) character – PostgreSQL cannot store them (BUG-13)."""
+    if isinstance(value, str):
+        return [path or "$"] if "\x00" in value else []
+    if isinstance(value, dict):
+        return [f for k, v in value.items() for f in _nul_fields(v, f"{path}.{k}" if path else str(k))]
+    if isinstance(value, list):
+        return [f for i, v in enumerate(value) for f in _nul_fields(v, f"{path}[{i}]")]
+    return []
+
+
+def _reject_nul(doc: dict):
+    bad = _nul_fields(doc)
+    if bad:
+        raise ValidationFailed(
+            "The curriculum contains invalid characters.",
+            [{"field": f, "message": "NUL characters are not allowed."} for f in bad],
+        )
 
 
 def parse_and_validate(filename: str, content_type: str | None, data: bytes) -> tuple[str, dict]:
@@ -431,9 +472,11 @@ def parse_and_validate(filename: str, content_type: str | None, data: bytes) -> 
     if fmt == "XLSX":
         doc, rowmap = parse_xlsx_bytes(data)
         try:
+            _reject_nul(doc)
             return fmt, validate_curriculum(doc)
         except ValidationFailed as e:
             e.details = [{"field": _xlsx_field(d["field"], rowmap), "message": d["message"]} for d in e.details]
             raise
     doc = parse_json_bytes(data) if fmt == "JSON" else parse_pdf_bytes(data)
+    _reject_nul(doc)
     return fmt, validate_curriculum(doc)

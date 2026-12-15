@@ -65,6 +65,13 @@ It is empty by default, which closes advisor self-registration. Create advisors 
 with `uv run python scripts/create_advisor.py hoca@yildiz.edu.tr "Dr. Ayse Aydin"` – it asks for the password at a
 hidden prompt. Advisors see the plans shared with them at `GET /shared`.
 
+## Admin accounts and endpoints (beyond the SRS)
+Admins are created only on the server: `uv run python scripts/create_admin.py admin@yildiz.edu.tr "UCPERT Admin"`
+(Docker: `docker compose exec -it backend uv run --no-sync python scripts/create_admin.py ...`). The public register
+endpoint never accepts `"role": "admin"`. `/admin/*` offers statistics, user search, creating students/advisors,
+deleting accounts with their data, forcing a logout and an audit log of every admin change (see API_CONTRACT.md).
+Safety rules: no creating admins through the API, no deleting/logging out yourself or other admins there.
+
 ## Login rate limiting
 After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
 (default 60 s), `POST /auth/login` answers **429** with a `Retry-After` header until the oldest failure is a minute old.

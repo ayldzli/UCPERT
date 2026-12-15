@@ -126,6 +126,18 @@ def api(client):
 
 
 @pytest.fixture
+def admin(api, db_session):
+    """A logged-in admin. Admins cannot register through the API, so it is created like scripts/create_admin.py."""
+    from app.services.auth_service import AuthService, SessionRepository, UserRepository
+
+    AuthService(UserRepository(db_session), SessionRepository(db_session)).register(
+        "admin@yildiz.edu.tr", "Secret123!", "UCPERT Admin", role="admin", trusted=True
+    )
+    token = api.login(email="admin@yildiz.edu.tr").json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
 def student(api, sample_curriculum):
     """A logged-in student with the sample curriculum uploaded."""
     headers = api.headers_for(student_number="21011001", department="Computer Engineering")

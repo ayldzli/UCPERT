@@ -383,3 +383,8 @@ React Testing Library (component tests) · Playwright (+ `@axe-core/playwright`)
   rows for any new UI cases (TC-34+, agree numbers with B: A uses TC-34…TC-39, B uses TC-40…TC-49).
 - **Done when:** section written, numbers agreed with B.
 
+### Later (after D4, not part of this assignment) · Admin page
+- **Do (when the team decides to build it):** `src/app/admin/` with `RequireAuth role="admin"`: stats cards
+  (`GET /admin/stats`), a searchable user table (`GET /admin/users`) with "Log out" and "Delete" (confirmation dialog)
+  per row, an "Add advisor" form (`POST /admin/users`) and the audit log (`GET /admin/audit`). The backend is ready –
+  see "Admin" in API_CONTRACT.md. Not needed for Assignment 4.

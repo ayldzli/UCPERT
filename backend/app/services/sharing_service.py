@@ -1,0 +1,74 @@
+"""Sharing Service: a student shares a draft plan with a named advisor (SDD Fig. 1, UC-2, CD-1, SM-1).
+
+The service receives the database session in its constructor, so unit tests can pass a mock.
+Routers only parse the request, check who is logged in, and call these methods.
+"""
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app import models
+from app.services import plan_service as ps
+from app.services import security
+from app.services.errors import Forbidden, NotFound, ServiceUnavailable, ValidationFailed
+
+
+class SharingService:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def _commit(self, failure_message: str):
+        try:
+            self.db.commit()
+        except SQLAlchemyError as exc:
+            self.db.rollback()  # NFR-REL-04: nothing half-saved
+            raise ServiceUnavailable(failure_message) from exc
+
+    def share(self, plan: models.DraftPlan, advisor_email: str) -> dict:
+        """SM-1: Valid Draft / Has Conflicts -> Shared. `plan` must already be checked to belong to the student."""
+        if plan.status == "empty":
+            raise ValidationFailed("Add at least one course before sharing the plan.")
+        email = (advisor_email or "").strip().lower()
+        advisor = self.db.query(models.User).filter_by(email=email, role="advisor").first()
+        if advisor is None:
+            raise NotFound("No academic advisor account uses that email.")
+        perm = models.SharePermission(share_token=security.new_token(), plan_id=plan.id, advisor_id=advisor.id)
+        self.db.add(perm)
+        plan.status = "shared"
+        self._commit("The plan could not be shared. Please try again.")
+        return {"share_token": perm.share_token, "advisor": advisor.email, "status": plan.status}
+
+    def revoke(self, plan: models.DraftPlan, token: str) -> None:
+        perm = self.db.query(models.SharePermission).filter_by(share_token=token, plan_id=plan.id).first()
+        if perm is None:
+            raise NotFound("Share link not found.")
+        perm.is_revoked = True
+        self._commit("The share link could not be revoked. Please try again.")
+
+    def verified(self, token: str, advisor: models.User) -> models.SharePermission:
+        """SharePermission.verifyAccess (CD-1): only the named advisor, and only while not revoked."""
+        perm = self.db.query(models.SharePermission).filter_by(share_token=token).first()
+        if perm is None or perm.is_revoked:
+            raise NotFound("This shared plan is not available.")
+        if perm.advisor_id != advisor.id:
+            raise Forbidden("This plan was not shared with you.")
+        return perm
+
+    def shared_view(self, token: str, advisor: models.User) -> dict:
+        perm = self.verified(token, advisor)
+        plan = perm.plan
+        student = self.db.get(models.User, plan.owner_id)
+        return {
+            "student": {"name": student.full_name, "student_number": student.student_number},
+            "timetable": ps.timetable(plan),
+            "conflicts": ps.conflict_report(plan),
+            "prerequisite_warnings": ps.prerequisite_warnings(plan, student),
+        }
+
+    def submit_review(self, token: str, advisor: models.User, comment: str) -> dict:
+        """SM-1: Shared -> Reviewed."""
+        perm = self.verified(token, advisor)
+        perm.plan.status = "reviewed"
+        perm.plan.advisor_comment = comment
+        self._commit("The review could not be saved. Please try again.")
+        return {"plan_id": perm.plan_id, "status": "reviewed"}

@@ -80,4 +80,28 @@ describe("PlanHeaderCard Export menu", () => {
       "#find-courses",
     );
   });
+
+  it("offers Rename and Delete in the Plan options menu", async () => {
+    const onRename = vi.fn();
+    const onDelete = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <PlanHeaderCard
+        plans={plans}
+        planId={1}
+        status="valid_draft"
+        saving={false}
+        advisorComment={null}
+        onSelectPlan={vi.fn()}
+        onRename={onRename}
+        onDelete={onDelete}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Plan options" }));
+    await user.click(screen.getByRole("menuitem", { name: "Rename plan" }));
+    expect(onRename).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: "Plan options" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete plan" }));
+    expect(onDelete).toHaveBeenCalledOnce();
+  });
 });

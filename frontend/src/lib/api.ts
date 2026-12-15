@@ -1,6 +1,12 @@
 /** The only place that talks to the backend. Shapes follow docs/walkthroughs/API_CONTRACT.md. */
 import type {
   ActiveCurriculum,
+  AdminAuditList,
+  AdminStats,
+  AdminUser,
+  AdminUserList,
+  PasswordChanged,
+  PlanRenamed,
   AddSectionResponse,
   AlternativesResponse,
   ApiErrorBody,
@@ -283,6 +289,75 @@ export function calendarFileName(semester: string): string {
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
   return `ucpert-${slug || "plan"}.ics`;
+}
+
+/** Change my password; other devices are logged out, this one stays logged in. */
+export function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<PasswordChanged> {
+  return request<PasswordChanged>("/auth/password", {
+    method: "POST",
+    json: { current_password: currentPassword, new_password: newPassword },
+  });
+}
+
+export function renamePlan(planId: number, semester: string): Promise<PlanRenamed> {
+  return request<PlanRenamed>(`/plans/${planId}`, { method: "PATCH", json: { semester } });
+}
+
+/** Deletes the plan with its courses and share links. Cannot be undone. */
+export function deletePlan(planId: number): Promise<void> {
+  return request<void>(`/plans/${planId}`, { method: "DELETE" });
+}
+
+// ---- admin (beyond the SRS) ----------------------------------------------------------------
+
+export function adminStats(): Promise<AdminStats> {
+  return request<AdminStats>("/admin/stats");
+}
+
+export function adminUsers(
+  params: { q?: string; role?: string; limit?: number; offset?: number } = {},
+): Promise<AdminUserList> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  if (params.role) query.set("role", params.role);
+  query.set("limit", String(params.limit ?? 20));
+  query.set("offset", String(params.offset ?? 0));
+  return request<AdminUserList>(`/admin/users?${query}`);
+}
+
+export function adminCreateUser(user: {
+  email: string;
+  password: string;
+  full_name: string;
+  role: "student" | "advisor";
+  student_number?: string;
+  department?: string;
+}): Promise<AdminUser> {
+  const json: Record<string, unknown> = { ...user };
+  if (!user.student_number) delete json.student_number;
+  if (!user.department) delete json.department;
+  return request<AdminUser>("/admin/users", { method: "POST", json });
+}
+
+export function adminDeleteUser(userId: number): Promise<void> {
+  return request<void>(`/admin/users/${userId}`, { method: "DELETE" });
+}
+
+export function adminLogoutUser(userId: number): Promise<{ ended_sessions: number }> {
+  return request<{ ended_sessions: number }>(`/admin/users/${userId}/logout`, { method: "POST" });
+}
+
+export function adminAudit(
+  params: { limit?: number; offset?: number } = {},
+): Promise<AdminAuditList> {
+  const query = new URLSearchParams({
+    limit: String(params.limit ?? 20),
+    offset: String(params.offset ?? 0),
+  });
+  return request<AdminAuditList>(`/admin/audit?${query}`);
 }
 
 export function getTimetable(planId: number): Promise<Timetable> {

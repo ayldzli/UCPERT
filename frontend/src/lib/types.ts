@@ -307,3 +307,58 @@ export interface ReviewResult {
   plan_id: number;
   status: PlanStatus;
 }
+
+// ---- account and admin (beyond the SRS) ----------------------------------------------------
+
+/** POST /auth/password */
+export interface PasswordChanged {
+  message: string;
+  other_sessions_ended: number;
+}
+
+/** PATCH /plans/{id} */
+export interface PlanRenamed {
+  id: number;
+  semester: string;
+  status: PlanStatus;
+}
+
+/** GET /admin/stats */
+export interface AdminStats {
+  /** Roles with no accounts are missing. */
+  users: { total: number; student?: number; advisor?: number; admin?: number };
+  curriculum_uploads: Record<string, number>;
+  plans: Record<string, number>;
+  active_share_links: number;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  full_name: string;
+  role: Role;
+  student_number: string | null;
+  department: string | null;
+  created_at: string;
+  plan_count: number;
+  upload_count: number;
+}
+
+export interface AdminUserList {
+  total: number;
+  items: AdminUser[];
+}
+
+export interface AdminAuditItem {
+  id: number;
+  admin: string;
+  action: string;
+  target: string | null;
+  details: string | null;
+  at: string;
+}
+
+export interface AdminAuditList {
+  total: number;
+  items: AdminAuditItem[];
+}

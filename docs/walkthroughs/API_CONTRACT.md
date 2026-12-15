@@ -361,7 +361,7 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 
 ---
 
-## Admin (beyond the SRS – backend ready, frontend page later)
+## Admin (beyond the SRS – screens at `/admin`)
 
 Admin accounts cannot register: they are created on the server with
 `uv run python scripts/create_admin.py admin@yildiz.edu.tr "UCPERT Admin"`. Every `/admin` endpoint answers **401**

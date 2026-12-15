@@ -10,11 +10,12 @@ import type { Role } from "@/lib/types";
 import Card from "@/components/Card";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
-const tabs = [
+const studentTabs = [
   { href: "/planner", label: "Course planner" },
   { href: "/courses", label: "Courses" },
   { href: "/upload", label: "Curriculum" },
 ];
+const advisorTabs = [{ href: "/advisor", label: "Advisor inbox" }];
 
 function initials(name: string): string {
   return name
@@ -123,7 +124,7 @@ export default function AppHeader() {
 
         {user && (
           <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
-            {tabs.map((tab) => {
+            {(user.role === "advisor" ? advisorTabs : studentTabs).map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link

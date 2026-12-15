@@ -31,7 +31,7 @@ REQS = [
         "FR-02",
         "Authenticate users before protected functions",
         "US-02",
-        "TC-04, TC-05, TC-07",
+        "TC-04, TC-05, TC-07, TC-52",
         [r"test_login_", r"test_protected_endpoint_without_token", r"test_resolve_", r"test_sixth_failed_login"],
         "",
         "Pass",
@@ -57,7 +57,7 @@ REQS = [
         "FR-05",
         "Accept curriculum uploads in JSON and PDF (Excel added beyond the SRS)",
         "US-04",
-        "TC-09, TC-10, TC-13",
+        "TC-09, TC-10, TC-13, TC-50",
         [
             r"test_upload_valid_",
             r"test_pdf_layout_is_parsed",
@@ -72,7 +72,7 @@ REQS = [
         "FR-06",
         "Validate uploads; report unsupported format, unreadable content, missing data",
         "US-05",
-        "TC-11, TC-12",
+        "TC-11, TC-12, TC-51, TC-54",
         [
             r"test_upload_unsupported_type",
             r"test_unsupported_file_type",
@@ -120,7 +120,7 @@ REQS = [
         "FR-10",
         "Add course sections to a draft plan",
         "US-08",
-        "TC-17, TC-18",
+        "TC-17, TC-18, TC-55",
         [
             r"test_add_section_returns_201",
             r"test_duplicate_section_returns_409",
@@ -364,7 +364,7 @@ REQS = [
         "NFR-REL-02",
         "Clear error message when an operation fails",
         "–",
-        "TC-02, TC-11, TC-12",
+        "TC-02, TC-11, TC-12, TC-53, TC-54",
         [
             r"test_register_database_error",
             r"test_login_database_error",
@@ -392,6 +392,7 @@ REQS = [
         [
             r"test_upload_missing_fields_returns_400_and_keeps_previous",
             r"test_store_curriculum_rolls_back",
+            r"test_upload_lifecycle_states_are_stored",
             r"test_share_database_error_rolls_back",
         ],
         "",

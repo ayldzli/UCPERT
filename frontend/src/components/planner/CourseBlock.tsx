@@ -33,15 +33,15 @@ export default function CourseBlock({ block, day, color, onSelect }: CourseBlock
           />
         )}
       </span>
-      <span className="mt-1 block font-medium">{block.title}</span>
-      <span className="mt-1 block text-sm">{time}</span>
+      <span className="mt-1 block font-medium xl:text-sm">{block.title}</span>
+      <span className="mt-1 block text-sm xl:text-xs">{time}</span>
       <span className="mt-1 block text-xs opacity-80">
         {block.location ?? `Section ${block.section}`}
         {block.outdated && " · Outdated"}
       </span>
     </>
   );
-  const className = `block w-full rounded-xl border p-3 text-left ${style}`;
+  const className = `block w-full min-w-0 rounded-xl border p-3 text-left break-words hyphens-auto xl:p-2.5 ${style}`;
   if (!onSelect) {
     return (
       <div className={className} aria-label={label} role="group">

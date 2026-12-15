@@ -19,7 +19,7 @@ export default function DayCard({ day, blocks, allCodes, onSelectBlock }: DayCar
       aria-label={`${dayName(day)}${conflict ? ", has a conflict" : ""}`}
       className={`rounded-2xl border p-3 ${conflict ? "border-conflict-border bg-conflict-bg" : "border-border bg-page"}`}
     >
-      <header className="mb-3 flex items-center justify-between gap-2 px-1">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
         <h3 className="text-ink font-semibold">{dayName(day)}</h3>
         {conflict ? (
           <span className="text-conflict inline-flex items-center gap-1 text-sm font-medium">

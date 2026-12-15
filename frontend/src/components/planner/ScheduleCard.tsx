@@ -70,7 +70,7 @@ export default function ScheduleCard({
           text="Search below and tap “+ Add” – your classes appear here, one card per day."
         />
       ) : view === "week" ? (
-        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-5 lg:items-start">
+        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:grid-cols-3 xl:grid-cols-5">
           {visibleDays(timetable).map((day) => (
             <DayCard
               key={day}

@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
@@ -20,6 +21,7 @@ import PlanHeaderCard, { NEW_PLAN } from "@/components/planner/PlanHeaderCard";
 import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
 import Sheet from "@/components/planner/Sheet";
+import TimetableGenerator from "@/components/planner/TimetableGenerator";
 import { usePlanner } from "@/components/planner/usePlanner";
 
 /** A blocked Add (409 overlap): what clashes and which other sections would fit. */
@@ -142,6 +144,7 @@ function PlanView({
   const [blocked, setBlocked] = useState<BlockedAdd | null>(null);
   const [inline, setInline] = useState<InlineResolve | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [generating, setGenerating] = useState(false);
   const resolveRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false); // stops double requests from fast double clicks
 
@@ -294,6 +297,20 @@ function PlanView({
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
+        <Card className="flex flex-col gap-3 print:hidden">
+          <h2 className="text-ink text-lg font-medium">Not sure which sections?</h2>
+          <p className="text-muted text-sm">
+            Pick your courses and get timetables without overlaps, ranked by your preferences.
+          </p>
+          <Button
+            variant="secondary"
+            className="self-start"
+            icon={<Sparkles aria-hidden="true" className="size-4" />}
+            onClick={() => setGenerating(true)}
+          >
+            Make me a timetable
+          </Button>
+        </Card>
         <FindCoursesCard
           plannedIds={plannedIds}
           plannedCodes={plannedCodes}
@@ -321,6 +338,21 @@ function PlanView({
           </div>
         )}
       </div>
+
+      {generating && (
+        <Sheet title="Make me a timetable" onClose={() => setGenerating(false)}>
+          <TimetableGenerator
+            planId={planId}
+            initialCourses={planned.map((p) => p.course)}
+            onApplied={() => {
+              setGenerating(false);
+              setInline(null);
+              void refresh();
+              onPlansChanged();
+            }}
+          />
+        </Sheet>
+      )}
 
       {blocked && (
         <Sheet title="Resolve a time conflict" onClose={() => setBlocked(null)}>

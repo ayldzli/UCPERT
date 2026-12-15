@@ -14,24 +14,10 @@ import {
   Printer,
   Trash2,
 } from "lucide-react";
-import Badge from "@/components/Badge";
+import PlanStatusBadge from "./PlanStatusBadge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import type { PlanStatus, PlanSummary } from "@/lib/types";
-
-const STATUS_LABEL: Record<PlanStatus, string> = {
-  empty: "Draft plan",
-  valid_draft: "Draft plan",
-  has_conflicts: "Has conflicts",
-  shared: "Shared",
-  reviewed: "Reviewed",
-};
-
-const STATUS_STYLE: Partial<Record<PlanStatus, string>> = {
-  has_conflicts: "border-conflict-border bg-conflict-bg text-conflict",
-  reviewed: "border-success-border bg-success-bg text-success",
-  shared: "border-primary/30 bg-primary-soft text-primary",
-};
 
 export const NEW_PLAN = "new";
 
@@ -106,7 +92,7 @@ export default function PlanHeaderCard({
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-ink text-3xl">Build your semester</h1>
-        <Badge className={STATUS_STYLE[status] ?? ""}>{STATUS_LABEL[status]}</Badge>
+        <PlanStatusBadge status={status} />
       </div>
       <p className="text-muted text-lg">
         A little planning. A better week. Add courses and find your balance.

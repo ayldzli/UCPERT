@@ -11,13 +11,14 @@ import Card from "@/components/Card";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
-const tabs = [
+const studentTabs = [
   { href: "/planner", label: "Course planner" },
   { href: "/courses", label: "Courses" },
   { href: "/upload", label: "Curriculum" },
 ];
 /** Admins only manage accounts (beyond the SRS). */
 const adminTabs = [{ href: "/admin", label: "Admin" }];
+const advisorTabs = [{ href: "/advisor", label: "Advisor inbox" }];
 
 function initials(name: string): string {
   return name
@@ -40,8 +41,8 @@ function Logo({ role }: { role?: Role }) {
       </span>
       <span className="leading-tight">
         <span className="block text-base">UCPERT</span>
-        <span className="text-muted block text-[10px] tracking-wide uppercase">
-          Plan your semester
+        <span className="text-muted block text-[10px] tracking-wide whitespace-nowrap uppercase">
+          Course planner
         </span>
       </span>
     </Link>
@@ -139,7 +140,12 @@ export default function AppHeader() {
 
         {user && (
           <nav aria-label="Main" className="flex flex-wrap gap-2 lg:order-2">
-            {(user.role === "admin" ? adminTabs : tabs).map((tab) => {
+            {(user.role === "admin"
+              ? adminTabs
+              : user.role === "advisor"
+                ? advisorTabs
+                : studentTabs
+            ).map((tab) => {
               const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link

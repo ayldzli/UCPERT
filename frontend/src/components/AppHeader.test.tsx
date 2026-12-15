@@ -54,6 +54,17 @@ describe("AppHeader logo", () => {
     expect(screen.getByRole("link", { name: /UCPERT/ })).toHaveAttribute("href", href);
   });
 
+  it("gives advisors their inbox tab instead of the student tabs", () => {
+    auth.value = { ...auth.value, user: user("advisor") };
+    render(<AppHeader />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Advisor inbox"]);
+  });
+
   it("gives admins the Admin tab and every user a Change password item", async () => {
     auth.value = { ...auth.value, user: user("admin") };
     const u = userEvent.setup();

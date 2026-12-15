@@ -21,6 +21,7 @@ import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
 import { DeletePlanDialog, RenamePlanDialog } from "@/components/planner/PlanDialogs";
 import Sheet from "@/components/planner/Sheet";
+import ShareWithAdvisor from "@/components/planner/ShareWithAdvisor";
 import { usePlanner } from "@/components/planner/usePlanner";
 
 /** A blocked Add (409 overlap): what clashes and which other sections would fit. */
@@ -150,6 +151,7 @@ function PlanView({
   const [inline, setInline] = useState<InlineResolve | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [planDialog, setPlanDialog] = useState<"rename" | "delete" | null>(null);
+  const [sharing, setSharing] = useState(false);
   const resolveRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false); // stops double requests from fast double clicks
 
@@ -286,6 +288,7 @@ function PlanView({
           onDownloadCalendar={() => void downloadCalendar(planId, timetable.semester)}
           onRename={() => setPlanDialog("rename")}
           onDelete={() => setPlanDialog("delete")}
+          onReview={() => setSharing(true)}
         />
         {timetable.outdated_section_ids.length > 0 && timetable.message && (
           <Alert tone="amber" title="Outdated courses">
@@ -350,6 +353,11 @@ function PlanView({
           onDeleted={onPlanDeleted}
           onClose={() => setPlanDialog(null)}
         />
+      )}
+      {sharing && (
+        <Sheet title="Share with an advisor" onClose={() => setSharing(false)}>
+          <ShareWithAdvisor planId={planId} onShared={() => void refresh()} />
+        </Sheet>
       )}
       {blocked && (
         <Sheet title="Resolve a time conflict" onClose={() => setBlocked(null)}>

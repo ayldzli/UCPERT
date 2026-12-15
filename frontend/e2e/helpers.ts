@@ -79,3 +79,28 @@ export async function createConflictPlan(
   }
   return id;
 }
+
+/** Code the backend accepts for advisor sign-up in the e2e run (ADVISOR_REGISTRATION_CODE, set in CI). */
+export const ADVISOR_CODE = process.env.E2E_ADVISOR_CODE ?? "e2e-advisor-code";
+
+/** Registers and logs in a fresh advisor; returns null when the backend has no matching advisor code. */
+export async function createAdvisor(
+  request: APIRequestContext,
+): Promise<{ email: string; token: string } | null> {
+  const email = uniqueEmail("advisor").replace("@std.", "@");
+  const registered = await request.post(`${API_URL}/auth/register`, {
+    data: {
+      email,
+      password: PASSWORD,
+      full_name: "Dr. E2E Advisor",
+      role: "advisor",
+      advisor_code: ADVISOR_CODE,
+    },
+  });
+  if (!registered.ok()) return null;
+  const login = await request.post(`${API_URL}/auth/login`, {
+    data: { email, password: PASSWORD },
+  });
+  const { access_token } = (await login.json()) as { access_token: string };
+  return { email, token: access_token };
+}

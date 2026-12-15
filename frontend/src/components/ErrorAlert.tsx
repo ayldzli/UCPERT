@@ -15,7 +15,7 @@ export default function ErrorAlert({ error, className }: { error: unknown; class
   return (
     <Alert tone="red" title={message} className={className}>
       {details.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="max-h-64 list-disc space-y-1 overflow-y-auto pl-5">
           {details.map((d, i) => (
             <li key={`${d.field}-${i}`}>
               <span className="font-medium">{d.field}</span> – {d.message}

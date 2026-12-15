@@ -149,6 +149,28 @@ A failed upload **keeps the previous curriculum active**. Text fields must be te
 
 ## Courses
 
+
+### `GET /curriculum/progress?plan_id=` → 200 – graduation progress (beyond the SRS)
+
+```json
+{ "program": "Computer Engineering (B.Sc.)", "plan_id": null,
+  "credits": { "done": 11, "planned": 0, "total": 34, "percent": 32 },
+  "required": { "done": 3, "planned": 0, "retake": 0, "remaining": 4,
+                "courses": [ { "code": "CS101", "title": "Introduction to Programming", "credits": 4,
+                               "status": "done", "grade": "BB" } ] },
+  "electives": { "done": 0, "planned": 0, "needed": 9, "remaining": 9 },
+  "complete": false, "defined_in_file": true }
+```
+
+The rules come from the curriculum file's optional block (JSON only):
+`"graduation": {"required": ["CS101", {"code": "MATH121", "title": "Calculus I", "credits": 4}], "elective_credits": 9,
+"total_credits": 34}`. `required` may list courses of other terms (object form with title and credits); without it
+the file's non-elective courses are required. A course is `done` with a passing grade (DD or better), `retake` with
+a failing one, `planned` when it is in the plan given by `plan_id` (your own plan, else 403/404). Every other passed
+course of the file counts as elective credit. Without `total_credits` the total is the required credits plus
+`elective_credits` when all are known, else `null`. 404 without a curriculum. Bad blocks are 400 field errors
+(`graduation`, `graduation.total_credits`, `graduation.required[i]`, `graduation.required[i].credits`, …).
+
 ### `GET /courses?q=&electives_only=&limit=&offset=` → 200
 `q` matches code (spaces ignored, `"CS 20"` finds CS201) or title, case-insensitive. `limit` 1–200 (default 50).
 ```json

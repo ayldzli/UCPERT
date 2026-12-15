@@ -1,5 +1,7 @@
 """Curriculum storage and Catalogue Service (SRS FR-05..FR-09; SDD Fig. 1, SM-2)."""
 
+import json
+
 from sqlalchemy import func, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
@@ -46,6 +48,12 @@ def store_curriculum(db: Session, user: models.User, filename: str, fmt: str, da
             owner_id=user.id, filename=filename, file_format=fmt, status="active", program=data.get("program")
         )
         db.add(upload)
+        if grad := data.get("graduation"):
+            upload.graduation = models.CurriculumGraduation(
+                required_codes=json.dumps(grad["required"]) if "required" in grad else None,
+                elective_credits=grad.get("elective_credits"),
+                total_credits=grad.get("total_credits"),
+            )
         for c in data["courses"]:
             course = models.Course(
                 code=c["code"],

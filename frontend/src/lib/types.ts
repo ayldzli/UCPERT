@@ -305,3 +305,27 @@ export interface ReviewResult {
   plan_id: number;
   status: PlanStatus;
 }
+
+// ---- graduation progress (beyond the SRS) ------------------------------------------------------
+
+export type RequirementStatus = "done" | "planned" | "retake" | "remaining";
+
+export interface RequiredCourse {
+  code: string;
+  title: string | null;
+  credits: number | null;
+  status: RequirementStatus;
+  /** Best grade so far (also for a failed course, status "retake"). */
+  grade: string | null;
+}
+
+export interface GraduationProgress {
+  program: string | null;
+  plan_id: number | null;
+  credits: { done: number; planned: number; total: number | null; percent: number | null };
+  required: { courses: RequiredCourse[] } & Record<RequirementStatus, number>;
+  electives: { done: number; planned: number; needed: number | null; remaining: number | null };
+  complete: boolean;
+  /** false: the file has no "graduation" block, so its non-elective courses are the required ones. */
+  defined_in_file: boolean;
+}

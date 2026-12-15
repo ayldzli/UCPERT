@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.config import MAX_UPLOAD_BYTES
@@ -8,6 +8,8 @@ from app.database import get_db
 from app.deps import current_student
 from app.services import catalogue_service as cat
 from app.services import curriculum_parser as parser
+from app.services import graduation_service
+from app.services import plan_service as ps
 from app.services.errors import ServiceError, ValidationFailed
 
 router = APIRouter(prefix="/curriculum", tags=["curriculum"])
@@ -69,3 +71,14 @@ def active(db: Session = Depends(get_db), user=Depends(current_student)):
         "status": up.status,
         "course_count": len(up.courses),
     }
+
+
+@router.get("/progress")
+def progress(
+    plan_id: int | None = Query(default=None, ge=1, description="Count this plan's courses as planned."),
+    db: Session = Depends(get_db),
+    user=Depends(current_student),
+):
+    """Graduation progress (beyond the SRS)."""
+    plan = ps.get_plan(db, plan_id, user) if plan_id is not None else None
+    return graduation_service.progress(db, user, plan)

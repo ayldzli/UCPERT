@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     Boolean,
     Column,
+    Date,
     DateTime,
     ForeignKey,
     Integer,
@@ -176,3 +177,21 @@ class AdminAction(Base):
     target_email = Column(String(255))
     details = Column(Text)
     created_at = Column(DateTime, default=utcnow)
+
+
+class CalendarFeed(Base):
+    """A plan's calendar subscription link (beyond the SRS). Calendar apps fetch GET /calendar/{token}.ics without
+    logging in, so the token is the only key: it is stored as a SHA-256 digest (like session tokens) and shown to the
+    student once. The start date and week count are fixed when the link is made, so the events do not move on every
+    refresh."""
+
+    __tablename__ = "calendar_feeds"
+
+    plan_id = Column(Integer, ForeignKey("draft_plans.id", ondelete="CASCADE"), primary_key=True)
+    token_digest = Column(String(64), nullable=False, unique=True, index=True)
+    start_date = Column(Date, nullable=False)
+    weeks = Column(Integer, nullable=False)
+    created_at = Column(DateTime, default=utcnow)
+    last_fetched_at = Column(DateTime)  # when a calendar app last read it, so the student sees it is working
+
+    plan = relationship("DraftPlan")

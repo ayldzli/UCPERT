@@ -19,6 +19,7 @@ import FindCoursesCard from "@/components/planner/FindCoursesCard";
 import PlanHeaderCard, { NEW_PLAN } from "@/components/planner/PlanHeaderCard";
 import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
+import CalendarSubscription from "@/components/planner/CalendarSubscription";
 import Sheet from "@/components/planner/Sheet";
 import { usePlanner } from "@/components/planner/usePlanner";
 
@@ -142,6 +143,7 @@ function PlanView({
   const [blocked, setBlocked] = useState<BlockedAdd | null>(null);
   const [inline, setInline] = useState<InlineResolve | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [subscribing, setSubscribing] = useState(false);
   const resolveRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false); // stops double requests from fast double clicks
 
@@ -276,6 +278,7 @@ function PlanView({
           advisorComment={timetable.advisor_comment}
           onSelectPlan={onSelectPlan}
           onDownloadCalendar={() => void downloadCalendar(planId, timetable.semester)}
+          onSubscribe={() => setSubscribing(true)}
         />
         {timetable.outdated_section_ids.length > 0 && timetable.message && (
           <Alert tone="amber" title="Outdated courses">
@@ -322,6 +325,11 @@ function PlanView({
         )}
       </div>
 
+      {subscribing && (
+        <Sheet title="Calendar subscription" onClose={() => setSubscribing(false)}>
+          <CalendarSubscription planId={planId} />
+        </Sheet>
+      )}
       {blocked && (
         <Sheet title="Resolve a time conflict" onClose={() => setBlocked(null)}>
           <ResolveConflictCard

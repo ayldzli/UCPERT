@@ -139,6 +139,7 @@ def delete_plan(db: Session, user: models.User, plan_id: int) -> None:
     try:
         # Share links first: done explicitly so it also works on SQLite, where foreign keys are off.
         db.query(models.SharePermission).filter_by(plan_id=plan.id).delete(synchronize_session=False)
+        db.query(models.CalendarFeed).filter_by(plan_id=plan.id).delete(synchronize_session=False)
         db.delete(plan)  # cascades to the planned sections
         db.commit()
     except SQLAlchemyError as exc:

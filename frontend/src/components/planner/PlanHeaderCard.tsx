@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowRight,
   CalendarPlus,
+  CalendarSync,
   ChevronDown,
   CloudCheck,
   Download,
@@ -43,6 +44,8 @@ interface PlanHeaderCardProps {
   onReview?: () => void;
   /** Downloads the plan as a calendar (.ics) file. Without it the Export menu only offers printing. */
   onDownloadCalendar?: () => void;
+  /** Opens the calendar subscription link (beyond the SRS). */
+  onSubscribe?: () => void;
 }
 
 /** "Build your semester": status badge, save state, semester (plan) picker, Export plan. */
@@ -55,6 +58,7 @@ export default function PlanHeaderCard({
   onSelectPlan,
   onReview,
   onDownloadCalendar,
+  onSubscribe,
 }: PlanHeaderCardProps) {
   const [exportOpen, setExportOpen] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
@@ -163,6 +167,20 @@ export default function PlanHeaderCard({
                 >
                   <CalendarPlus aria-hidden="true" className="text-muted size-4" />
                   Add to calendar (.ics)
+                </button>
+              )}
+              {onSubscribe && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={menuItem}
+                  onClick={() => {
+                    setExportOpen(false);
+                    onSubscribe();
+                  }}
+                >
+                  <CalendarSync aria-hidden="true" className="text-muted size-4" />
+                  Subscribe in a calendar app
                 </button>
               )}
             </div>

@@ -440,3 +440,61 @@ def test_bug25_sessions_are_stored_hashed_and_old_ones_cleaned_up(api, client, d
     assert first not in stored and second not in stored  # no usable tokens in the database
     assert stored == [token_digest(second)]  # the revoked session was removed at the next login
     assert client.get("/auth/me", headers={"Authorization": f"Bearer {second}"}).status_code == 200
+
+
+# ---------- BUG-27: requests froze for ~30 s at 100 users (connection-pool hold-and-wait deadlock) ----------
+
+
+def test_bug27_get_db_is_async_so_teardown_needs_no_thread():
+    import inspect
+
+    from app.database import get_db
+
+    assert inspect.isasyncgenfunction(get_db)
+
+
+def test_bug27_current_user_gives_the_connection_back_before_the_endpoint(api, db_session):
+    from app.deps import current_user
+    from app.services.auth_service import AuthService, SessionRepository, UserRepository
+
+    api.register()
+    token = api.login().json()["access_token"]
+    auth = AuthService(UserRepository(db_session), SessionRepository(db_session))
+    request = type("R", (), {"state": type("S", (), {})()})()
+
+    user = current_user(request, token, auth, db_session)
+
+    assert not db_session.in_transaction()  # connection is back in the pool
+    assert user.role == "student" and user.email == "ece@std.yildiz.edu.tr"  # still usable, nothing expired
+    assert request.state.user_id == user.id
+
+
+def test_bug27_login_does_not_hold_a_connection_while_hashing(api, db_session, monkeypatch):
+    from app.services import security
+
+    seen = []
+    real = security.verify_password
+    api.register()
+
+    def spy(password, stored):
+        seen.append(db_session.in_transaction())
+        return real(password, stored)
+
+    monkeypatch.setattr(security, "verify_password", spy)
+    assert api.login().status_code == 200
+    assert seen == [False]
+
+
+def test_bug27_exhausted_pool_answers_503_quickly(client, student, monkeypatch):
+    from sqlalchemy.exc import TimeoutError as PoolTimeout
+
+    from app.services.auth_service import AuthService
+
+    def busy(self, token):
+        raise PoolTimeout("QueuePool limit reached")
+
+    monkeypatch.setattr(AuthService, "resolve", busy)
+    r = client.get("/plans", headers=student)
+    assert r.status_code == 503
+    assert r.json()["error"] == "The server is busy right now. Please try again in a moment."
+    assert r.headers["Retry-After"] == "2"

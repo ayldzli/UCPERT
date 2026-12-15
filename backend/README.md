@@ -89,6 +89,13 @@ Settings (shell or `.env`): `LOG_LEVEL` (default `INFO`; `DEBUG`, `WARNING`, `ER
 are deleted). `logs/` is git-ignored. Uvicorn still prints its own access line too; add `--no-access-log` to keep
 only ours.
 
+## Database connection pool
+Per server process: `DB_POOL_SIZE` (default 20) + `DB_MAX_OVERFLOW` (20) PostgreSQL connections; a request that
+cannot get one within `DB_POOL_TIMEOUT` seconds (10) gets `503 "The server is busy right now…"` with `Retry-After: 2`
+instead of hanging. Requests never hold a connection while waiting for a thread (BUG-27, see
+`docs/d4_evidence/bug27_pool_check.log`; check it yourself with `performance/pool_check.py`). Keep
+workers × (pool + overflow) below PostgreSQL's `max_connections` (100 by default).
+
 ## Login rate limiting
 After `LOGIN_RATE_LIMIT` (default 5) failed logins for the same email from the same IP within `LOGIN_RATE_WINDOW`
 (default 60 s), `POST /auth/login` answers **429** with a `Retry-After` header until the oldest failure is a minute old.

@@ -15,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from app import models  # noqa: F401  (registers tables)
 from app.config import CORS_ORIGINS, LOG_BACKUP_DAYS, LOG_FILE, LOG_LEVEL
@@ -78,6 +79,16 @@ def create_app(create_tables: bool = True) -> FastAPI:
             return response
         finally:
             request_id_var.reset(token)
+
+    @app.exception_handler(PoolTimeout)
+    async def database_busy(request: Request, exc: PoolTimeout):
+        # BUG-27: every database connection is in use for longer than DB_POOL_TIMEOUT – say so quickly.
+        log.warning("Database pool exhausted on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=503,
+            content={"error": "The server is busy right now. Please try again in a moment."},
+            headers={"Retry-After": "2"},
+        )
 
     @app.exception_handler(DataError)
     async def database_data_error(request: Request, exc: DataError):

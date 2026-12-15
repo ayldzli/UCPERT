@@ -39,6 +39,12 @@ class UserRepository:
         self.db.refresh(user)
         return user
 
+    def release(self) -> None:
+        """Give the connection back to the pool before slow work (password hashing) – BUG-27."""
+        from app.database import release_connection
+
+        release_connection(self.db)
+
     def delete_with_data(self, user: models.User) -> None:
         """Delete the account and everything that belongs to it, in one transaction (beyond the SRS).
 
@@ -172,6 +178,7 @@ class AuthService:
         email = (email or "").strip().lower()
         try:
             user = self.users.get_by_email(email)
+            self.users.release()  # do not hold a database connection during the slow hash (BUG-27)
             # Same message *and the same hashing work* for an unknown email and a wrong password,
             # so accounts cannot be found by message or by response time (BUG-21).
             stored = user.password_hash if user else _dummy_password_hash()

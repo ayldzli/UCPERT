@@ -21,6 +21,11 @@ CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 # Failed logins allowed per (IP address, email) within the window, before 429 Too Many Requests.
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "5"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "60"))  # seconds
+# Database connection pool (PostgreSQL), per server process. A request that cannot get a connection within
+# DB_POOL_TIMEOUT seconds gets 503 "busy" instead of hanging (BUG-27).
+DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "20"))
+DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "20"))
+DB_POOL_TIMEOUT = float(os.getenv("DB_POOL_TIMEOUT", "10"))
 # Logging: level (DEBUG/INFO/WARNING/ERROR), optional file (rotated daily) and how many days of files to keep.
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 LOG_FILE = os.getenv("LOG_FILE", "")

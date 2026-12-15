@@ -124,3 +124,22 @@ def test_catalogue_before_upload_returns_404(api, client):
 def test_students_only_see_their_own_curriculum(api, client, student):
     other = api.headers_for(email="mert@std.yildiz.edu.tr")
     assert client.get("/courses", headers=other).status_code == 404
+
+
+def test_upload_lifecycle_states_are_stored(api, db_session, sample_curriculum):
+    # SDD SM-2: Active -> Superseded on a new upload; an invalid upload is stored as Validation Failed
+    # and does not replace the active curriculum (AD-1 "keep existing data").
+    from app import models
+
+    headers = api.headers_for()
+    api.upload_json(headers, sample_curriculum, filename="first.json")
+    api.upload_json(headers, sample_curriculum, filename="second.json")
+    api.upload_json(headers, {"courses": [{"code": "CS201", "title": ""}]}, filename="broken.json")
+
+    rows = db_session.query(models.CurriculumUpload).order_by(models.CurriculumUpload.id).all()
+    assert [(u.filename, u.status) for u in rows] == [
+        ("first.json", "superseded"),
+        ("second.json", "active"),
+        ("broken.json", "failed"),
+    ]
+    assert rows[2].error_detail == "The curriculum is missing required data."

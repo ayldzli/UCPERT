@@ -20,6 +20,8 @@ user_id_var: ContextVar[str] = ContextVar("user_id", default="-")
 FORMAT = "%(asctime)s %(levelname)-7s %(name)s [%(request_id)s] %(message)s"
 
 _SECRET_PATTERNS = [
+    # Tokens inside URL paths: share links (/shared/<token>) and calendar feeds (/calendar/<token>.ics).
+    (re.compile(r"(/(?:shared|calendar)/)[A-Za-z0-9_-]{8,}"), r"\1***"),
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1***"),
     (re.compile(r'(?i)("?(?:password|token|access_token|share_token|advisor_code)"?\s*[:=]\s*"?)[^"\s,}]+'), r"\1***"),
 ]

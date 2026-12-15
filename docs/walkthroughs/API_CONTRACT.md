@@ -215,6 +215,33 @@ Conflicting classes carry a warning in their description; sections without publi
 calendar description instead of as events. Use it as a link: `<a href="…/calendar.ics" download>` needs the token, so
 fetch it with `Authorization` and save the blob. **400** bad `start`/`weeks` · **403** not your plan · **404**.
 
+### Calendar subscription link (beyond the SRS)
+A secret link a calendar app subscribes to once, so plan changes show up without exporting again. Google Calendar
+refreshes subscribed links itself, roughly every 12–24 hours (Apple Calendar: every few minutes). Anyone with the link
+sees the plan's class times – nothing else – so it can be replaced or removed at any time.
+
+**`POST /plans/{id}/calendar-feed`** `{ "start": "2027-02-15", "weeks": 14 }` (both optional; defaults: next Monday,
+14) → **201**. Makes the link, or replaces it (the old link stops working at once). **This is the only time the link is
+returned** (it is stored as a SHA-256 digest, like session tokens):
+```json
+{ "exists": true, "start": "2027-02-15", "weeks": 14, "created_at": "2026-12-15T17:30:00Z", "last_fetched_at": null,
+  "url": "http://localhost:8000/calendar/<token>.ics", "webcal_url": "webcal://localhost:8000/calendar/<token>.ics",
+  "google_url": "https://www.google.com/calendar/render?cid=webcal://localhost:8000/calendar/<token>.ics",
+  "reachable_by_google": false }
+```
+`reachable_by_google` is false unless `PUBLIC_API_URL` (backend `.env`) is an `https` address on the internet –
+Google fetches the link from its own servers, so on `localhost` only a calendar app on the same computer can use it.
+Start and weeks are fixed with the link, so events never move on a refresh.
+**400** bad `start`/`weeks` · **403** not your plan · **404** unknown plan.
+
+**`GET /plans/{id}/calendar-feed`** → 200 `{ "exists", "start", "weeks", "created_at", "last_fetched_at" }` (no link;
+`last_fetched_at` shows a calendar app has read it). **`DELETE /plans/{id}/calendar-feed`** → **204**, the link stops
+working; **404** if there is none. Deleting the plan or the account removes it too.
+
+**`GET /calendar/{token}.ics`** (no login – calendar apps call it) → 200 `text/calendar`, built from the plan as it is
+now, same content as `calendar.ics` above. **404** unknown, replaced or removed link. Tokens in these URLs (and in
+`/shared/{token}`) are masked in the server log.
+
 ### `GET /plans/{id}` → 200 – the weekly timetable
 ```json
 { "plan_id": 1, "semester": "Fall 2026", "status": "has_conflicts", "total_credits": 13, "course_count": 4,

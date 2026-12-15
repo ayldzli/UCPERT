@@ -18,6 +18,9 @@ MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
 # Largest number of rows read from an uploaded Excel sheet (protects memory against huge sheets).
 MAX_XLSX_ROWS = int(os.getenv("MAX_XLSX_ROWS", "5000"))
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+# The backend's address as calendar apps see it, for calendar subscription links (beyond the SRS). Google Calendar
+# can only subscribe to an https address on the internet – localhost works for Apple Calendar on this computer only.
+PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "http://localhost:8000").rstrip("/")
 # Failed logins allowed per (IP address, email) within the window, before 429 Too Many Requests.
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "5"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "60"))  # seconds

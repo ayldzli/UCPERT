@@ -32,6 +32,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://postgres:${UCPERT_DB_PASSWORD:-postgres}@db:5432/ucpert_db
       CORS_ORIGINS: http://localhost:3000
+      PUBLIC_API_URL: http://localhost:8000
       ADVISOR_REGISTRATION_CODE: ${UCPERT_ADVISOR_CODE:-}
       LOG_LEVEL: ${UCPERT_LOG_LEVEL:-INFO}   # the log goes to `docker compose logs backend`
     ports:

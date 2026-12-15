@@ -114,6 +114,9 @@ class UserRepository:
         db.query(models.SharePermission).filter(
             models.SharePermission.plan_id.in_(plan_ids) | (models.SharePermission.advisor_id == user.id)
         ).delete(synchronize_session=False)
+        db.query(models.CalendarFeed).filter(models.CalendarFeed.plan_id.in_(plan_ids)).delete(
+            synchronize_session=False
+        )
         for plan in db.query(models.DraftPlan).filter(models.DraftPlan.owner_id == user.id):
             db.delete(plan)  # cascades to its planned sections
         for upload in db.query(models.CurriculumUpload).filter(models.CurriculumUpload.owner_id == user.id):

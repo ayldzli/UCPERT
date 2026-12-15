@@ -1,0 +1,39 @@
+{
+  "plan_id": 1,
+  "conflict_free": false,
+  "conflicts": [
+    {
+      "section_a": {
+        "id": 5,
+        "course": "MATH221",
+        "section": "01"
+      },
+      "section_b": {
+        "id": 6,
+        "course": "PSY101",
+        "section": "01"
+      },
+      "day": "TUE",
+      "overlap_start": "10:30",
+      "overlap_end": "11:00",
+      "message": "MATH221 and PSY101 overlap on TUE 10:30–11:00."
+    },
+    {
+      "section_a": {
+        "id": 5,
+        "course": "MATH221",
+        "section": "01"
+      },
+      "section_b": {
+        "id": 6,
+        "course": "PSY101",
+        "section": "01"
+      },
+      "day": "THU",
+      "overlap_start": "10:30",
+      "overlap_end": "11:00",
+      "message": "MATH221 and PSY101 overlap on THU 10:30–11:00."
+    }
+  ],
+  "time_unavailable": []
+}

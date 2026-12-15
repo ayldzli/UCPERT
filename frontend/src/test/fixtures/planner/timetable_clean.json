@@ -1,0 +1,41 @@
+{
+  "plan_id": 4,
+  "semester": "Spring 2027",
+  "status": "valid_draft",
+  "advisor_comment": null,
+  "total_credits": 4,
+  "course_count": 1,
+  "days": {
+    "MON": [],
+    "TUE": [
+      {
+        "section_id": 5,
+        "course": "MATH221",
+        "title": "Calculus II",
+        "section": "01",
+        "start": "10:00",
+        "end": "11:00",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "WED": [],
+    "THU": [
+      {
+        "section_id": 5,
+        "course": "MATH221",
+        "title": "Calculus II",
+        "section": "01",
+        "start": "10:00",
+        "end": "11:00",
+        "location": null,
+        "conflict": false,
+        "outdated": false
+      }
+    ],
+    "FRI": []
+  },
+  "time_unavailable": [],
+  "outdated_section_ids": []
+}

@@ -1,0 +1,64 @@
+{
+  "error": "This section overlaps with your plan.",
+  "details": {
+    "conflicts": [
+      {
+        "section_a": {
+          "id": 6,
+          "course": "PSY101",
+          "section": "01"
+        },
+        "section_b": {
+          "id": 5,
+          "course": "MATH221",
+          "section": "01"
+        },
+        "day": "TUE",
+        "overlap_start": "10:30",
+        "overlap_end": "11:00",
+        "message": "PSY101 and MATH221 overlap on TUE 10:30–11:00."
+      },
+      {
+        "section_a": {
+          "id": 6,
+          "course": "PSY101",
+          "section": "01"
+        },
+        "section_b": {
+          "id": 5,
+          "course": "MATH221",
+          "section": "01"
+        },
+        "day": "THU",
+        "overlap_start": "10:30",
+        "overlap_end": "11:00",
+        "message": "PSY101 and MATH221 overlap on THU 10:30–11:00."
+      }
+    ],
+    "alternatives": [
+      {
+        "section_id": 7,
+        "course": "PSY101",
+        "section": "02",
+        "available_seats": 14,
+        "meetings": [
+          {
+            "day": "MON",
+            "start": "12:00",
+            "end": "12:50"
+          },
+          {
+            "day": "WED",
+            "start": "12:00",
+            "end": "12:50"
+          },
+          {
+            "day": "FRI",
+            "start": "12:00",
+            "end": "12:50"
+          }
+        ]
+      }
+    ]
+  }
+}

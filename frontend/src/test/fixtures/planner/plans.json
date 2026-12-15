@@ -1,0 +1,18 @@
+[
+  {
+    "id": 4,
+    "semester": "Spring 2027",
+    "status": "valid_draft",
+    "course_count": 2,
+    "advisor_comment": null,
+    "outdated": false
+  },
+  {
+    "id": 1,
+    "semester": "Fall 2026",
+    "status": "has_conflicts",
+    "course_count": 6,
+    "advisor_comment": null,
+    "outdated": false
+  }
+]

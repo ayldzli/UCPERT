@@ -15,6 +15,7 @@ import {
   visibleDays,
 } from "@/lib/timetable";
 import ConflictBanner from "./ConflictBanner";
+import CreditLimitBanner from "./CreditLimitBanner";
 import DayCard from "./DayCard";
 import ScheduleSummary from "./ScheduleSummary";
 import TimeUnavailableNote from "./TimeUnavailableNote";
@@ -67,6 +68,7 @@ export default function ScheduleCard({
       </header>
 
       <ConflictBanner conflicts={conflicts} onDetails={onConflictDetails} />
+      <CreditLimitBanner limits={timetable.credit_limits} credits={timetable.total_credits} />
 
       {empty ? (
         <EmptyState
@@ -118,7 +120,9 @@ export default function ScheduleCard({
       )}
 
       <TimeUnavailableNote messages={timetable.time_unavailable} />
-      {!empty && <ScheduleSummary numbers={summary(timetable, conflicts)} />}
+      {!empty && (
+        <ScheduleSummary numbers={summary(timetable, conflicts)} limits={timetable.credit_limits} />
+      )}
     </Card>
   );
 }

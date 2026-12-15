@@ -3,11 +3,11 @@
 Converts ORM rows into conflict-engine dataclasses and keeps the plan state machine up to date.
 """
 
-from sqlalchemy import func
+from sqlalchemy import func, inspect
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
-from app import models
+from app import config, models
 from app.services import catalogue_service as cat
 from app.services import conflict_engine as ce
 from app.services import prerequisite_validator as pv
@@ -262,9 +262,41 @@ def timetable(plan: models.DraftPlan) -> dict:
         "time_unavailable": [s.label for s in result.time_unavailable],
         "outdated_section_ids": outdated,
     }
+    body["credit_limits"] = credit_check(plan, credits)
     if outdated:
         body["message"] = OUTDATED_MESSAGE
     return body
+
+
+def credit_limits_for(plan: models.DraftPlan) -> tuple[int | None, int | None]:
+    """The term's credit range: from the owner's active curriculum file, else TERM_MIN/MAX_CREDITS (0 = none)."""
+    state = inspect(plan, raiseerr=False)  # None for stand-in objects in unit tests
+    db = state.session if state is not None else None
+    row = None
+    if db is not None:
+        row = (
+            db.query(models.CurriculumCreditLimits)
+            .join(models.CurriculumUpload, models.CurriculumUpload.id == models.CurriculumCreditLimits.upload_id)
+            .filter(models.CurriculumUpload.owner_id == plan.owner_id, models.CurriculumUpload.status == "active")
+            .first()
+        )
+    if row is not None:
+        return row.min_credits, row.max_credits
+    return (config.TERM_MIN_CREDITS or None), (config.TERM_MAX_CREDITS or None)
+
+
+def credit_check(plan: models.DraftPlan, credits: int) -> dict | None:
+    """Beyond the SRS: whether the plan's credits are inside the term's range. A warning only – the advisor decides.
+    None when there is no range; an empty plan is never "under"."""
+    low, high = credit_limits_for(plan)
+    if low is None and high is None:
+        return None
+    status = "ok"
+    if high is not None and credits > high:
+        status = "over"
+    elif low is not None and plan.entries and credits < low:
+        status = "under"
+    return {"min": low, "max": high, "status": status}
 
 
 def history_of(user: models.User) -> dict[str, str]:

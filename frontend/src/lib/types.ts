@@ -164,6 +164,15 @@ export interface Timetable {
   outdated_section_ids: number[];
   /** Present when outdated_section_ids is not empty. */
   message?: string;
+  /** Beyond the SRS: the term's credit range and where the plan stands; null/missing when there is no range. */
+  credit_limits?: CreditLimits | null;
+}
+
+export interface CreditLimits {
+  min: number | null;
+  max: number | null;
+  /** An empty plan is never "under". */
+  status: "ok" | "under" | "over";
 }
 
 export interface SectionRef {

@@ -493,13 +493,42 @@ def validate_curriculum(doc: dict) -> dict:
         completed[cc_code] = _best_grade(completed[cc_code], grade) if cc_code in completed else grade
 
     program = _optional_text(doc.get("program"), "program", "Program name", "program", err)
+    credit_limits = _credit_limits(doc.get("credit_limits"), err)
     if errors:
         raise ValidationFailed("The curriculum is missing required data.", errors)
-    return {
+    result = {
         "program": program,
         "courses": normalised,
         "completed_courses": [{"code": k, "grade": v} for k, v in completed.items()],
     }
+    if credit_limits:
+        result["credit_limits"] = credit_limits
+    return result
+
+
+MAX_TERM_CREDITS = 100
+
+
+def _credit_limits(value, err) -> dict | None:
+    """Optional `"credit_limits": {"min": 12, "max": 24}` – the department's credit range for one term (beyond the
+    SRS). Either bound may be left out."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        err("credit_limits", 'Credit limits must be an object like {"min": 12, "max": 24}.')
+        return None
+    limits = {}
+    for key in ("min", "max"):
+        v = value.get(key)
+        if v is None:
+            continue
+        if not _is_whole_number(v) or not 0 <= v <= MAX_TERM_CREDITS:
+            err(f"credit_limits.{key}", f"Use a whole number from 0 to {MAX_TERM_CREDITS}.")
+            continue
+        limits[key] = v
+    if "min" in limits and "max" in limits and limits["min"] > limits["max"]:
+        err("credit_limits.max", "The maximum must not be below the minimum.")
+    return limits or None
 
 
 def _nul_fields(value, path: str = "") -> list[str]:

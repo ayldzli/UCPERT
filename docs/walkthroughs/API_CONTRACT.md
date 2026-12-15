@@ -234,6 +234,12 @@ fetch it with `Authorization` and save the blob. **400** bad `start`/`weeks` · 
   "advisor_comment": null,
   "outdated_section_ids": [] }
 ```
+**Beyond the SRS – credit range:** the timetable also has `"credit_limits": { "min": 12, "max": 24, "status": "ok" |
+"under" | "over" }` (`null` when there is no range). The range comes from the curriculum file's optional
+`"credit_limits": {"min": …, "max": …}` (JSON only; either bound may be left out), else the server's
+`TERM_MIN_CREDITS` / `TERM_MAX_CREDITS` (0 = none). An empty plan is never "under". It is a warning only – adding
+courses is never blocked. Bad ranges in an upload are field errors `credit_limits`, `credit_limits.min`/`.max`.
+
 - `days` always has `MON`–`FRI`; `SAT`/`SUN` appear only if a class meets then. Blocks are sorted by `start`.
 - One block per meeting, so a course meeting 3 days appears 3 times.
 - `conflict: true` → draw it red **and** with a text/icon marker (not colour alone).

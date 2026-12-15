@@ -76,6 +76,14 @@ def store_curriculum(db: Session, user: models.User, filename: str, fmt: str, da
                     existing[cc["code"]].grade = cc["grade"]
                 else:
                     user.completed_courses.append(models.CompletedCourse(course_code=cc["code"], grade=cc["grade"]))
+        limits = data.get("credit_limits")
+        if limits:
+            db.flush()  # gives the upload its id
+            db.add(
+                models.CurriculumCreditLimits(
+                    upload_id=upload.id, min_credits=limits.get("min"), max_credits=limits.get("max")
+                )
+            )
         db.commit()
         db.refresh(upload)
         return upload

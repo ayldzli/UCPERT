@@ -271,6 +271,8 @@ export interface ShareResult {
   share_token: string;
   advisor: string;
   status: PlanStatus;
+  /** true: the plan was already shared with this advisor – the same link is returned (no second inbox entry). */
+  already_shared?: boolean;
 }
 
 /** GET /plans/{id}/shares – active links only. */

@@ -1,6 +1,7 @@
 """Forgot password and email verification (beyond the SRS).
 
-- Password reset: `request_reset` always answers the same way (no hint whether an account exists), sends a one-time
+- Password reset: `request_reset` always answers the same way (no hint whether an account exists – also not by
+  timing: the email goes out after the response), sends a one-time
   link valid for PASSWORD_RESET_MINUTES, at most 3 per account per hour. `confirm_reset` sets the new password, ends
   every session (a reset usually means the old password is not safe) and counts as email verification.
 - Email verification: a link is sent when someone registers; until they click it, the app shows a reminder.
@@ -10,6 +11,7 @@ Tokens are random (32 bytes) and stored only as SHA-256 digests, like session to
 
 import logging
 import secrets
+from collections.abc import Callable
 from datetime import timedelta
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,6 +23,7 @@ from app.models import utcnow
 from app.services import mailer, security
 from app.services.auth_service import COMMON_MESSAGE, TOO_SHORT, password_problem, token_digest
 from app.services.errors import ServiceUnavailable, TooManyRequests, ValidationFailed
+from app.services.mailer import MailError
 from app.services.rate_limiter import RateLimiter
 
 log = logging.getLogger("ucpert.recovery")
@@ -47,42 +50,58 @@ def _commit(db: Session, failure: str):
 # ---------- password reset ----------
 
 
-def request_reset(db: Session, email: str) -> None:
-    """Send a reset link if the account exists. Same outcome either way, so it cannot be used to find accounts."""
+def request_reset(db: Session, email: str) -> Callable[[], None] | None:
+    """Check whether a reset email should go out; the sending itself is returned as a function to run *after* the
+    response. So an existing account answers as fast as an unknown one: the reply does not wait for the mail server
+    (timing would otherwise show which emails have accounts). Returns None when nothing is to be sent."""
     email = (email or "").strip().lower()
     user = db.query(models.User).filter(models.User.email == email).first()
     if user is None:
         log.info("Password reset requested for unknown %s", account_ref(email))
-        return
+        return None
     if reset_limiter.is_blocked(email):
         log.warning("Password reset not sent (rate limit) user=%s", user.id)
-        return
-    reset_limiter.hit(email)
-    token = _new_token()
-    now = utcnow()
-    # older unused links stop working: only the newest email counts
-    db.query(models.PasswordResetToken).filter(
-        models.PasswordResetToken.user_id == user.id, models.PasswordResetToken.used_at.is_(None)
-    ).update({models.PasswordResetToken.used_at: now}, synchronize_session=False)
-    db.add(
-        models.PasswordResetToken(
-            user_id=user.id,
-            token_digest=token_digest(token),
-            created_at=now,
-            expires_at=now + timedelta(minutes=config.PASSWORD_RESET_MINUTES),
-        )
-    )
-    _commit(db, "The reset link could not be created. Please try again.")
-    mailer.send(
-        user.email,
-        "Reset your UCPERT password",
-        f"Hello {user.full_name},\n\n"
-        f"Someone asked to reset the password of your UCPERT account. To choose a new password, open:\n\n"
-        f"{config.FRONTEND_URL}/reset-password?token={token}\n\n"
-        f"The link works once and expires in {config.PASSWORD_RESET_MINUTES} minutes. "
-        "If you did not ask for this, ignore this email – your password stays the same.\n\nUCPERT",
-    )
-    log.info("Password reset email sent user=%s", user.id)
+        return None
+    reset_limiter.hit(email)  # counted now, so a burst of requests cannot get past the limit before any is sent
+    user_id, to, name, bind = user.id, user.email, user.full_name, db.get_bind()
+
+    def deliver() -> None:
+        token = _new_token()
+        try:
+            mailer.send(
+                to,
+                "Reset your UCPERT password",
+                f"Hello {name},\n\n"
+                f"Someone asked to reset the password of your UCPERT account. To choose a new password, open:\n\n"
+                f"{config.FRONTEND_URL}/reset-password?token={token}\n\n"
+                f"The link works once and expires in {config.PASSWORD_RESET_MINUTES} minutes. "
+                "If you did not ask for this, ignore this email – your password stays the same.\n\nUCPERT",
+            )
+        except MailError:
+            return  # logged by the mailer; nothing saved, so an earlier emailed link keeps working
+        # Saved only once the email is out; older unused links stop working (only the newest email counts).
+        with Session(bind) as s:
+            now = utcnow()
+            s.query(models.PasswordResetToken).filter(
+                models.PasswordResetToken.user_id == user_id, models.PasswordResetToken.used_at.is_(None)
+            ).update({models.PasswordResetToken.used_at: now}, synchronize_session=False)
+            s.add(
+                models.PasswordResetToken(
+                    user_id=user_id,
+                    token_digest=token_digest(token),
+                    created_at=now,
+                    expires_at=now + timedelta(minutes=config.PASSWORD_RESET_MINUTES),
+                )
+            )
+            try:
+                s.commit()
+            except SQLAlchemyError:
+                s.rollback()
+                log.error("Reset link sent but not saved user=%s – the user must request a new one", user_id)
+                return
+        log.info("Password reset email sent user=%s", user_id)
+
+    return deliver
 
 
 def confirm_reset(db: Session, token: str, new_password: str) -> None:
@@ -134,12 +153,8 @@ def send_verification(db: Session, user: models.User) -> None:
         wait = RESEND_SECONDS - int((now - row.sent_at).total_seconds())
         raise TooManyRequests("A verification email was just sent. Try again in a minute.", wait)
     token = _new_token()
-    if row is None:
-        row = models.EmailVerification(user_id=user.id)
-        db.add(row)
-    row.token_digest = token_digest(token)
-    row.sent_at = now
-    _commit(db, "The verification email could not be prepared. Please try again.")
+    # Sent first, saved after: if the mail server fails, nothing changes – the earlier link still works and
+    # "Send again" is not blocked by an email that never went out. (MailError reaches the caller.)
     mailer.send(
         user.email,
         "Confirm your UCPERT email address",
@@ -147,6 +162,12 @@ def send_verification(db: Session, user: models.User) -> None:
         f"{config.FRONTEND_URL}/verify-email?token={token}\n\n"
         f"The link works for {VERIFY_DAYS} days. If you did not create a UCPERT account, ignore this email.\n\nUCPERT",
     )
+    if row is None:
+        row = models.EmailVerification(user_id=user.id)
+        db.add(row)
+    row.token_digest = token_digest(token)
+    row.sent_at = now
+    _commit(db, "The verification email could not be prepared. Please try again.")
     log.info("Verification email sent user=%s", user.id)
 
 

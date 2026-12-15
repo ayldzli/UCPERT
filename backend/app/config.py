@@ -38,7 +38,11 @@ ADVISOR_REGISTRATION_CODE = os.getenv("ADVISOR_REGISTRATION_CODE", "")
 # MAIL_BACKEND: "outbox" (default) writes each email as a .eml file into MAIL_OUTBOX_DIR – for local development,
 # open the file and click the link; "smtp" sends it (SMTP_* below); "memory" is for tests.
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-MAIL_BACKEND = os.getenv("MAIL_BACKEND", "outbox").lower()
+MAIL_BACKEND = os.getenv("MAIL_BACKEND", "outbox").strip().lower()
+MAIL_BACKENDS = ("outbox", "smtp", "memory")
+if MAIL_BACKEND not in MAIL_BACKENDS:
+    # A typo (e.g. "smpt") must not quietly write the emails to files instead of sending them.
+    raise RuntimeError(f"MAIL_BACKEND={MAIL_BACKEND!r} is not one of: {', '.join(MAIL_BACKENDS)}")
 MAIL_OUTBOX_DIR = os.getenv("MAIL_OUTBOX_DIR", "outbox")
 MAIL_FROM = os.getenv("MAIL_FROM", "UCPERT <no-reply@ucpert.local>")
 SMTP_HOST = os.getenv("SMTP_HOST", "")

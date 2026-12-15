@@ -119,8 +119,18 @@ export default function ShareWithAdvisor({
 
       {error != null && <ErrorAlert error={error} />}
       {done && (
-        <Alert tone="green" title={`Shared with ${done.advisor}`}>
-          It is now in their advisor inbox. You can also send them this link:{" "}
+        <Alert
+          tone="green"
+          title={
+            done.already_shared
+              ? `Already shared with ${done.advisor}`
+              : `Shared with ${done.advisor}`
+          }
+        >
+          {done.already_shared
+            ? "It is still in their advisor inbox, marked for a new look."
+            : "It is now in their advisor inbox."}{" "}
+          You can also send them this link:{" "}
           <span className="break-all">
             {typeof window !== "undefined" ? window.location.origin : ""}/advisor/{done.share_token}
           </span>

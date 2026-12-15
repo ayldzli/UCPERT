@@ -97,8 +97,9 @@ Locally, emails are written as `.eml` files into `backend/outbox/` (`MAIL_BACKEN
 
 - **`POST /auth/password-reset/request`** `{ "email": "…" }` → **202** `{ "message": "If an account exists for this
   email address, we sent a link to reset the password." }` – always the same answer (no hint whether the account
-  exists). The link works once, for 30 minutes; a newer email replaces older links; at most 3 emails per account
-  per hour (more requests get the same answer, no email).
+  exists – also not by timing: the email is sent after the response). The link works once, for 30 minutes; a newer
+  email replaces older links (only once it was really sent – a failed email leaves the earlier link working); at most
+  3 emails per account per hour (more requests get the same answer, no email).
 - **`POST /auth/password-reset/confirm`** `{ "token": "…", "new_password": "…" }` → 200 `{ "message": "Password
   changed. Log in with your new password." }`. **Every session is ended** (log in again). **400** `field: "token"`
   "This reset link is invalid or has expired. Request a new one." · **400** `field: "new_password"` too short, too
@@ -352,9 +353,9 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 
 | Endpoint | Who | Result |
 |---|---|---|
-| `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared" }`; 400 empty plan; 404 unknown advisor |
+| `POST /plans/{id}/share` `{ "advisor_email": "hoca@yildiz.edu.tr" }` | student | **201** `{ "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "status": "shared", "already_shared": false }`; sharing again with the same advisor returns the same link with `"already_shared": true` (no second inbox entry; the plan is "shared" again for a new look); 400 empty plan; 404 unknown advisor |
 | `GET /plans/{id}/shares` | student | 200 `[ { "share_token": "…", "advisor": "hoca@yildiz.edu.tr", "advisor_name": "Dr. Aydin", "shared_at": "2026-12-15T09:30:00" } ]` – active links only |
-| `DELETE /plans/{id}/share/{token}` | student | 204 |
+| `DELETE /plans/{id}/share/{token}` | student | 204. When no advisor has the plan any more, a "shared" plan goes back to its draft status (a "reviewed" plan stays reviewed). Deleting an advisor account does the same. |
 | `GET /shared` | advisor | 200 – the advisor's inbox, newest first: `[ { "share_token": "…", "plan_id": 1, "semester": "Fall 2026", "status": "shared", "student": {"name","student_number"}, "shared_at": "…" } ]` |
 | `GET /shared/{token}` | advisor | 200 `{ "student": {"name","student_number"}, "timetable": {…}, "conflicts": {…}, "prerequisite_warnings": [ … ] }`; 403 not shared with you; 404 revoked |
 | `POST /shared/{token}/review` `{ "comment": "…" }` | advisor | 200 `{ "plan_id": 1, "status": "reviewed" }` |

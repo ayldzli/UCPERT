@@ -1,0 +1,72 @@
+# Frontend A checks – 2026-12-15 – node v22.23.5
+# branch: feature/frontend-a-steps-15-34 @ 93c48d3
+
+$ npm ci
+npm warn deprecated tsconfck@3.1.6: unmaintained
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+added 478 packages, and audited 479 packages in 12s
+172 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+exit code: 0
+
+$ npm run lint
+> frontend@0.1.0 lint
+> eslint .
+exit code: 0
+
+$ npm run format:check
+> frontend@0.1.0 format:check
+> prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+exit code: 0
+
+$ npm run typecheck
+> frontend@0.1.0 typecheck
+> next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+exit code: 0
+
+$ npm run test
+> frontend@0.1.0 test
+> vitest run
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+ RUN  v5.1.2 /home/claude/ucpert/frontend
+ Test Files  10 passed (10)
+      Tests  66 passed (66)
+   Start at  15:52:58
+   Duration  13.11s (environment 39%, tests 36%, import 10%, setup 10%, transform 3%)
+Environment  jsdom was created 10 times · 4.66s total, 39% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+exit code: 0
+
+$ npm run build
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 42ms
+- Cache Components enabled
+- Partial Prefetching enabled
+  Creating an optimized production build ...
+✓ Compiled successfully in 158ms
+  Running TypeScript ...
+  Finished TypeScript in 3.2s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/9) ...
+  Generating static pages using 1 worker (2/9) 
+  Generating static pages using 1 worker (4/9) 
+  Generating static pages using 1 worker (6/9) 
+✓ Generating static pages using 1 worker (9/9) in 459ms
+  Finalizing page optimization ...
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /courses
+├ ○ /design-check
+├ ○ /login
+├ ○ /register
+└ ○ /upload
+○  (Static)  prerendered as static content
+exit code: 0

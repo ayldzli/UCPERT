@@ -1,0 +1,31 @@
+# Frontend A E2E – 2026-12-15 – @ 93c48d3
+# system Chrome (/usr/bin/google-chrome) via a temporary config, real FastAPI backend + SQLite;
+# the bundled Chromium download (cdn.playwright.dev) is blocked in this environment.
+$ npx playwright test (projects: chromium, mobile, iphone)
+Running 24 tests using 2 workers
+  ✓   1 [chromium] › e2e/a11y.spec.ts:13:1 › /login has no serious accessibility violations (2.7s)
+  ✓   3 [chromium] › e2e/a11y.spec.ts:19:1 › /register has no serious accessibility violations (2.2s)
+  ✓   4 [chromium] › e2e/a11y.spec.ts:25:1 › /register with field errors has no serious accessibility violations (2.2s)
+  ✓   2 [chromium] › e2e/auth-upload.spec.ts:4:1 › register → upload curriculum → search the catalogue → log out (7.2s)
+  ✓   6 [chromium] › e2e/auth-upload.spec.ts:38:1 › a wrong password shows the server's message (1.6s)
+  ✓   5 [chromium] › e2e/a11y.spec.ts:35:1 › /upload has no serious accessibility violations (2.3s)
+  ✓   7 [chromium] › e2e/auth-upload.spec.ts:48:1 › registering the same email twice shows the 409 message (1.5s)
+  ✓   9 [chromium] › e2e/auth-upload.spec.ts:58:1 › an invalid email and a short password show two field messages (1.2s)
+  ✓   8 [chromium] › e2e/a11y.spec.ts:44:1 › /courses has no serious accessibility violations (3.0s)
+  ✓  10 [chromium] › e2e/auth-upload.spec.ts:68:1 › a broken curriculum lists every problem and keeps the old one active (1.7s)
+  ✓  11 [chromium] › e2e/smoke.spec.ts:3:1 › home page redirects a logged-out visitor to the login page (1.2s)
+  ✓  12 [chromium] › e2e/auth-upload.spec.ts:93:1 › a .txt file is rejected right away (1.3s)
+  ✓  13 [mobile] › e2e/mobile.spec.ts:33:1 › login page fits the phone and its button is reachable (1.6s)
+  ✓  14 [chromium] › e2e/auth-upload.spec.ts:106:1 › without a curriculum the catalogue points to the upload page (2.0s)
+  ✓  16 [chromium] › e2e/auth-upload.spec.ts:115:1 › an expired token does not block the public register page (1.3s)
+  ✓  15 [mobile] › e2e/mobile.spec.ts:41:1 › register page fits the phone (1.8s)
+  ✓  17 [mobile] › e2e/mobile.spec.ts:49:1 › upload page: tabs tappable, button visible, no sideways scroll (1.9s)
+  ✓  18 [mobile] › e2e/smoke.spec.ts:3:1 › home page redirects a logged-out visitor to the login page (1.5s)
+  ✓  19 [mobile] › e2e/mobile.spec.ts:63:1 › courses page: tabs tappable, filters reachable, no sideways scroll (2.3s)
+  ✓  20 [iphone] › e2e/mobile.spec.ts:33:1 › login page fits the phone and its button is reachable (1.3s)
+  ✓  21 [iphone] › e2e/mobile.spec.ts:41:1 › register page fits the phone (1.2s)
+  ✓  22 [iphone] › e2e/smoke.spec.ts:3:1 › home page redirects a logged-out visitor to the login page (1.4s)
+  ✓  23 [iphone] › e2e/mobile.spec.ts:49:1 › upload page: tabs tappable, button visible, no sideways scroll (1.6s)
+  ✓  24 [iphone] › e2e/mobile.spec.ts:63:1 › courses page: tabs tappable, filters reachable, no sideways scroll (1.5s)
+  24 passed (32.1s)
+exit code: 0

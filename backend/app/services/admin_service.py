@@ -7,6 +7,8 @@ Safety rules:
 - Every change is written to the AdminAction audit log in the same transaction as the change itself.
 """
 
+import logging
+
 from sqlalchemy import func, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -16,6 +18,7 @@ from app.services.auth_service import AuthService, SessionRepository, UserReposi
 from app.services.errors import Forbidden, NotFound, ServiceUnavailable, ValidationFailed
 
 CREATABLE_ROLES = ("student", "advisor")
+log = logging.getLogger("ucpert.admin")
 
 
 class AdminService:
@@ -146,9 +149,12 @@ class AdminService:
         except Exception:
             self.db.rollback()  # validation error, duplicate email or database error: no account, no audit row
             raise
+        log.info("Admin created account admin=%s user=%s role=%s", admin.id, user.id, user.role)
         return self.user_summary(user)
 
     def _guard(self, admin: models.User, target: models.User, what: str):
+        if target.id == admin.id or target.role == "admin":
+            log.warning("Admin action refused admin=%s action=%s target=%s", admin.id, what, target.id)
         if target.id == admin.id:
             raise Forbidden(f"You cannot {what} your own account here. Use your account settings instead.")
         if target.role == "admin":
@@ -163,6 +169,7 @@ class AdminService:
             self.users.delete_with_data(target)  # one transaction: the audit row and the deletion together
         except SQLAlchemyError as exc:
             raise ServiceUnavailable("The account could not be deleted. Nothing was changed.") from exc
+        log.info("Admin deleted account admin=%s user=%s role=%s", admin.id, user_id, role)
 
     def logout_user(self, admin: models.User, user_id: int) -> int:
         target = self._user(user_id)
@@ -174,4 +181,5 @@ class AdminService:
         )
         self._audit(admin, "logout_user", target.email, f"sessions={ended}")
         self._commit("The sessions could not be ended. Please try again.")
+        log.info("Admin ended sessions admin=%s user=%s sessions=%s", admin.id, target.id, ended)
         return ended

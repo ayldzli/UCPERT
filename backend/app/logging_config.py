@@ -7,6 +7,7 @@
   RedactFilter masks anything that still looks like a bearer token or a password value.
 """
 
+import hashlib
 import logging
 import re
 from contextvars import ContextVar
@@ -28,6 +29,12 @@ def redact(text: str) -> str:
     for pattern, replacement in _SECRET_PATTERNS:
         text = pattern.sub(replacement, text)
     return text
+
+
+def account_ref(email: str | None) -> str:
+    """A short, stable pseudonym for an email address, so failed logins for the same account can be linked in the
+    log without writing the address itself."""
+    return "acct-" + hashlib.sha256((email or "").strip().lower().encode("utf-8")).hexdigest()[:10]
 
 
 class RequestContextFilter(logging.Filter):

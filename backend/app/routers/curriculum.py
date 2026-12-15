@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
@@ -9,6 +11,7 @@ from app.services import curriculum_parser as parser
 from app.services.errors import ServiceError, ValidationFailed
 
 router = APIRouter(prefix="/curriculum", tags=["curriculum"])
+log = logging.getLogger("ucpert.curriculum")
 
 
 @router.post("/upload", status_code=201)
@@ -25,8 +28,25 @@ def upload(file: UploadFile = File(...), db: Session = Depends(get_db), user=Dep
         fmt, parsed = parser.parse_and_validate(filename, file.content_type, data)
     except ServiceError as e:
         cat.record_failed_upload(db, user, filename, fmt, e.message)
+        problems = len(e.details) if isinstance(e.details, list) else 0
+        log.info(
+            "Upload rejected user=%s format=%s bytes=%s reason=%r problems=%s",
+            user.id,
+            fmt,
+            len(data),
+            e.message,
+            problems,
+        )
         raise
     up = cat.store_curriculum(db, user, filename, fmt, parsed)
+    log.info(
+        "Upload accepted user=%s upload=%s format=%s bytes=%s courses=%s",
+        user.id,
+        up.id,
+        fmt,
+        len(data),
+        len(parsed["courses"]),
+    )
     return {
         "upload_id": up.id,
         "status": up.status,

@@ -215,6 +215,35 @@ Conflicting classes carry a warning in their description; sections without publi
 calendar description instead of as events. Use it as a link: `<a href="…/calendar.ics" download>` needs the token, so
 fetch it with `Authorization` and save the blob. **400** bad `start`/`weeks` · **403** not your plan · **404**.
 
+### `POST /plans/{id}/generate` → 200 – "Make me a timetable" (beyond the SRS)
+
+```json
+{ "courses": ["MATH221", "PSY101"], "earliest_start": "10:00", "latest_end": "17:00",
+  "free_days": ["FRI"], "include_full": false, "max_results": 5 }
+```
+
+Only `courses` (1–12 codes of the active curriculum) is required. Returns up to `max_results` (1–10) section
+combinations without overlaps, nothing is saved:
+
+```json
+{ "results": [ { "section_ids": [11, 22], "days_on_campus": 5, "gap_minutes": 0, "violations": [],
+                 "sections": [ { "section_id": 11, "course": "MATH221", "title": "Calculus II", "section": "01",
+                                 "seats": 50, "meetings": [ { "day": "TUE", "start": "10:00", "end": "11:00" } ] } ] } ],
+  "problems": [], "explored": 4, "truncated": false }
+```
+
+Preferences rank the results (fewest broken preferences, then fewest days on campus, then least idle time between
+classes); they never remove one, and `violations` says which a result breaks. Full sections are skipped unless
+`include_full`. With no result, `problems` says why (e.g. "MATH221 and PSY101 overlap in every section."). The search
+stops after 50 000 steps; `truncated: true` means better results may exist. 400 field errors: unknown or repeated
+course (`courses[i]`), bad time (`earliest_start`, `latest_end`: `HH:MM`), bad day (`free_days`).
+
+### `PUT /plans/{id}/sections` → 200 – set all sections at once (beyond the SRS)
+
+`{ "section_ids": [11, 22] }` replaces the plan's sections in one transaction (used to apply a generated
+timetable; `[]` empties the plan). One section per course (else 400 `section_ids[i]`); unknown section → 404.
+Overlaps are allowed because the student chose them, and returned: `{ "plan": <GET /plans/{id}>, "conflicts": [...] }`.
+
 ### `GET /plans/{id}` → 200 – the weekly timetable
 ```json
 { "plan_id": 1, "semester": "Fall 2026", "status": "has_conflicts", "total_credits": 13, "course_count": 4,

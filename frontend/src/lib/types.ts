@@ -305,3 +305,48 @@ export interface ReviewResult {
   plan_id: number;
   status: PlanStatus;
 }
+
+// ---- timetable generator (beyond the SRS) ------------------------------------------------------
+
+export interface GenerateRequest {
+  courses: string[];
+  /** "HH:MM": prefer no class before this time. */
+  earliest_start?: string;
+  /** "HH:MM": prefer no class after this time. */
+  latest_end?: string;
+  free_days?: Day[];
+  include_full?: boolean;
+  max_results?: number;
+}
+
+export interface GeneratedSection {
+  section_id: number;
+  course: string;
+  title: string;
+  section: string;
+  seats: number | null;
+  meetings: { day: Day; start: string; end: string }[];
+}
+
+export interface GeneratedTimetable {
+  section_ids: number[];
+  sections: GeneratedSection[];
+  days_on_campus: number;
+  gap_minutes: number;
+  /** Preferences this option breaks, e.g. "CS201: class at 09:00 on Mon (before 10:00)". Empty = all met. */
+  violations: string[];
+}
+
+export interface GenerateResponse {
+  results: GeneratedTimetable[];
+  /** Why there are no results, e.g. "MATH221 and PSY101 overlap in every section." */
+  problems: string[];
+  explored: number;
+  /** The search stopped early; better options may exist. */
+  truncated: boolean;
+}
+
+export interface ReplaceSectionsResponse {
+  plan: Timetable;
+  conflicts: ConflictPair[];
+}

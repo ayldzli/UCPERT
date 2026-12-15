@@ -8,12 +8,15 @@ import type {
   CourseList,
   ElectiveResponse,
   ElectivesParams,
+  GenerateRequest,
+  GenerateResponse,
   LoginResponse,
   OverlapDetails,
   Plan,
   PlanSummary,
   PrerequisiteReport,
   RegisterRequest,
+  ReplaceSectionsResponse,
   ReviewResult,
   SearchCoursesParams,
   ShareLink,
@@ -270,6 +273,25 @@ export function addSection(
 
 export function removeSection(planId: number, sectionId: number): Promise<void> {
   return request<void>(`/plans/${planId}/sections/${sectionId}`, { method: "DELETE" });
+}
+
+/** Timetables without overlaps for these course codes (nothing is saved). */
+export function generateTimetables(
+  planId: number,
+  body: GenerateRequest,
+): Promise<GenerateResponse> {
+  return request<GenerateResponse>(`/plans/${planId}/generate`, { method: "POST", json: body });
+}
+
+/** Sets the plan to exactly these sections in one step (e.g. a generated timetable). */
+export function replaceSections(
+  planId: number,
+  sectionIds: number[],
+): Promise<ReplaceSectionsResponse> {
+  return request<ReplaceSectionsResponse>(`/plans/${planId}/sections`, {
+    method: "PUT",
+    json: { section_ids: sectionIds },
+  });
 }
 
 export function getConflicts(planId: number): Promise<ConflictReport> {

@@ -277,3 +277,91 @@ def prerequisite_warnings(plan: models.DraftPlan, user: models.User) -> list[dic
         for e in plan.entries
     }
     return [w.to_dict() for w in pv.unmet_warnings(planned, history_of(user))]
+
+
+# ---------- timetable generator and replacing all sections (beyond the SRS) ----------
+
+
+def _norm(code: str) -> str:
+    return code.strip().upper().replace(" ", "")
+
+
+def _section_out(s: ce.SectionInfo) -> dict:
+    return {
+        "section_id": s.section_id,
+        "course": s.course_code,
+        "title": s.title,
+        "section": s.section_code,
+        "seats": s.seats,
+        "meetings": [
+            {"day": sl.day, "start": ce.fmt(sl.start), "end": ce.fmt(sl.end)}
+            for sl in sorted(s.slots, key=lambda x: (ce.DAY_ORDER.get(x.day, 9), x.start))
+        ],
+    }
+
+
+def generate_timetables(
+    db: Session, user: models.User, plan_id: int, codes: list[str], prefs, max_results: int
+) -> dict:
+    """Section combinations without overlaps for the requested courses of the active curriculum."""
+    from app.services import timetable_generator as tg
+
+    get_plan(db, plan_id, user)  # ownership check: the results are for this plan
+    up = cat.require_active_upload(db, user.id)
+    by_code = {_norm(c.code): c for c in up.courses}
+    errors, courses = [], {}
+    for i, raw in enumerate(codes):
+        code = _norm(raw)
+        if code in courses:
+            errors.append({"field": f"courses[{i}]", "message": f"{code} is listed twice."})
+        elif code not in by_code:
+            errors.append({"field": f"courses[{i}]", "message": f"{code} is not in your curriculum."})
+        else:
+            course = by_code[code]
+            courses[course.code] = [to_section_info(s) for s in course.sections]
+    if errors:
+        raise ValidationFailed("Some courses cannot be planned.", errors)
+    result = tg.generate(courses, prefs, max_results=max_results)
+    return {
+        "results": [
+            {
+                "section_ids": [s.section_id for s in o.sections],
+                "sections": [_section_out(s) for s in o.sections],
+                "days_on_campus": o.days_on_campus,
+                "gap_minutes": o.gap_minutes,
+                "violations": o.violations,
+            }
+            for o in result.options
+        ],
+        "problems": result.problems,
+        "explored": result.explored,
+        "truncated": result.truncated,
+    }
+
+
+def replace_sections(db: Session, user: models.User, plan_id: int, section_ids: list[int]):
+    """Set the plan to exactly these sections in one transaction (e.g. a generated timetable). One section per
+    course; overlaps are allowed – the response lists them – because this is the student's explicit choice."""
+    plan = get_plan(db, plan_id, user)
+    sections = [cat.get_section(db, user.id, sid) for sid in dict.fromkeys(section_ids)]
+    seen: dict[str, str] = {}
+    errors = []
+    for i, s in enumerate(sections):
+        if s.course.code in seen:
+            both = f"sections {seen[s.course.code]} and {s.section_code}"
+            errors.append({"field": f"section_ids[{i}]", "message": f"{s.course.code} is listed twice ({both})."})
+        seen[s.course.code] = s.section_code
+    if errors:
+        raise ValidationFailed("Choose one section per course.", errors)
+    try:
+        plan.entries.clear()
+        db.flush()  # delete the old rows first, so re-adding a section does not hit the unique rule
+        for s in sections:
+            plan.entries.append(models.PlannedSection(section_id=s.id, section=s))
+        refresh_status(plan)
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise ServiceUnavailable("Could not update the plan. Your saved plan is unchanged.") from exc
+    clashes = ce.detect_conflicts(plan_sections(plan)).conflicts
+    return plan, [c.to_dict() for c in clashes]

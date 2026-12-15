@@ -12,7 +12,7 @@ from app.services import calendar_export
 from app.services import catalogue_service as cat
 from app.services import conflict_engine as ce
 from app.services import plan_service as ps
-from app.services.errors import Conflict
+from app.services.errors import Conflict, ValidationFailed
 
 router = APIRouter(prefix="/plans", tags=["plans"])
 
@@ -83,6 +83,53 @@ def calendar(
         media_type="text/calendar; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="ucpert-{slug}.ics"'},
     )
+
+
+TIME_RE = r"^([01]\d|2[0-3]):[0-5]\d$"
+DAYS = {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}
+
+
+class GenerateIn(InputModel):
+    courses: list[str] = Field(min_length=1, max_length=12)
+    earliest_start: str | None = Field(default=None, pattern=TIME_RE)  # "10:00": no class before
+    latest_end: str | None = Field(default=None, pattern=TIME_RE)  # "17:00": no class after
+    free_days: list[str] = Field(default_factory=list, max_length=7)
+    include_full: bool = False
+    max_results: int = Field(default=5, ge=1, le=10)
+
+
+@router.post("/{plan_id}/generate")
+def generate(plan_id: PathId, body: GenerateIn, db: Session = Depends(get_db), user=Depends(current_student)):
+    """Timetables without overlaps for these courses (beyond the SRS). Preferences rank the results; they never
+    remove one. Nothing is saved – apply a result with PUT /plans/{id}/sections."""
+    from app.services import timetable_generator as tg
+
+    days = {d.strip().upper() for d in body.free_days}
+    unknown = sorted(days - DAYS)
+    if unknown:
+        raise ValidationFailed(
+            "Unknown day.", [{"field": "free_days", "message": f"Use MON–SUN, not {', '.join(unknown)}."}]
+        )
+    prefs = tg.Preferences(
+        earliest_start=ce.to_minutes(body.earliest_start) if body.earliest_start else None,
+        latest_end=ce.to_minutes(body.latest_end) if body.latest_end else None,
+        free_days=frozenset(days),
+        include_full=body.include_full,
+    )
+    return ps.generate_timetables(db, user, plan_id, body.courses, prefs, body.max_results)
+
+
+class ReplaceSectionsIn(InputModel):
+    section_ids: list[int] = Field(max_length=30)
+
+
+@router.put("/{plan_id}/sections")
+def replace_sections(
+    plan_id: PathId, body: ReplaceSectionsIn, db: Session = Depends(get_db), user=Depends(current_student)
+):
+    """Set the plan to exactly these sections, in one transaction (beyond the SRS)."""
+    plan, conflicts = ps.replace_sections(db, user, plan_id, body.section_ids)
+    return {"plan": ps.timetable(plan), "conflicts": conflicts}
 
 
 @router.get("/{plan_id}")

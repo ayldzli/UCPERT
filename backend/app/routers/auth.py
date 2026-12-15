@@ -1,13 +1,18 @@
+import contextlib
 import logging
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
+from sqlalchemy.orm import Session
 
+from app.database import get_db
 from app.deps import bearer_token, current_user, get_auth_service
 from app.logging_config import account_ref
 from app.params import InputModel
+from app.services import account_recovery_service as recovery
 from app.services.auth_service import AuthService
 from app.services.errors import Forbidden, TooManyRequests, Unauthorized
+from app.services.mailer import MailError
 from app.services.rate_limiter import login_key, login_limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -30,8 +35,8 @@ class LoginIn(InputModel):
     password: str = Field(max_length=256)
 
 
-def user_out(u) -> dict:
-    return {
+def user_out(u, email_verified: bool | None = None) -> dict:
+    body = {
         "id": u.id,
         "email": u.email,
         "full_name": u.full_name,
@@ -39,13 +44,21 @@ def user_out(u) -> dict:
         "student_number": u.student_number,
         "department": u.department,
     }
+    if email_verified is not None:
+        body["email_verified"] = email_verified  # beyond the SRS
+    return body
 
 
 @router.post("/register", status_code=201)
-def register(body: RegisterIn, auth: AuthService = Depends(get_auth_service)):
+def register(body: RegisterIn, auth: AuthService = Depends(get_auth_service), db: Session = Depends(get_db)):
     user = auth.register(**body.model_dump())
     log.info("Account created user=%s role=%s", user.id, user.role)
-    return user_out(user)
+    try:
+        recovery.send_verification(db, user)
+    except MailError:
+        # The account exists; the reminder in the app offers "Send again".
+        log.warning("Verification email not sent at registration user=%s", user.id)
+    return user_out(user, email_verified=False)
 
 
 @router.post("/login")
@@ -77,8 +90,56 @@ def logout(
 
 
 @router.get("/me")
-def me(user=Depends(current_user)):
-    return user_out(user)
+def me(user=Depends(current_user), db: Session = Depends(get_db)):
+    return user_out(user, email_verified=recovery.is_verified(db, user))
+
+
+# ---------- forgot password and email verification (beyond the SRS) ----------
+
+
+class ResetRequestIn(InputModel):
+    email: str = Field(max_length=255)
+
+
+class ResetConfirmIn(InputModel):
+    token: str = Field(max_length=200)
+    new_password: str = Field(max_length=256)
+
+
+class VerifyIn(InputModel):
+    token: str = Field(max_length=200)
+
+
+RESET_SENT = "If an account exists for this email address, we sent a link to reset the password."
+
+
+@router.post("/password-reset/request", status_code=202)
+def request_password_reset(body: ResetRequestIn, db: Session = Depends(get_db)):
+    """Always the same answer, so it cannot tell anyone whether an account exists."""
+    # A mail failure is logged in the mailer; the answer must not differ for existing accounts.
+    with contextlib.suppress(MailError):
+        recovery.request_reset(db, body.email)
+    return {"message": RESET_SENT}
+
+
+@router.post("/password-reset/confirm")
+def confirm_password_reset(body: ResetConfirmIn, db: Session = Depends(get_db)):
+    recovery.confirm_reset(db, body.token, body.new_password)
+    return {"message": "Password changed. Log in with your new password."}
+
+
+@router.post("/verify-email")
+def verify_email(body: VerifyIn, db: Session = Depends(get_db)):
+    recovery.verify(db, body.token)
+    return {"message": "Email address confirmed."}
+
+
+@router.post("/verify-email/resend")
+def resend_verification(user=Depends(current_user), db: Session = Depends(get_db)):
+    if recovery.is_verified(db, user):
+        return {"message": "Your email address is already confirmed."}
+    recovery.send_verification(db, user)
+    return {"message": "Verification email sent."}
 
 
 class ChangePasswordIn(InputModel):

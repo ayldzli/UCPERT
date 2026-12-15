@@ -32,6 +32,27 @@ afterEach(() => {
 });
 
 describe("request", () => {
+  it("turns a request that times out into a clear error", async () => {
+    // Arrange
+    fetchMock.mockRejectedValue(new DOMException("signal timed out", "TimeoutError"));
+    // Act
+    const result = me().catch((e: unknown) => e);
+    // Assert
+    const error = (await result) as ApiError;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(0);
+    expect(error.message).toMatch(/took too long/);
+  });
+
+  it("passes an abort signal so no request waits forever", async () => {
+    // Arrange
+    fetchMock.mockResolvedValue(jsonResponse({ id: 1 }));
+    // Act
+    await me();
+    // Assert
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
   it("sends the stored bearer token", async () => {
     // Arrange
     setToken("abc123");

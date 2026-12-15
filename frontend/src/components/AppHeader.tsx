@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, LogOut, Trash2 } from "lucide-react";
+import { CalendarRange, ChevronDown, LogOut, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { homePath } from "@/lib/routes";
+import type { Role } from "@/lib/types";
 import Card from "@/components/Card";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
@@ -23,15 +25,19 @@ function initials(name: string): string {
     .join("");
 }
 
-function Logo() {
+/**
+ * The app name. Logged in, it links straight to the user's start page so a
+ * click never waits on the "/" redirect page; logged out, it goes to "/".
+ */
+function Logo({ role }: { role?: Role }) {
   return (
-    <Link href="/" className="flex items-center gap-3">
+    <Link href={role ? homePath(role) : "/"} className="flex items-center gap-3">
       <span className="bg-primary flex size-10 items-center justify-center rounded-xl text-white">
-        <Building2 aria-hidden="true" className="size-5" />
+        <CalendarRange aria-hidden="true" className="size-5" />
       </span>
       <span className="leading-tight">
-        <span className="block text-base">YTU</span>
-        <span className="text-muted block text-[10px] tracking-wide uppercase">Student portal</span>
+        <span className="block text-base">UCPERT</span>
+        <span className="text-muted block text-[10px] tracking-wide uppercase">Course planner</span>
       </span>
     </Link>
   );
@@ -46,7 +52,7 @@ export default function AppHeader() {
   return (
     <Card className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center justify-between lg:contents">
-        <Logo />
+        <Logo role={user?.role} />
 
         {user ? (
           <div className="relative lg:order-3">

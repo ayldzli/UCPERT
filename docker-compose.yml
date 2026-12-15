@@ -1,0 +1,43 @@
+# UCPERT with Docker: PostgreSQL 19 + the backend API, started together.
+#   docker compose up -d --build     -> API on http://localhost:8000/docs, database on localhost:5433
+#   docker compose down              -> stop (data is kept in the "ucpert-pgdata" volume)
+#   docker compose down -v           -> stop and DELETE the database
+# Step-by-step guide: docs/walkthroughs/DOCKER.md
+#
+# The password below is a local-only default. To change it, put UCPERT_DB_PASSWORD=... in a file named .env next to
+# this one (git-ignored) – never commit a real password.
+
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${UCPERT_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ucpert_db
+      # Same English locale that fixed the Windows installer problem; avoids Turkish-locale surprises
+      POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8"
+    ports:
+      - "127.0.0.1:5433:5432"   # 5433 on your laptop, so it does not clash with a locally installed PostgreSQL on 5432
+    volumes:
+      - ucpert-pgdata:/var/lib/postgresql   # PostgreSQL 18+ images keep their data under this folder
+      - ./backend/docker/initdb:/docker-entrypoint-initdb.d:ro   # also creates ucpert_test on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ucpert_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${UCPERT_DB_PASSWORD:-postgres}@db:5432/ucpert_db
+      CORS_ORIGINS: http://localhost:3000
+      ADVISOR_REGISTRATION_CODE: ${UCPERT_ADVISOR_CODE:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ucpert-pgdata:

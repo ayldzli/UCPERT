@@ -36,3 +36,32 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test
         run: uv run pytest -q
+
+  # Builds the Docker image and starts docker-compose.yml exactly as a developer would, then smoke-tests the API.
+  # A separate job, so branch protection still only requires "test".
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start PostgreSQL 19 + backend
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Smoke test through the running containers
+        run: |
+          set -e
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/auth/register -H 'Content-Type: application/json' \
+               -d '{"email":"ci@std.yildiz.edu.tr","password":"Secret123!","full_name":"CI Student"}'
+          TOKEN=$(curl -fsS -X POST http://localhost:8000/auth/login -H 'Content-Type: application/json' \
+               -d '{"email":"ci@std.yildiz.edu.tr","password":"Secret123!"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+          curl -fsS -X POST http://localhost:8000/curriculum/upload -H "Authorization: Bearer $TOKEN" \
+               -F "file=@docs/curriculum_template.json;type=application/json"
+          curl -fsS "http://localhost:8000/courses?q=CS201" -H "Authorization: Bearer $TOKEN" | grep -q CS201
+          docker compose exec -T db psql -U postgres -lqt | cut -d'|' -f1 | grep -qw ucpert_test
+          docker compose exec -T backend uv run --no-sync python performance/seed_perf_data.py 2
+          echo "Docker setup OK"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v

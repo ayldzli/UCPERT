@@ -36,6 +36,21 @@ async function createPlanAndAddMismatchedSections(
   });
   if (!plan.ok()) throw new Error(`plan failed: ${plan.status()}`);
   const { id: planId } = (await plan.json()) as { id: number };
+
+  const found = await request.get(`${API_URL}/courses?q=MATH221`, { headers });
+  if (!found.ok()) throw new Error(`course search failed: ${found.status()}`);
+  const { items } = (await found.json()) as {
+    items: { code: string; sections: { id: number; section: string }[] }[];
+  };
+  const math = items
+    .find((course) => course.code === "MATH221")
+    ?.sections.find((section) => section.section === "01");
+  if (!math) throw new Error("MATH221 section 01 not found");
+  const added = await request.post(`${API_URL}/plans/${planId}/sections`, {
+    headers,
+    data: { section_id: math.id, force: false },
+  });
+  if (!added.ok()) throw new Error(`add MATH221 failed: ${added.status()}`);
   return { token, planId };
 }
 
@@ -45,25 +60,27 @@ test("TC-31: conflict flow adds, resolves, and removes classes", async ({ page, 
   await signIn(page, token);
   await page.goto(`/planner?plan=${planId}`);
 
-  await page.getByRole("button", { name: "Add MATH 221 section 01" }).click();
   await expect(page.getByText("Weekly schedule")).toBeVisible();
-
+  await page.getByRole("searchbox", { name: "Search courses" }).fill("PSY101");
   await page.getByRole("button", { name: "Add PSY 101 section 01" }).click();
   const sheet = page.getByRole("dialog", { name: "Resolve a time conflict" });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText(/overlap for 30 minutes on Tuesday and Thursday/)).toBeVisible();
   await sheet.getByRole("button", { name: "Add anyway" }).click();
 
-  await expect(page.getByText("1 course conflict")).toBeVisible();
-  await expect(page.getByText("Conflict", { exact: true }).first()).toBeVisible();
+  const conflictBanner = page.getByRole("alert").filter({ hasText: "course conflict" });
+  await expect(conflictBanner).toContainText("1 course conflict");
+  await expect(conflictBanner.locator("svg")).toBeVisible();
 
   const tuesday = page.getByRole("region", { name: "Tuesday, has a conflict" });
   await expect(tuesday).toContainText("Conflict");
-  await expect(tuesday.locator('[data-testid="conflict-icon"]')).toBeVisible();
+  const conflictingBlock = tuesday.getByRole("button", { name: /PSY 101.*conflict/i });
+  await expect(conflictingBlock).toHaveClass(/bg-conflict-bg/);
+  await expect(conflictingBlock.locator('[data-testid="conflict-icon"]')).toBeVisible();
 
   await page.getByRole("button", { name: "Switch section to PSY 101 section 02" }).click();
-  await expect(page.getByText("1 course conflict")).not.toBeVisible();
-  await expect(page.getByText("Conflict", { exact: true })).not.toBeVisible();
+  await expect(conflictBanner).toHaveCount(0);
+  await expect(page.getByText("Conflict", { exact: true })).toHaveCount(0);
   await expect(page.getByText("DRAFT PLAN", { exact: true }).first()).toBeVisible();
 
   await page

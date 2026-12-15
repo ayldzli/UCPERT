@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens read off docs/design_idea.pdf. Defined once here and used by every component
+ * (bg-page, bg-card, text-primary, border-border, bg-conflict-bg, text-course-blue, ...).
+ * Never hard-code hex values in components. The design is light-only (no dark mode).
+ */
+@theme {
+  --color-page: #f4f6fa;
+  --color-card: #ffffff;
+  --color-border: #e3e7ee;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+
+  --color-primary: #24489b;
+  --color-primary-hover: #1d3a7e;
+  --color-primary-soft: #e8eefb;
+
+  --color-conflict: #c62d3c;
+  --color-conflict-bg: #fdf0f1;
+  --color-conflict-border: #e8a3ab;
+
+  --color-warning: #92600a;
+  --color-warning-bg: #fef6e6;
+  --color-warning-border: #ebc977;
+
+  --color-success: #1d7a4a;
+  --color-success-bg: #eaf7ef;
+  --color-success-border: #9fd4b4;
+
+  --color-course-blue: #24489b;
+  --color-course-blue-bg: #e8eefb;
+  --color-course-purple: #6b3fa0;
+  --color-course-purple-bg: #f0eaf8;
+  --color-course-green: #1d6b46;
+  --color-course-green-bg: #e6f3ec;
+  --color-course-amber: #8a5a0a;
+  --color-course-amber-bg: #fbf1d9;
+
+  --radius-card: 1rem;
+  --spacing-card: 1.5rem;
+
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  /* Tailwind 4 draws `border` in the text colour; make it the light design border instead. */
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-border);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
 }

@@ -1,6 +1,6 @@
-
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export default function RegisterPage() {
@@ -30,15 +30,11 @@ export default function RegisterPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <a href="/" className="text-3xl font-bold text-blue-700">
+          <Link href="/" className="text-3xl font-bold text-blue-700">
             UCPERT
-          </a>
-          <h1 className="mt-6 text-2xl font-bold text-slate-900">
-            Create Your Account
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Start planning your academic journey.
-          </p>
+          </Link>
+          <h1 className="mt-6 text-2xl font-bold text-slate-900">Create Your Account</h1>
+          <p className="mt-2 text-sm text-slate-500">Start planning your academic journey.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -119,9 +115,9 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{" "}
-          <a href="/login" className="font-semibold text-blue-700 hover:underline">
+          <Link href="/login" className="font-semibold text-blue-700 hover:underline">
             Sign In
-          </a>
+          </Link>
         </p>
       </div>
     </main>

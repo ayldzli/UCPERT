@@ -1,8 +1,11 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Clock } from "lucide-react";
 import { courseCode, formatMeetings, seatsLabel } from "@/lib/format";
 import type { Course, Section } from "@/lib/types";
 import Badge from "@/components/Badge";
+import { useT } from "@/lib/i18n";
 
 interface CourseCardProps {
   course: Course;
@@ -19,6 +22,7 @@ function SectionRow({
   course: Course;
   renderSectionAction?: CourseCardProps["renderSectionAction"];
 }) {
+  const t = useT();
   const seats = seatsLabel(section.available_seats);
   const locations = [...new Set(section.meetings.map((m) => m.location).filter(Boolean))];
 
@@ -28,13 +32,13 @@ function SectionRow({
         {section.time_unavailable ? (
           <p className="text-warning flex items-center gap-1.5">
             <Clock aria-hidden="true" className="size-4 shrink-0" />
-            Time not published
+            {t("Time not published")}
           </p>
         ) : (
           <p>{formatMeetings(section.meetings)}</p>
         )}
         <p className="text-muted">
-          Section {section.section}
+          {t("Section {s}", { s: section.section })}
           {section.instructor ? ` · ${section.instructor}` : ""}
           {locations.length > 0 ? ` · ${locations.join(", ")}` : ""}
         </p>
@@ -50,6 +54,7 @@ function SectionRow({
 }
 
 export default function CourseCard({ course, renderSectionAction }: CourseCardProps) {
+  const t = useT();
   const prerequisites = course.prerequisites.map((p) => courseCode(p.code));
 
   return (
@@ -58,7 +63,7 @@ export default function CourseCard({ course, renderSectionAction }: CourseCardPr
         <p className="text-muted text-sm">{courseCode(course.code)}</p>
         {course.credits !== null && (
           <p className="text-muted text-sm">
-            {course.credits} {course.credits === 1 ? "credit" : "credits"}
+            {t(course.credits === 1 ? "{n} credit" : "{n} credits", { n: course.credits })}
           </p>
         )}
       </div>
@@ -68,10 +73,16 @@ export default function CourseCard({ course, renderSectionAction }: CourseCardPr
         {(course.is_elective || prerequisites.length > 0) && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {course.is_elective && (
-              <Badge>{course.category ? `Elective · ${course.category}` : "Elective"}</Badge>
+              <Badge>
+                {course.category
+                  ? t("Elective · {category}", { category: course.category })
+                  : t("Elective")}
+              </Badge>
             )}
             {prerequisites.length > 0 && (
-              <span className="text-muted text-sm">Requires {prerequisites.join(", ")}</span>
+              <span className="text-muted text-sm">
+                {t("Requires {list}", { list: prerequisites.join(", ") })}
+              </span>
             )}
           </div>
         )}

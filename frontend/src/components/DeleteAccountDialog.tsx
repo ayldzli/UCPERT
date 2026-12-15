@@ -8,9 +8,11 @@ import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useT } from "@/lib/i18n";
 
 /** Confirmation dialog for DELETE /auth/me: says what is deleted, asks for the current password. */
 export default function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const { deleteAccount } = useAuth();
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -77,21 +79,22 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
         className="rounded-card bg-card max-h-full w-full max-w-md overflow-y-auto p-6"
       >
         <h2 id="delete-account-title" className="text-2xl">
-          Delete your account?
+          {t("Delete your account?")}
         </h2>
         <p className="text-muted mt-2 text-sm">
-          This permanently deletes your account and everything it owns: your curricula and courses,
-          completed courses, plans, share links and all sessions. This cannot be undone.
+          {t(
+            "This permanently deletes your account and everything it owns: your curricula and courses, completed courses, plans, share links and all sessions. This cannot be undone.",
+          )}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
           {otherError && <ErrorAlert error={error} />}
           {rateLimited && error instanceof ApiError && error.retryAfter && (
-            <Alert tone="amber">Try again in {error.retryAfter} seconds.</Alert>
+            <Alert tone="amber">{t("Try again in {n} seconds.", { n: error.retryAfter })}</Alert>
           )}
           <TextField
             id="delete-password"
-            label="Current password"
+            label={t("Current password")}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -100,10 +103,10 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
           />
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="danger" disabled={!password || submitting}>
-              {submitting ? "Deleting…" : "Delete account"}
+              {submitting ? t("Deleting…") : t("Delete account")}
             </Button>
           </div>
         </form>

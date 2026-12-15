@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import Spinner from "@/components/Spinner";
+import { useT } from "@/lib/i18n";
 
 interface RequireAuthProps {
   children: ReactNode;
@@ -13,6 +14,7 @@ interface RequireAuthProps {
 }
 
 export default function RequireAuth({ children, role }: RequireAuthProps) {
+  const t = useT();
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -31,7 +33,7 @@ export default function RequireAuth({ children, role }: RequireAuthProps) {
   if (role && user.role !== role) {
     return (
       <p role="alert" className="text-muted py-16 text-center">
-        Not available for your account.
+        {t("Not available for your account.")}
       </p>
     );
   }

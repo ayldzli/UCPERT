@@ -19,6 +19,7 @@ import DayCard from "./DayCard";
 import ScheduleSummary from "./ScheduleSummary";
 import TimeUnavailableNote from "./TimeUnavailableNote";
 import { BLOCK_STYLES } from "./colors";
+import { useT } from "@/lib/i18n";
 
 interface ScheduleCardProps {
   timetable: Timetable;
@@ -36,6 +37,7 @@ export default function ScheduleCard({
   onSelectBlock,
   onConflictDetails,
 }: ScheduleCardProps) {
+  const t = useT();
   const [view, setView] = useState<View>("week");
   const codes = planCourseCodes(timetable);
   const empty = timetable.course_count === 0 && timetable.time_unavailable.length === 0;
@@ -44,12 +46,12 @@ export default function ScheduleCard({
     <Card className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-ink text-xl">Weekly schedule</h2>
+          <h2 className="text-ink text-xl">{t("Weekly schedule")}</h2>
           <p className="text-muted text-sm">{timetable.semester}</p>
         </div>
         <div
           role="group"
-          aria-label="Schedule view"
+          aria-label={t("Schedule view")}
           className="bg-page flex rounded-xl p-1 print:hidden"
         >
           {(["week", "list"] as View[]).map((v) => (
@@ -60,7 +62,7 @@ export default function ScheduleCard({
               onClick={() => setView(v)}
               className="text-muted aria-pressed:bg-card aria-pressed:text-ink min-h-9 rounded-lg px-4 text-sm font-medium aria-pressed:shadow-sm"
             >
-              {v === "week" ? "Week" : "List"}
+              {v === "week" ? t("Week") : t("List")}
             </button>
           ))}
         </div>
@@ -70,8 +72,8 @@ export default function ScheduleCard({
 
       {empty ? (
         <EmptyState
-          title="Add courses to build your week"
-          text="Search below and tap “+ Add” – your classes appear here, one card per day."
+          title={t("Add courses to build your week")}
+          text={t("Search below and tap “+ Add” – your classes appear here, one card per day.")}
         />
       ) : view === "week" ? (
         <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:grid-cols-3 xl:grid-cols-5 xl:gap-2">
@@ -86,7 +88,7 @@ export default function ScheduleCard({
           ))}
         </div>
       ) : (
-        <ul className="flex flex-col gap-2" aria-label="Courses in this plan">
+        <ul className="flex flex-col gap-2" aria-label={t("Courses in this plan")}>
           {uniqueCourses(timetable).map((c) => (
             <li key={c.sectionId}>
               <button
@@ -97,7 +99,7 @@ export default function ScheduleCard({
               >
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold">
-                    {courseCode(c.course)} · Section {c.section}
+                    {courseCode(c.course)} · {t("Section {s}", { s: c.section })}
                   </span>
                   <span className="block font-medium">{c.title}</span>
                   <span className="block text-sm">
@@ -108,7 +110,7 @@ export default function ScheduleCard({
                 {c.conflict && (
                   <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
                     <AlertTriangle aria-hidden="true" className="size-4" />
-                    Conflict
+                    {t("Conflict")}
                   </span>
                 )}
               </button>

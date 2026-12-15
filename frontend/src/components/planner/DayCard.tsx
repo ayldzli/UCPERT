@@ -1,8 +1,11 @@
+"use client";
+
 import { AlertTriangle } from "lucide-react";
 import type { Day, TimetableBlock } from "@/lib/types";
 import { courseColor, dayHasConflict } from "@/lib/timetable";
 import { dayName } from "@/lib/format";
 import CourseBlock from "./CourseBlock";
+import { useT } from "@/lib/i18n";
 
 interface DayCardProps {
   day: Day;
@@ -13,10 +16,11 @@ interface DayCardProps {
 
 /** "Monday · 2 classes", or a red card with "⚠ Conflict" when any class that day overlaps. */
 export default function DayCard({ day, blocks, allCodes, onSelectBlock }: DayCardProps) {
+  const t = useT();
   const conflict = dayHasConflict(blocks);
   return (
     <section
-      aria-label={`${dayName(day)}${conflict ? ", has a conflict" : ""}`}
+      aria-label={`${dayName(day)}${conflict ? t(", has a conflict") : ""}`}
       className={`rounded-2xl border p-3 xl:p-2 ${conflict ? "border-conflict-border bg-conflict-bg" : "border-border bg-page"}`}
     >
       <header className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 xl:pt-1">
@@ -24,13 +28,13 @@ export default function DayCard({ day, blocks, allCodes, onSelectBlock }: DayCar
         {conflict ? (
           <span className="text-conflict inline-flex items-center gap-1 text-sm font-medium">
             <AlertTriangle aria-hidden="true" className="size-4" />
-            Conflict
+            {t("Conflict")}
           </span>
         ) : (
           <span className="text-muted text-sm">
             {blocks.length === 0
-              ? "Free"
-              : `${blocks.length} ${blocks.length === 1 ? "class" : "classes"}`}
+              ? t("Free")
+              : t(blocks.length === 1 ? "{n} class" : "{n} classes", { n: blocks.length })}
           </span>
         )}
       </header>

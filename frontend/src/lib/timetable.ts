@@ -2,6 +2,7 @@
  * Pure schedule logic for the weekly planner (Frontend B Steps 6 and 10) – no React, easy to unit test.
  * Works on the API shapes from `types.ts` (GET /plans/{id}, GET /plans/{id}/conflicts).
  */
+import { t } from "./i18n";
 import type { ConflictPair, Day, Timetable, TimetableBlock } from "./types";
 
 export const WEEK: Day[] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -83,7 +84,8 @@ export function summary(timetable: Timetable, conflicts: ConflictPair[]): PlanSu
 
 /** `1 → "1 course conflict"`, `2 → "2 course conflicts"`. */
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
+  // The English text is the translation key, e.g. "{n} course conflicts" (src/locales/tr.ts).
+  return t(`{n} ${count === 1 ? singular : pluralForm}`, { n: count });
 }
 
 export interface PlannedCourse {

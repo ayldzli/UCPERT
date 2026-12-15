@@ -15,6 +15,7 @@ import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import type { PlanStatus, PlanSummary } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<PlanStatus, string> = {
   empty: "Draft plan",
@@ -56,6 +57,7 @@ export default function PlanHeaderCard({
   onReview,
   onDownloadCalendar,
 }: PlanHeaderCardProps) {
+  const t = useT();
   const [exportOpen, setExportOpen] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
 
@@ -80,32 +82,32 @@ export default function PlanHeaderCard({
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-ink text-3xl">Build your semester</h1>
-        <Badge className={STATUS_STYLE[status] ?? ""}>{STATUS_LABEL[status]}</Badge>
+        <h1 className="text-ink text-3xl">{t("Build your semester")}</h1>
+        <Badge className={STATUS_STYLE[status] ?? ""}>{t(STATUS_LABEL[status])}</Badge>
       </div>
       <p className="text-muted text-lg">
-        A little planning. A better week. Add courses and find your balance.
+        {t("A little planning. A better week. Add courses and find your balance.")}
       </p>
       <p className="text-muted flex items-center gap-2 text-sm" role="status" aria-live="polite">
         {saving ? (
           <>
-            <Loader2 aria-hidden="true" className="size-4 animate-spin" /> Saving…
+            <Loader2 aria-hidden="true" className="size-4 animate-spin" /> {t("Saving…")}
           </>
         ) : (
           <>
-            <CloudCheck aria-hidden="true" className="size-4" /> All changes saved
+            <CloudCheck aria-hidden="true" className="size-4" /> {t("All changes saved")}
           </>
         )}
       </p>
       {status === "reviewed" && advisorComment && (
         <div className="border-success-border bg-success-bg rounded-2xl border p-4 text-sm">
-          <p className="text-success font-medium">Your advisor’s comment</p>
+          <p className="text-success font-medium">{t("Your advisor’s comment")}</p>
           <p className="text-ink mt-1 whitespace-pre-line">{advisorComment}</p>
         </div>
       )}
       <div className="flex flex-wrap gap-3 print:hidden">
         <label className="sr-only" htmlFor="plan-picker">
-          Semester plan
+          {t("Semester plan")}
         </label>
         <select
           id="plan-picker"
@@ -120,7 +122,7 @@ export default function PlanHeaderCard({
               {p.semester}
             </option>
           ))}
-          <option value={NEW_PLAN}>New plan…</option>
+          <option value={NEW_PLAN}>{t("New plan…")}</option>
         </select>
         <div ref={exportRef} className="relative">
           <Button
@@ -130,13 +132,13 @@ export default function PlanHeaderCard({
             aria-expanded={exportOpen}
             onClick={() => setExportOpen((open) => !open)}
           >
-            Export plan
+            {t("Export plan")}
             <ChevronDown aria-hidden="true" className="text-muted size-4" />
           </Button>
           {exportOpen && (
             <div
               role="menu"
-              aria-label="Export plan"
+              aria-label={t("Export plan")}
               className="border-border bg-card absolute left-0 z-10 mt-2 w-60 rounded-xl border p-1 shadow-sm"
             >
               <button
@@ -149,7 +151,7 @@ export default function PlanHeaderCard({
                 }}
               >
                 <Printer aria-hidden="true" className="text-muted size-4" />
-                Print or save as PDF
+                {t("Print or save as PDF")}
               </button>
               {onDownloadCalendar && (
                 <button
@@ -162,7 +164,7 @@ export default function PlanHeaderCard({
                   }}
                 >
                   <CalendarPlus aria-hidden="true" className="text-muted size-4" />
-                  Add to calendar (.ics)
+                  {t("Add to calendar (.ics)")}
                 </button>
               )}
             </div>
@@ -173,11 +175,11 @@ export default function PlanHeaderCard({
           className="border-border bg-card text-ink inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium lg:hidden"
         >
           <ArrowDown aria-hidden="true" className="size-4" />
-          Find courses
+          {t("Find courses")}
         </a>
         {onReview && (
           <Button icon={<ArrowRight aria-hidden="true" className="size-4" />} onClick={onReview}>
-            Review plan
+            {t("Review plan")}
           </Button>
         )}
       </div>

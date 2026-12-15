@@ -11,8 +11,10 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useT } from "@/lib/i18n";
 
 export default function LoginForm() {
+  const t = useT();
   const { login } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -47,14 +49,14 @@ export default function LoginForm() {
 
   return (
     <Card className="mx-auto w-full max-w-md">
-      <h1 className="text-3xl">Log in</h1>
-      <p className="text-muted mt-1">A little planning. A better week.</p>
+      <h1 className="text-3xl">{t("Log in")}</h1>
+      <p className="text-muted mt-1">{t("A little planning. A better week.")}</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
         {error != null && <ErrorAlert error={error} />}
         <TextField
           id="email"
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -62,21 +64,25 @@ export default function LoginForm() {
         />
         <TextField
           id="password"
-          label="Password"
+          label={t("Password")}
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <Button type="submit" disabled={!canSubmit} className="w-full md:w-auto">
-          {submitting ? "Logging in…" : waitSeconds > 0 ? `Try again in ${waitSeconds}s` : "Log in"}
+          {submitting
+            ? t("Logging in…")
+            : waitSeconds > 0
+              ? t("Try again in {n}s", { n: waitSeconds })
+              : t("Log in")}
         </Button>
       </form>
 
       <p className="text-muted mt-6 text-sm">
-        No account?{" "}
+        {t("No account?")}{" "}
         <Link href="/register" className="text-primary underline underline-offset-2">
-          Register
+          {t("Register")}
         </Link>
       </p>
     </Card>

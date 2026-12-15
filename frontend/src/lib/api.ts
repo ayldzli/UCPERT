@@ -1,4 +1,5 @@
 /** The only place that talks to the backend. Shapes follow docs/walkthroughs/API_CONTRACT.md. */
+import { t } from "./i18n";
 import type {
   ActiveCurriculum,
   AddSectionResponse,
@@ -111,9 +112,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === "TimeoutError") {
-      throw new ApiError(0, { error: "The server took too long to answer. Please try again." });
+      throw new ApiError(0, { error: t("The server took too long to answer. Please try again.") });
     }
-    throw new ApiError(0, { error: "Cannot reach the server. Is the backend running?" });
+    throw new ApiError(0, { error: t("Cannot reach the server. Is the backend running?") });
   }
 
   if (response.status === 204) return undefined as T;
@@ -124,7 +125,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       errorBody = (await response.json()) as ApiErrorBody;
       if (typeof errorBody?.error !== "string") throw new Error("no error text");
     } catch {
-      errorBody = { error: "Something went wrong. Please try again." };
+      errorBody = { error: t("Something went wrong. Please try again.") };
     }
     const retry = Number(response.headers.get("Retry-After"));
     const error = new ApiError(

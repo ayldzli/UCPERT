@@ -21,6 +21,7 @@ import ResolveConflictCard from "@/components/planner/ResolveConflictCard";
 import ScheduleCard from "@/components/planner/ScheduleCard";
 import Sheet from "@/components/planner/Sheet";
 import { usePlanner } from "@/components/planner/usePlanner";
+import { useT } from "@/lib/i18n";
 
 /** A blocked Add (409 overlap): what clashes and which other sections would fit. */
 interface BlockedAdd {
@@ -53,6 +54,7 @@ export default function PlannerPage() {
 }
 
 function Planner() {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const [plans, setPlans] = useState<PlanSummary[] | null>(null);
@@ -96,7 +98,7 @@ function Planner() {
       <div className="flex flex-col gap-4">
         <ErrorAlert error={plansError} />
         <Button variant="secondary" className="self-start" onClick={loadPlans}>
-          Retry
+          {t("Retry")}
         </Button>
       </div>
     );
@@ -136,6 +138,7 @@ function PlanView({
   onPlansChanged: () => void;
   onSelectPlan: (id: number | typeof NEW_PLAN) => void;
 }) {
+  const t = useT();
   const { data, error, loading, refresh } = usePlanner(planId);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -231,9 +234,9 @@ function PlanView({
     if (error instanceof ApiError && error.status === 404) {
       return (
         <EmptyState
-          title="Plan not found"
-          text="It may have been deleted."
-          action={{ href: "/planner", label: "Back to my plans" }}
+          title={t("Plan not found")}
+          text={t("It may have been deleted.")}
+          action={{ href: "/planner", label: t("Back to my plans") }}
         />
       );
     }
@@ -241,7 +244,7 @@ function PlanView({
       <div className="flex flex-col gap-4">
         <ErrorAlert error={error} />
         <Button variant="secondary" className="self-start" onClick={refresh}>
-          Retry
+          {t("Retry")}
         </Button>
       </div>
     );
@@ -278,7 +281,7 @@ function PlanView({
           onDownloadCalendar={() => void downloadCalendar(planId, timetable.semester)}
         />
         {timetable.outdated_section_ids.length > 0 && timetable.message && (
-          <Alert tone="amber" title="Outdated courses">
+          <Alert tone="amber" title={t("Outdated courses")}>
             {timetable.message}
           </Alert>
         )}
@@ -323,7 +326,7 @@ function PlanView({
       </div>
 
       {blocked && (
-        <Sheet title="Resolve a time conflict" onClose={() => setBlocked(null)}>
+        <Sheet title={t("Resolve a time conflict")} onClose={() => setBlocked(null)}>
           <ResolveConflictCard
             conflicts={blocked.conflicts}
             alternatives={blocked.alternatives}
@@ -369,8 +372,9 @@ function PlanView({
 
 /** Grey placeholders in the shape of the real cards while the plan loads. */
 function PlannerSkeleton() {
+  const t = useT();
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading your plan">
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label={t("Loading your plan")}>
       {[160, 420, 260].map((h) => (
         <div
           key={h}

@@ -136,7 +136,7 @@ export default function FindCoursesCard({
         <p className="text-muted text-sm">No courses match. Try another name or code.</p>
       )}
 
-      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1">
         {shown.map(({ course, section }) => {
           const inPlan = plannedIds.has(section.id);
           const otherSection = !inPlan && plannedCodes.has(course.code);

@@ -11,6 +11,12 @@ import { courseCode } from "@/lib/format";
 
 const INTERESTS = ["ai", "software", "social", "arts"] as const;
 
+/** "ai" → "AI", "social" → "Social". */
+function categoryLabel(category: string | null | undefined): string {
+  if (!category) return "Elective";
+  return category === "ai" ? "AI" : category[0].toUpperCase() + category.slice(1);
+}
+
 interface ElectivePanelProps {
   planId: number;
   busy: boolean;
@@ -62,7 +68,7 @@ export default function ElectivePanel({ planId, busy, refreshKey, onAdd }: Elect
             onClick={() => toggleInterest(interest)}
             className="border-border bg-card text-ink aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary min-h-11 rounded-full border px-4 text-sm font-medium"
           >
-            {interest === "ai" ? "AI" : interest[0].toUpperCase() + interest.slice(1)}
+            {categoryLabel(interest)}
           </button>
         ))}
       </div>
@@ -94,7 +100,7 @@ export default function ElectivePanel({ planId, busy, refreshKey, onAdd }: Elect
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-muted text-xs font-semibold">
-                      {index + 1}. {suggestion.category}
+                      {index + 1}. {categoryLabel(suggestion.category)}
                     </p>
                     <p className="text-ink mt-1 font-semibold">
                       {courseCode(suggestion.code)} · {suggestion.title}

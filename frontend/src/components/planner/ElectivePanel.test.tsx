@@ -42,6 +42,7 @@ describe("ElectivePanel", () => {
     });
     await user.click(await screen.findByRole("button", { name: "Add elective CS 318 section 01" }));
     expect(onAdd).toHaveBeenCalledWith(10);
+    expect(screen.getByText("1. AI")).toBeInTheDocument(); // category shown like the chips, not "ai"
   });
 
   it("shows unavailable and empty states", async () => {

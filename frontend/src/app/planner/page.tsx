@@ -308,6 +308,7 @@ function PlanView({
           missingPrerequisiteCodes={missingPrerequisiteCodes}
           onSelectBlock={setSelected}
           onRemoveBlock={(id) => run(() => api.removeSection(planId, id))}
+          busy={busy}
           onConflictDetails={() =>
             resolveRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
           }
@@ -320,13 +321,6 @@ function PlanView({
           plannedCodes={plannedCodes}
           missingPrerequisiteCodes={missingPrerequisiteCodes}
           busy={busy}
-          onAdd={(id) => add(id)}
-        />
-        <PrerequisitePanel report={data.prerequisites} />
-        <ElectivePanel
-          planId={planId}
-          busy={busy}
-          refreshKey={`${timetable.course_count}-${timetable.status}`}
           onAdd={(id) => add(id)}
         />
         {showInline && (
@@ -349,6 +343,13 @@ function PlanView({
             </Card>
           </div>
         )}
+        <PrerequisitePanel report={data.prerequisites} />
+        <ElectivePanel
+          planId={planId}
+          busy={busy}
+          refreshKey={[...plannedIds].sort((a, b) => a - b).join(",")}
+          onAdd={(id) => add(id)}
+        />
       </div>
 
       {planDialog === "rename" && (

@@ -93,7 +93,23 @@ describe("ScheduleCard", () => {
     expect(grid).toHaveClass("lg:grid-cols-3", "xl:grid-cols-5");
 
     await user.click(screen.getByRole("button", { name: "List" }));
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
-    expect(onRemoveBlock).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Remove MATH 221" }));
+    expect(onRemoveBlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("names each Remove button after its course and disables them while saving", async () => {
+    const user = userEvent.setup();
+    render(
+      <ScheduleCard
+        timetable={timetableConflict}
+        conflicts={conflicts.conflicts}
+        onRemoveBlock={vi.fn()}
+        busy
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "List" }));
+    const buttons = screen.getAllByRole("button", { name: /^Remove / });
+    expect(new Set(buttons.map((b) => b.getAttribute("aria-label"))).size).toBe(buttons.length);
+    buttons.forEach((b) => expect(b).toBeDisabled());
   });
 });

@@ -26,6 +26,8 @@ interface ScheduleCardProps {
   missingPrerequisiteCodes?: Set<string>;
   onSelectBlock?: (sectionId: number) => void;
   onRemoveBlock?: (sectionId: number) => void;
+  /** A change is being saved: the Remove buttons wait, so a double click cannot send two deletes. */
+  busy?: boolean;
   onConflictDetails?: () => void;
 }
 
@@ -38,6 +40,7 @@ export default function ScheduleCard({
   missingPrerequisiteCodes,
   onSelectBlock,
   onRemoveBlock,
+  busy = false,
   onConflictDetails,
 }: ScheduleCardProps) {
   const [view, setView] = useState<View>("week");
@@ -128,8 +131,10 @@ export default function ScheduleCard({
                 {onRemoveBlock && (
                   <button
                     type="button"
+                    disabled={busy}
                     onClick={() => onRemoveBlock(c.sectionId)}
-                    className="text-conflict min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium hover:underline"
+                    aria-label={`Remove ${courseCode(c.course)}`}
+                    className="text-conflict min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium hover:underline disabled:opacity-50"
                   >
                     Remove
                   </button>

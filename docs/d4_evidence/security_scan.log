@@ -1,13 +1,13 @@
 # Security & dependency scans – Backend Step 23 (D1 Responsible-AI plan: dependencies and licences reviewed)
-# Date: 2026-12-15 · dependencies from uv.lock (exact pinned versions)
+# Date: 2026-12-16 (re-run for D4) · dependencies from uv.lock (exact pinned versions)
 
 ## 1. pip-audit – known vulnerabilities (PyPI advisory database)
 $ uv export --no-dev --format requirements-txt > req_runtime.txt && uvx pip-audit -r req_runtime.txt
-# runtime packages: 37
+# runtime packages: 38
 No known vulnerabilities found
 
 $ uv export --format requirements-txt > req_all.txt && uvx pip-audit -r req_all.txt   # including dev/test tools
-# all packages: 125
+# all packages: 127
 No known vulnerabilities found
 
 ## 2. bandit – security issues in our code (app/)
@@ -16,7 +16,7 @@ Test results:
 	No issues identified.
 
 Code scanned:
-	Total lines of code: 1771
+	Total lines of code: 3033
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
@@ -32,26 +32,6 @@ Run metrics:
 		Medium: 2
 		High: 0
 Files skipped (0):
-
-$ uvx bandit -r app             # all severities, for the record
->> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'bearer'
-   Severity: Low   Confidence: Medium
-   Location: app/routers/auth.py:56:35
->> Issue: [B105:hardcoded_password_string] Possible hardcoded password: ''
-   Severity: Low   Confidence: Medium
-   Location: app/services/security.py:17:52
-	Total lines of code: 1771
-		Low: 2
-		Medium: 0
-		High: 0
-		Low: 0
-		Medium: 2
-		High: 0
-
-# Both Low findings are false positives:
-#  - app/routers/auth.py: 'bearer' is the OAuth token_type in the login response, not a password.
-#  - app/services/security.py: compares the password with '' to reject an empty password.
-# Ruff's bandit-based S rules also run in CI on every pull request (see pyproject.toml).
 
 ## 3. Licences
 See licenses.md – no GPL/AGPL; runtime: MIT, BSD, Apache-2.0, PSF, LGPL-3.0 (psycopg, used unmodified).

@@ -7,8 +7,7 @@ alternative sections, prerequisite warnings and rule-based elective suggestions,
 ## Where things are
 - `backend/` – FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback). Run/test instructions: `backend/README.md`.
 - `frontend/` – Next.js (App Router, TypeScript, Tailwind): login/register (+ forgot password, email verification),
-  upload, course catalogue, planner, advisor inbox, admin pages. Still open: the prerequisite and elective panels on
-  the planner (Frontend B Steps 23–24).
+  upload, course catalogue, planner (with prerequisite and elective panels), advisor inbox, admin pages.
 - `docs/` – D1 SDP, D2 SRS, D3 SDD (`UCPERT_D*_*.pdf`), UI design `design_idea.pdf`, D4 report draft and evidence.
 - **`docs/walkthroughs/`** – the current task plan. Start with `docs/walkthroughs/README.md`.
 

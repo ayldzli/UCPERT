@@ -71,7 +71,7 @@ The UI design is **`docs/design_idea.pdf`**: one phone screen, 393 px wide. Both
 ## Branch flow (GitFlow, from the SDP)
 
 ```
-main      ← submitted versions only (one merge per assignment, tagged e.g. v0.4-d4)
+main      ← submitted versions only (one merge per assignment, tagged e.g. v0.1.0 for D4)
   └─ dev  ← shared integration branch – every PR targets dev
        ├─ feature/backend-d4-tests      feature/backend-plans-list   feature/backend-excel-upload ...
        ├─ feature/frontend-setup        feature/frontend-auth        feature/frontend-courses

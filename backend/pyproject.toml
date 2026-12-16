@@ -1,6 +1,6 @@
 [project]
 name = "ucpert-backend"
-version = "0.4.0"
+version = "0.1.0"
 description = "UCPERT – University Course Planner backend (FastAPI)"
 readme = "README.md"
 requires-python = ">=3.10"

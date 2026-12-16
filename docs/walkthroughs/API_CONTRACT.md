@@ -1,4 +1,4 @@
-# UCPERT API contract (backend v0.4 – D4)
+# UCPERT API contract (v0.1.0 – D4)
 
 All examples below are **real responses** captured from the backend with the sample curriculum.
 The live, always-current version is the OpenAPI page at `http://localhost:8000/docs`.

@@ -375,7 +375,7 @@ The step numbers below keep the counts they had when each step was written (e.g.
 ### Step 32 · Merge `dev` → `main` and tag
 - **Do:**
   1. PR `dev` → `main`, title `Release D4`, 1 approval, merge (merge commit, not squash).
-  2. `git checkout main && git pull && git tag -a v0.4-d4 -m "Assignment 4 submission" && git push origin v0.4-d4`.
-  3. Share the tag URL `https://github.com/ayldzli/UCPERT/tree/v0.4-d4` with the team.
+  2. `git checkout main && git pull && git tag -a v0.1.0 -m "Assignment 4 submission" && git push origin v0.1.0`.
+  3. Share the release URL `https://github.com/ayldzli/UCPERT/releases/tag/v0.1.0` with the team.
 - **Done when:** tag visible on GitHub.
 

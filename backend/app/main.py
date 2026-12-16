@@ -32,7 +32,7 @@ SAFE_REQUEST_ID = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 
 def create_app(create_tables: bool = True) -> FastAPI:
     setup_logging(LOG_LEVEL, LOG_FILE or None, LOG_BACKUP_DAYS)
-    app = FastAPI(title="UCPERT API", version="0.4.0", description="University Course Planner – first-release backend")
+    app = FastAPI(title="UCPERT API", version="0.1.0", description="University Course Planner – first-release backend")
 
     @app.middleware("http")
     async def reject_nul_in_url(request: Request, call_next):

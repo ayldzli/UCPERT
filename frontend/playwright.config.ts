@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const phoneTests = /(smoke|mobile)\.spec\.ts/;
+const phoneTests = /(smoke|mobile|zz-diag)\.spec\.ts/;
 // NFR-COM-01/03: Firefox and Safari (WebKit) too. They run in CI, or locally with ALL_BROWSERS=1 after
 // `npx playwright install firefox webkit` – so a laptop with only Chromium can still run `npm run e2e`.
 const allBrowsers = Boolean(process.env.CI || process.env.ALL_BROWSERS);

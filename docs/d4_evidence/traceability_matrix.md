@@ -46,6 +46,6 @@ Status: **Pass** = automated tests pass · **Pass (evidence)** = checked by tool
 | **NFR-MAI-02** | README with setup and usage instructions | – | – | – | backend/README.md | Pass (evidence) |
 | **NFR-MAI-03** | Documented tests for conflict detection and prerequisite checks | – | – | 24 · `test_detection_is_fast_for_a_full_week`, `test_detects_conflict_and_reports_overlap_interval`, `test_find_alternatives_empty_when_nothing_fits` … | 100 % line coverage of both modules + Hypothesis properties | Pass |
 | **NFR-MAI-04** | Branch and pull-request workflow | – | – | – | Branch protection on dev/main (1 approval + CI); PRs #1–#11 | Pass (evidence) |
-| **NFR-COM-01** | Usable in modern desktop and mobile browsers | – | TC-32 | – | CI E2E in Chromium, Firefox and WebKit (Safari), desktop and phone – 93 runs (`frontend_e2e.log`) | Pass (frontend E2E) |
+| **NFR-COM-01** | Usable in modern desktop and mobile browsers | – | TC-32 | – | CI E2E in Chromium, Firefox and WebKit (Safari), desktop and phone – 96 runs (`frontend_e2e.log`) | Pass (frontend E2E) |
 | **NFR-COM-02** | Adapts to viewports without hiding planning actions | – | TC-32, TC-38 | – | `mobile.spec.ts`: no sideways scroll, actions reachable at 390 px on every page incl. planner | Pass (frontend E2E) |
 | **NFR-COM-03** | Tested on current stable major browsers | – | TC-32 | – | Playwright projects chromium, firefox, webkit, Pixel 7, iPhone 13 (Chromium + Safari) in CI | Pass (frontend E2E) |

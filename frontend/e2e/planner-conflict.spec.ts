@@ -90,3 +90,48 @@ test("TC-31: conflict flow adds, resolves, and removes classes", async ({ page, 
   await page.getByRole("button", { name: "Remove from plan" }).click();
   await expect(page.getByRole("button", { name: /^MATH 221 Calculus II.*Tuesday/ })).toHaveCount(0);
 });
+
+test("Step 34: register, upload, conflict switch, and add an AI elective", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("E2E Step 34 Tester");
+  await page.getByLabel("Email").fill(uniqueEmail("step34"));
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/upload$/);
+
+  await page.getByLabel(/Choose a curriculum file/).setInputFiles(TEMPLATE_JSON);
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(
+    page.getByText("Curriculum validated – 12 courses (Computer Engineering (B.Sc.))"),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Go to planner" }).click();
+  await expect(page.getByRole("heading", { name: "Create your plan" })).toBeVisible();
+  await page.getByRole("button", { name: "Create plan" }).click();
+  await expect(page.getByText("Weekly schedule")).toBeVisible();
+
+  const search = page.getByRole("searchbox", { name: "Search courses" });
+  await search.fill("MATH221");
+  await page.getByRole("button", { name: "Add MATH 221 section 01" }).click();
+  await expect(page.getByRole("region", { name: "Tuesday" })).toContainText("MATH 221");
+
+  await search.fill("PSY101");
+  await page.getByRole("button", { name: "Add PSY 101 section 01" }).click();
+  const sheet = page.getByRole("dialog", { name: "Resolve a time conflict" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText(/overlap for 30 minutes on Tuesday and Thursday/)).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Switch section to PSY 101 section 02" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "course conflict" })).toHaveCount(0);
+  await expect(page.getByText("Draft plan", { exact: true }).first()).toBeVisible();
+
+  await page.getByRole("button", { name: "AI", exact: true }).click();
+  await expect(page.getByText("CS 318 · Logic Programming")).toBeVisible();
+  await page.getByRole("button", { name: "Add elective CS 318 section 01" }).click();
+
+  const friday = page.getByRole("region", { name: "Friday" });
+  await expect(friday).toContainText("CS 318");
+  await expect(friday).toContainText("Logic Programming");
+});

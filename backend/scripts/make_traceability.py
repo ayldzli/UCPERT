@@ -434,7 +434,7 @@ REQS = [
         "–",
         "TC-32",
         [],
-        "CI E2E in Chromium, Firefox and WebKit (Safari), desktop and phone – 93 runs (`frontend_e2e.log`)",
+        "CI E2E in Chromium, Firefox and WebKit (Safari), desktop and phone – 96 runs (`frontend_e2e.log`)",
         "Pass (frontend E2E)",
     ),
     (

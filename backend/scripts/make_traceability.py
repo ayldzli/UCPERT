@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "d4_evidence" / "traceability_matrix.md"
 
 # (id, short text, user stories, test-case ids, test-name regexes, evidence when not an automated test, status)
-# status: "Pass" (automated tests), "Pass (evidence)" (checked by review/tool output), "Planned (frontend)",
+# status: "Pass" (automated tests), "Pass (evidence)" (checked by review/tool output), "Pass (frontend E2E)",
+#         "Partly (Chromium only)",
 #         "Process", "Out of scope (release 1)"
 REQS = [
     # --- Functional ---------------------------------------------------------------------------------
@@ -312,19 +313,19 @@ REQS = [
         "NFR-USA-01",
         "Desktop and mobile screen sizes",
         "–",
-        "TC-32",
+        "TC-32, TC-38",
         [],
-        "Frontend A/B Playwright mobile tests",
-        "Planned (frontend)",
+        "Playwright: desktop Chrome + Pixel 7 + iPhone 13 (`mobile.spec.ts`, all pages incl. planner)",
+        "Pass (frontend E2E)",
     ),
     (
         "NFR-USA-02",
         "Conflicting entries visually distinguishable",
         "US-12",
-        "TC-31",
+        "TC-31, TC-43",
         [r"test_timetable_groups_by_day_flags_conflicts", r"test_force_add_conflict_marks_plan"],
-        "API flags each block (`conflict: true`); visual part: Frontend B",
-        "Planned (frontend)",
+        "API flags each block (`conflict: true`); red + ⚠ + 'Conflict': `planner-conflict.spec.ts`, ScheduleCard",
+        "Pass (frontend E2E)",
     ),
     (
         "NFR-USA-03",
@@ -345,10 +346,10 @@ REQS = [
         "NFR-USA-04",
         "Upload and view a schedule via visible navigation",
         "US-04, US-10",
-        "TC-33",
+        "TC-33, TC-34, TC-36",
         [],
-        "Usability check with the frontend",
-        "Planned (frontend)",
+        "E2E register → upload → catalogue (`auth-upload.spec.ts`) via the header navigation",
+        "Pass (frontend E2E)",
     ),
     # --- Reliability --------------------------------------------------------------------------------
     (
@@ -434,17 +435,17 @@ REQS = [
         "–",
         "TC-32",
         [],
-        "Frontend E2E",
-        "Planned (frontend)",
+        "Playwright in Chromium only (desktop + Pixel 7 + iPhone 13 emulation); Firefox/Safari not yet run",
+        "Partly (Chromium only)",
     ),
     (
         "NFR-COM-02",
         "Adapts to viewports without hiding planning actions",
         "–",
-        "TC-32",
+        "TC-32, TC-38",
         [],
-        "Frontend A Step 30, Frontend B Step 25",
-        "Planned (frontend)",
+        "`mobile.spec.ts`: no sideways scroll, actions reachable at 390 px on every page incl. planner",
+        "Pass (frontend E2E)",
     ),
     (
         "NFR-COM-03",
@@ -452,8 +453,8 @@ REQS = [
         "–",
         "TC-32",
         [],
-        "Playwright chromium + mobile projects",
-        "Planned (frontend)",
+        "Playwright chromium + mobile projects; other engines not yet run",
+        "Partly (Chromium only)",
     ),
 ]
 

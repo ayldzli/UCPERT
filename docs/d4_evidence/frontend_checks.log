@@ -1,0 +1,45 @@
+# Frontend checks – 2026-12-16 – node v22.23.5 – branch fix/bug10-browsers @ 2c8ff67
+
+$ npm run lint
+> frontend@0.1.0 lint
+> eslint .
+exit code: 0
+
+$ npm run format:check
+> frontend@0.1.0 format:check
+> prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+exit code: 0
+
+$ npm run test
+ RUN  v5.1.2 /home/claude/repo/UCPERT/frontend
+ Test Files  30 passed (30)
+      Tests  175 passed (175)
+   Start at  15:39:25
+   Duration  43.16s (environment 40%, tests 30%, import 13%, setup 10%, transform 6%)
+Environment  jsdom was created 30 times · 15.68s total, 40% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+exit code: 0
+
+$ npm run build
+✓ Compiled successfully in 12.5s
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ○ /advisor
+├ ○ /courses
+├ ○ /forgot-password
+├ ○ /login
+├ ○ /planner
+├ ○ /register
+├ ○ /reset-password
+├ ○ /upload
+└ ○ /verify-email
+○  (Static)             prerendered as static content
+$ npm run typecheck
+
+Generating route types...
+✓ Types generated successfully

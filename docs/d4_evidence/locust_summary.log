@@ -1,0 +1,22 @@
+$ uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html
+# Run on the backend owner's laptop: Intel Core i5-1335U, 16 GB RAM, Windows 11, PostgreSQL 19, 15 Dec 2026 (end-of-run summary, rebuilt from ucpert_stats.csv)
+Type     Name                               # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|---------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /courses?q=                      857     0(0.00%) |    393     11  29903     44 |    4.75       0.00
+GET      GET /plans/{id}                     1431     0(0.00%) |    220     10  28913     37 |    7.93       0.00
+GET      GET /plans/{id}/conflicts           4321     0(0.00%) |    266      9  30168     37 |   23.94       0.00
+POST     POST /auth/login                     100     0(0.00%) |    667    125   2675    390 |    0.55       0.00
+POST     POST /plans/{id}/sections            734     0(0.00%) |    188     15  28733     50 |    4.07       0.00
+--------|---------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                          7443     0(0.00%) |    269      9  30168     40 |   41.23       0.00
+
+Response time percentiles (approximated)
+Type     Name                               50%    66%    75%    80%    90%    95%    98%    99%  99.9%   100% # reqs
+--------|---------------------------------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /courses?q=                       44     77    140    210    420    640   2000   2800  29903  29903    857
+GET      GET /plans/{id}                       37     65    110    150    290    430    630    770  28912  28912   1431
+GET      GET /plans/{id}/conflicts             37     61     99    140    300    430    640   1700  30000  30000   4321
+POST     POST /auth/login                     390    690    890    910   1700   2600   2674   2674   2674   2674    100
+POST     POST /plans/{id}/sections             50     84    130    200    420    580    810   1000  28733  28733    734
+--------|---------------------------------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                            40     67    120    160    340    490    770   2100  29000  30000   7443

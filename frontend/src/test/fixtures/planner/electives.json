@@ -1,0 +1,15 @@
+{
+  "available": true,
+  "suggestions": [
+    {
+      "code": "ART105",
+      "title": "Visual Thinking",
+      "category": "arts",
+      "credits": 3,
+      "score": 1,
+      "reasons": ["Fits your current timetable."],
+      "fitting_sections": ["02"],
+      "fitting_section_ids": [12]
+    }
+  ]
+}

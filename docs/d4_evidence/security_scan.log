@@ -1,0 +1,37 @@
+# Security & dependency scans – Backend Step 23 (D1 Responsible-AI plan: dependencies and licences reviewed)
+# Date: 2026-12-16 (re-run for D4) · dependencies from uv.lock (exact pinned versions)
+
+## 1. pip-audit – known vulnerabilities (PyPI advisory database)
+$ uv export --no-dev --format requirements-txt > req_runtime.txt && uvx pip-audit -r req_runtime.txt
+# runtime packages: 38
+No known vulnerabilities found
+
+$ uv export --format requirements-txt > req_all.txt && uvx pip-audit -r req_all.txt   # including dev/test tools
+# all packages: 127
+No known vulnerabilities found
+
+## 2. bandit – security issues in our code (app/)
+$ uvx bandit -r app -ll        # medium and high severity
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 3033
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 2
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 0
+Files skipped (0):
+
+## 3. Licences
+See licenses.md – no GPL/AGPL; runtime: MIT, BSD, Apache-2.0, PSF, LGPL-3.0 (psycopg, used unmodified).

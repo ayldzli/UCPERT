@@ -1,0 +1,67 @@
+name: backend-tests
+on:
+  push:
+    branches: [main, dev]
+  # Runs on every PR (no path filter): branch protection requires this "test" check,
+  # and a check that never starts would block frontend- or docs-only PRs forever.
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ucpert_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install (exact versions from uv.lock; Python from .python-version)
+        run: uv sync --locked
+      - name: Lint (Ruff)
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Unit + API tests on SQLite
+        run: uv run pytest --cov=app --cov-fail-under=80
+      - name: Same tests on PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/ucpert_test
+        run: uv run pytest -q
+
+  # Builds the Docker image and starts docker-compose.yml exactly as a developer would, then smoke-tests the API.
+  # A separate job, so branch protection still only requires "test".
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start PostgreSQL 19 + backend
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Smoke test through the running containers
+        run: |
+          set -e
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/auth/register -H 'Content-Type: application/json' \
+               -d '{"email":"ci@std.yildiz.edu.tr","password":"Secret123!","full_name":"CI Student"}'
+          TOKEN=$(curl -fsS -X POST http://localhost:8000/auth/login -H 'Content-Type: application/json' \
+               -d '{"email":"ci@std.yildiz.edu.tr","password":"Secret123!"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+          curl -fsS -X POST http://localhost:8000/curriculum/upload -H "Authorization: Bearer $TOKEN" \
+               -F "file=@docs/curriculum_template.json;type=application/json"
+          curl -fsS "http://localhost:8000/courses?q=CS201" -H "Authorization: Bearer $TOKEN" | grep -q CS201
+          docker compose exec -T db psql -U postgres -lqt | cut -d'|' -f1 | grep -qw ucpert_test
+          docker compose exec -T backend uv run --no-sync python performance/seed_perf_data.py 2
+          echo "Docker setup OK"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v

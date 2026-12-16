@@ -76,26 +76,36 @@ def style(ax):
 fig, ax = plt.subplots(figsize=(7.2, 3.6), dpi=200)
 style(ax)
 u = [s["users"] for s in summary]
-ax.plot(
-    u, [s["p95_ms_worst_window"] for s in summary], color=BLUE, lw=2, marker="o", ms=7, label="p95 (worst 10 s window)"
-)
+YMAX = 260  # keep the < 200 ms range readable; values above are drawn at the top edge and labelled
+p95 = [s["p95_ms_worst_window"] for s in summary]
+ax.plot(u, [min(v, YMAX - 8) for v in p95], color=BLUE, lw=2, label="p95 (worst 10 s window)")
+for x, v in zip(u, p95, strict=True):
+    ax.plot(x, min(v, YMAX - 8), marker="^" if v > YMAX else "o", ms=8 if v > YMAX else 7, color=BLUE)
 ax.plot(u, [s["p50_ms"] for s in summary], color=ORANGE, lw=2, marker="o", ms=7, label="p50 (median)")
 ax.axhline(200, color=INK2, lw=1.2, ls="--")
-ax.text(u[-1], 205, "Target: p95 < 200 ms (NFR-PER-01)", color=INK2, fontsize=8.5, va="bottom", ha="right")
+ax.text(u[0], 205, "Target: p95 < 200 ms (NFR-PER-01)", color=INK2, fontsize=8.5, va="bottom", ha="left")
 for s in summary:
+    v = s["p95_ms_worst_window"]
+    if v > YMAX:
+        ax.annotate(
+            f"{v:,.0f} ms\n(off scale)",
+            (s["users"], YMAX - 8),
+            textcoords="offset points",
+            xytext=(-48, -2),
+            ha="right",
+            va="center",
+            fontsize=8.5,
+            color=BLUE,
+            fontweight="bold",
+        )
+        continue
     ax.annotate(
-        f"{s['p95_ms_worst_window']:.0f}",
-        (s["users"], s["p95_ms_worst_window"]),
-        textcoords="offset points",
-        xytext=(0, 8),
-        ha="center",
-        fontsize=8.5,
-        color=INK,
+        f"{v:.0f}", (s["users"], v), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, color=INK
     )
 ax.set_xlabel("Concurrent virtual users", color=INK2, fontsize=9)
 ax.set_ylabel("Response time (ms)", color=INK2, fontsize=9)
 ax.set_xticks(u)
-ax.set_ylim(0, 260)
+ax.set_ylim(0, YMAX)
 ax.set_title("GET /plans/{id}/conflicts — response time vs. users", color=INK, fontsize=11, loc="left")
 ax.legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(0, 0.72))
 fig.tight_layout()
@@ -110,12 +120,25 @@ a1.step([int(r["Timestamp"]) - t0 for r in agg], [int(r["User Count"]) for r in 
 a1.set_ylabel("Users", color=INK2, fontsize=9)
 a1.set_yticks([0, 50, 100])
 a1.set_title("Load profile and rolling response time over the 3-minute run", color=INK, fontsize=11, loc="left")
-a2.plot(xs, [num(r["95%"]) for r in series], color=BLUE, lw=2, label="p95")
-a2.plot(xs, [num(r["50%"]) for r in series], color=ORANGE, lw=2, label="p50")
+p95t = [num(r["95%"]) for r in series]
+a2.plot(xs, [min(v, YMAX - 2) for v in p95t], color=BLUE, lw=2, label="p95")
+a2.plot(xs, [min(num(r["50%"]), YMAX - 2) for r in series], color=ORANGE, lw=2, label="p50")
+off = [x for x, v in zip(xs, p95t, strict=True) if v > YMAX]
+if off:  # the overload after the step to 100 users is far above the scale: shade it and say how high it went
+    a2.axvspan(min(off), max(xs), color="#d9d9d9", alpha=0.45, lw=0)
+    a2.text(
+        (min(off) + max(xs)) / 2,
+        55,
+        f"p95 off scale:\nup to {max(p95t) / 1000:.0f} s\n(stall, fixed)",
+        ha="center",
+        va="center",
+        fontsize=8,
+        color=INK,
+    )
 a2.axhline(200, color=INK2, lw=1.2, ls="--")
 a2.set_ylabel("ms (conflicts endpoint)", color=INK2, fontsize=9)
 a2.set_xlabel("Elapsed time (s)", color=INK2, fontsize=9)
-a2.set_ylim(0, 260)
+a2.set_ylim(0, YMAX)
 a2.legend(frameon=False, fontsize=8.5, loc="upper left")
 fig.tight_layout()
 fig.savefig("performance/results/timeline.png")

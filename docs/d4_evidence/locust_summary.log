@@ -1,5 +1,5 @@
 $ uv run locust -f performance/locustfile.py --host http://127.0.0.1:8000 --headless --csv performance/results/ucpert --csv-full-history --html performance/results/locust_report.html
-# Run on the backend owner's laptop: Intel Core i5-1335U, 16 GB RAM, Windows 11, PostgreSQL 19, 15 Dec 2026 (end-of-run summary, rebuilt from ucpert_stats.csv)
+# Run on a team member's laptop: Intel Core i5-1335U, 16 GB RAM, Windows 11, PostgreSQL 19 (end-of-run summary, rebuilt from ucpert_stats.csv)
 Type     Name                               # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
 --------|---------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
 GET      GET /courses?q=                      857     0(0.00%) |    393     11  29903     44 |    4.75       0.00

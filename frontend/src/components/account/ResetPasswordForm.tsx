@@ -10,9 +10,11 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useHydrated } from "@/lib/useHydrated";
 
 /** /reset-password?token=…: choose a new password with the emailed one-time link. */
 export default function ResetPasswordForm({ token }: { token: string }) {
+  const hydrated = useHydrated();
   const [next, setNext] = useState("");
   const [repeat, setRepeat] = useState("");
   const [mismatch, setMismatch] = useState(false);
@@ -70,30 +72,32 @@ export default function ResetPasswordForm({ token }: { token: string }) {
           </Link>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-          {error != null && !errors.new_password && <ErrorAlert error={error} />}
-          <TextField
-            id="reset-new-password"
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            hint="At least 8 characters, not a common password."
-            value={next}
-            error={errors.new_password}
-            onChange={(e) => setNext(e.target.value)}
-          />
-          <TextField
-            id="reset-repeat-password"
-            label="New password again"
-            type="password"
-            autoComplete="new-password"
-            value={repeat}
-            error={mismatch ? "The two new passwords are different." : undefined}
-            onChange={(e) => setRepeat(e.target.value)}
-          />
-          <Button type="submit" disabled={busy || !next || !repeat} className="w-full md:w-auto">
-            {busy ? "Saving…" : "Set new password"}
-          </Button>
+        <form onSubmit={submit} noValidate className="mt-6">
+          <fieldset disabled={!hydrated} className="min-w-0 space-y-4">
+            {error != null && !errors.new_password && <ErrorAlert error={error} />}
+            <TextField
+              id="reset-new-password"
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              hint="At least 8 characters, not a common password."
+              value={next}
+              error={errors.new_password}
+              onChange={(e) => setNext(e.target.value)}
+            />
+            <TextField
+              id="reset-repeat-password"
+              label="New password again"
+              type="password"
+              autoComplete="new-password"
+              value={repeat}
+              error={mismatch ? "The two new passwords are different." : undefined}
+              onChange={(e) => setRepeat(e.target.value)}
+            />
+            <Button type="submit" disabled={busy || !next || !repeat} className="w-full md:w-auto">
+              {busy ? "Saving…" : "Set new password"}
+            </Button>
+          </fieldset>
         </form>
       )}
     </Card>

@@ -38,7 +38,8 @@ export default function VerifyEmailBanner() {
     >
       <MailWarning aria-hidden="true" className="text-warning size-5 shrink-0" />
       <p className="min-w-0 flex-1 basis-52">
-        Please confirm your email address – we sent a link to <strong>{user.email}</strong>.
+        Please confirm your email address – we sent a link to{" "}
+        <strong className="break-all">{user.email}</strong>.
         <span role="status" className="block">
           {state === "sent" && "Sent – check your inbox."}
           {state === "wait" && `An email was just sent. Try again in ${wait} seconds.`}

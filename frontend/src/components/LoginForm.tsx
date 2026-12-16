@@ -11,8 +11,10 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useHydrated } from "@/lib/useHydrated";
 
 export default function LoginForm() {
+  const hydrated = useHydrated();
   const { login } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -50,32 +52,38 @@ export default function LoginForm() {
       <h1 className="text-3xl">Log in</h1>
       <p className="text-muted mt-1">A little planning. A better week.</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-        {error != null && <ErrorAlert error={error} />}
-        <TextField
-          id="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <TextField
-          id="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <p className="-mt-2 text-sm">
-          <Link href="/forgot-password" className="text-primary underline underline-offset-2">
-            Forgot password?
-          </Link>
-        </p>
-        <Button type="submit" disabled={!canSubmit} className="w-full md:w-auto">
-          {submitting ? "Logging in…" : waitSeconds > 0 ? `Try again in ${waitSeconds}s` : "Log in"}
-        </Button>
+      <form onSubmit={handleSubmit} className="mt-6" noValidate>
+        <fieldset disabled={!hydrated} className="min-w-0 space-y-4">
+          {error != null && <ErrorAlert error={error} />}
+          <TextField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <TextField
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <p className="-mt-2 text-sm">
+            <Link href="/forgot-password" className="text-primary underline underline-offset-2">
+              Forgot password?
+            </Link>
+          </p>
+          <Button type="submit" disabled={!canSubmit} className="w-full md:w-auto">
+            {submitting
+              ? "Logging in…"
+              : waitSeconds > 0
+                ? `Try again in ${waitSeconds}s`
+                : "Log in"}
+          </Button>
+        </fieldset>
       </form>
 
       <p className="text-muted mt-6 text-sm">

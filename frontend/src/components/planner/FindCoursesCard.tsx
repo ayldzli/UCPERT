@@ -16,6 +16,7 @@ interface FindCoursesCardProps {
   plannedIds: Set<number>;
   /** Course codes already in the plan – another section of them cannot be added. */
   plannedCodes: Set<string>;
+  missingPrerequisiteCodes?: Set<string>;
   busy: boolean;
   onAdd: (sectionId: number) => void;
 }
@@ -33,6 +34,7 @@ function subjectOf(code: string): string {
 export default function FindCoursesCard({
   plannedIds,
   plannedCodes,
+  missingPrerequisiteCodes = new Set(),
   busy,
   onAdd,
 }: FindCoursesCardProps) {
@@ -134,7 +136,7 @@ export default function FindCoursesCard({
         <p className="text-muted text-sm">No courses match. Try another name or code.</p>
       )}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1">
         {shown.map(({ course, section }) => {
           const inPlan = plannedIds.has(section.id);
           const otherSection = !inPlan && plannedCodes.has(course.code);
@@ -152,6 +154,9 @@ export default function FindCoursesCard({
                 )}
               </div>
               <p className="text-ink mt-1 text-lg">{course.title}</p>
+              {missingPrerequisiteCodes.has(course.code) && (
+                <p className="text-warning mt-1 text-sm font-medium">Prerequisite missing</p>
+              )}
               <p className="text-muted mt-1">
                 {section.time_unavailable || section.meetings.length === 0
                   ? "Time not published"

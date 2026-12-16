@@ -8,11 +8,18 @@ interface DayCardProps {
   day: Day;
   blocks: TimetableBlock[];
   allCodes: string[];
+  missingPrerequisiteCodes?: Set<string>;
   onSelectBlock?: (sectionId: number) => void;
 }
 
 /** "Monday · 2 classes", or a red card with "⚠ Conflict" when any class that day overlaps. */
-export default function DayCard({ day, blocks, allCodes, onSelectBlock }: DayCardProps) {
+export default function DayCard({
+  day,
+  blocks,
+  allCodes,
+  missingPrerequisiteCodes = new Set(),
+  onSelectBlock,
+}: DayCardProps) {
   const conflict = dayHasConflict(blocks);
   return (
     <section
@@ -42,6 +49,7 @@ export default function DayCard({ day, blocks, allCodes, onSelectBlock }: DayCar
                 block={b}
                 day={day}
                 color={courseColor(b.course, allCodes)}
+                prerequisiteMissing={missingPrerequisiteCodes.has(b.course)}
                 onSelect={onSelectBlock}
               />
             </li>

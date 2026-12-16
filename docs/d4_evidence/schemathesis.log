@@ -1,43 +1,44 @@
-# Schemathesis API fuzzing – Backend Step 22 (re-run after the code-review fixes, account deletion and admin endpoints, 15 Dec 2026)
+# Schemathesis API fuzzing – re-run for D4 on 16 Dec 2026, after the 15 Dec evening changes (advisor inbox, admin pages,
+# password reset, email verification, review fixes #44/#45).
 # Server: uvicorn + PostgreSQL 16, sample curriculum uploaded, one plan shared with an advisor, one admin account.
 # Check: not_a_server_error (no 5xx for any generated request). /auth/logout and DELETE /auth/me excluded (they would end the test session).
-# First run (before BUG-12/13 fixes): 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
+# Earlier runs: before BUG-12/13 fixes 10 server errors on SQLite (BUG-12) and 1 more on PostgreSQL (BUG-13).
 
 == PostgreSQL, student token, all endpoints except logout / delete account / admin
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.32s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.43s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       22 selected / 31 total
+     Operations:       31 selected / 40 total
 
  ✅  API capabilities:
 
      Supports NULL byte in headers:                            ✘
      Accepts backslash and control characters in URL paths:    ✓
 
- ⏭   Examples (in 0.02s)
+ ⏭   Examples (in 0.03s)
 
-     ⏭  22 skipped
+     ⏭  31 skipped
 
- ✅  Coverage (in 3.80s)
+ ✅  Coverage (in 5.05s)
 
-     ✅ 22 passed
+     ✅ 31 passed
 
- ✅  Fuzzing (in 8.85s)
+ ✅  Fuzzing (in 8.98s)
 
-     ✅ 22 passed
+     ✅ 31 passed
 
- ✅  Stateful (in 7.67s)
+ ✅  Stateful (in 5.31s)
 
-     Scenarios:    122
-     API Links:    3 covered / 36 selected / 36 total (36 inferred)
+     Scenarios:    102
+     API Links:    0 covered / 57 selected / 57 total (57 inferred)
 
-     ✅ 122 passed
+     ✅ 102 passed
 
-============================================= WARNINGS =============================================
+=================================== WARNINGS ===================================
 
 Authentication failed: 4 operations returned only 401/403 responses
 
@@ -50,25 +51,35 @@ Authentication failed: 4 operations returned only 401/403 responses
 
 💡 Ensure valid authentication credentials are set via `--auth` or `-H`
 
-Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+Rate limited: 1 operation mostly returned 429 Too Many Requests, leaving the logic behind them untested
 
+  - POST /auth/verify-email/resend
+
+💡 Send requests no faster than the API allows with `--rate-limit`, e.g. `--rate-limit=100/m`
+
+Missing test data: 3 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+  - DELETE /plans/{plan_id}/sections/{section_id}
   - DELETE /plans/{plan_id}/share/{token}
   - POST /plans/{plan_id}/share
 
 💡 Check the operations that create this data - their responses do not yield usable identifiers
 
-Schema validation mismatch: 2 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+Schema validation mismatch: 5 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
 
+  - POST /auth/password
+  - POST /auth/password-reset/confirm
   - POST /auth/register
+  - POST /auth/verify-email
   - POST /curriculum/upload
 
 💡 Check your schema constraints - API validation may be stricter than documented
 
-============================================= SUMMARY ==============================================
+=================================== SUMMARY ====================================
 
 API Operations:
-  Selected: 22/31
-  Tested: 22
+  Selected: 31/40
+  Tested: 31
 
 Test Phases:
   ⏭  Examples
@@ -78,50 +89,51 @@ Test Phases:
 
 Warnings:
   ⚠️ Authentication failed: 4 operations returned only 401/403 responses
-  ⚠️ Missing test data: 2 operations repeatedly returned 404 responses
-  ⚠️ Schema validation mismatch: 2 operations mostly rejected generated data
+  ⚠️ Rate limited: 1 operation mostly returned 429 responses
+  ⚠️ Missing test data: 3 operations repeatedly returned 404 responses
+  ⚠️ Schema validation mismatch: 5 operations mostly rejected generated data
 
 Test cases:
-  1790 generated, 1790 passed
+  2221 generated, 2221 passed
 
 Seed: 42
 
-======================================= 3 warnings in 20.38s =======================================
+============================= 4 warnings in 19.43s =============================
 == PostgreSQL, advisor token, /shared endpoints
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.29s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.23s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       3 selected / 31 total
+     Operations:       3 selected / 40 total
 
  ✅  API capabilities:
 
      Supports NULL byte in headers:                            ✘
      Accepts backslash and control characters in URL paths:    ✓
 
- ⏭   Examples (in 0.01s)
+ ⏭   Examples (in 0.00s)
 
      ⏭  3 skipped
 
- ✅  Coverage (in 0.45s)
+ ✅  Coverage (in 0.36s)
 
      ✅ 3 passed
 
- ✅  Fuzzing (in 0.97s)
+ ✅  Fuzzing (in 0.51s)
 
      ✅ 3 passed
 
- ✅  Stateful (in 5.34s)
+ ✅  Stateful (in 4.49s)
 
      Scenarios:    123
      API Links:    0 covered / 3 selected / 3 total (3 inferred)
 
      ✅ 123 passed
 
-============================================= WARNINGS =============================================
+=================================== WARNINGS ===================================
 
 Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
 
@@ -130,10 +142,10 @@ Missing test data: 2 operations repeatedly returned 404 Not Found, preventing te
 
 💡 Check the operations that create this data - their responses do not yield usable identifiers
 
-============================================= SUMMARY ==============================================
+=================================== SUMMARY ====================================
 
 API Operations:
-  Selected: 3/31
+  Selected: 3/40
   Tested: 3
 
 Test Phases:
@@ -150,16 +162,16 @@ Test cases:
 
 Seed: 42
 
-======================================== 1 warning in 6.81s ========================================
+============================== 1 warning in 5.39s ==============================
 == PostgreSQL, admin token, /admin endpoints
 Schemathesis v4.36.1
 ━━━━━━━━━━━━━━━━━━━━
 
- ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.36s)
+ ✅  Loaded specification from http://localhost:8078/openapi.json (in 0.20s)
 
      Base URL:         http://localhost:8078/
      Specification:    Open API 3.1.0
-     Operations:       7 selected / 31 total
+     Operations:       7 selected / 40 total
 
  ✅  API capabilities:
 
@@ -170,22 +182,22 @@ Schemathesis v4.36.1
 
      ⏭  7 skipped
 
- ✅  Coverage (in 2.24s)
+ ✅  Coverage (in 1.79s)
 
      ✅ 7 passed
 
- ✅  Fuzzing (in 2.82s)
+ ✅  Fuzzing (in 2.31s)
 
      ✅ 7 passed
 
- ✅  Stateful (in 8.67s)
+ ✅  Stateful (in 4.17s)
 
-     Scenarios:    197
+     Scenarios:    118
      API Links:    0 covered / 8 selected / 8 total (8 inferred)
 
-     ✅ 197 passed
+     ✅ 118 passed
 
-============================================= WARNINGS =============================================
+=================================== WARNINGS ===================================
 
 Schema validation mismatch: 1 operation mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
 
@@ -193,10 +205,10 @@ Schema validation mismatch: 1 operation mostly rejected generated data due to va
 
 💡 Check your schema constraints - API validation may be stricter than documented
 
-============================================= SUMMARY ==============================================
+=================================== SUMMARY ====================================
 
 API Operations:
-  Selected: 7/31
+  Selected: 7/40
   Tested: 7
 
 Test Phases:
@@ -209,8 +221,8 @@ Warnings:
   ⚠️ Schema validation mismatch: 1 operation mostly rejected generated data
 
 Test cases:
-  1169 generated, 1169 passed
+  886 generated, 886 passed
 
 Seed: 42
 
-======================================= 1 warning in 13.79s ========================================
+============================== 1 warning in 8.31s ==============================

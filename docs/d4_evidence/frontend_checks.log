@@ -1,4 +1,4 @@
-# Frontend checks – 2026-12-16 – node v22.23.5 – dev @ ae5a968
+# Frontend checks – 2026-12-16 – node v22.23.5 – branch fix/bug10-browsers @ 2c8ff67
 
 $ npm run lint
 > frontend@0.1.0 lint
@@ -14,17 +14,17 @@ exit code: 0
 
 $ npm run test
  RUN  v5.1.2 /home/claude/repo/UCPERT/frontend
- Test Files  29 passed (29)
-      Tests  173 passed (173)
-   Start at  09:37:58
-   Duration  34.62s (environment 41%, tests 35%, import 12%, setup 11%, transform 1%)
-Environment  jsdom was created 29 times · 12.98s total, 41% of tracked time
+ Test Files  30 passed (30)
+      Tests  175 passed (175)
+   Start at  15:39:25
+   Duration  43.16s (environment 40%, tests 30%, import 13%, setup 10%, transform 6%)
+Environment  jsdom was created 30 times · 15.68s total, 40% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 exit code: 0
 
 $ npm run build
-✓ Compiled successfully in 5.0s
+✓ Compiled successfully in 12.5s
 Route (app)
 ┌ ○ /
 ├ ○ /_not-found

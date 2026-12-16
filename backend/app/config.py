@@ -14,6 +14,9 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./ucpert_dev.db")
 SESSION_TTL_HOURS = int(os.getenv("SESSION_TTL_HOURS", "12"))
 PASSWORD_HASH_ITERATIONS = int(os.getenv("PASSWORD_HASH_ITERATIONS", "120000"))
+# BUG-10: how many password hashes may run at the same time. Each takes a whole CPU core for a moment; without a
+# limit a burst of logins took every core and conflict checks waited (p95 80 → 640 ms). Default: half the cores.
+PASSWORD_HASH_CONCURRENCY = max(1, int(os.getenv("PASSWORD_HASH_CONCURRENCY", "0")) or (os.cpu_count() or 2) // 2)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
 # Largest number of rows read from an uploaded Excel sheet (protects memory against huge sheets).
 MAX_XLSX_ROWS = int(os.getenv("MAX_XLSX_ROWS", "5000"))

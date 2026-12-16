@@ -563,3 +563,41 @@ def test_common_password_is_rejected_on_password_change(client, student):
     assert r.status_code == 400
     assert r.json()["error"] == "The new password is too common."
     assert r.json()["details"][0]["field"] == "new_password"
+
+
+def test_bug10_password_hashing_runs_at_most_n_at_once(monkeypatch):
+    """BUG-10: a burst of logins used every CPU core for password hashing and conflict checks waited. Hashes now
+    queue behind PASSWORD_HASH_CONCURRENCY slots; the rest of the CPU stays free (probe: p95 640 → 170–270 ms)."""
+    import threading
+    import time
+
+    from app.services import security
+
+    monkeypatch.setattr(security, "_hash_slots", threading.BoundedSemaphore(2))
+    running, peak, lock = 0, 0, threading.Lock()
+
+    def slow_pbkdf2(*args):
+        nonlocal running, peak
+        with lock:
+            running += 1
+            peak = max(peak, running)
+        time.sleep(0.05)
+        with lock:
+            running -= 1
+        return b"\0" * 32
+
+    monkeypatch.setattr(security.hashlib, "pbkdf2_hmac", slow_pbkdf2)
+    threads = [threading.Thread(target=security.hash_password, args=("Secret123!",)) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert peak == 2  # 8 logins at once, never more than 2 hashing
+
+
+def test_bug10_hashing_still_verifies_after_the_limit():
+    from app.services import security
+
+    stored = security.hash_password("Secret123!", iterations=1000)
+    assert security.verify_password("Secret123!", stored)
+    assert not security.verify_password("wrong", stored)

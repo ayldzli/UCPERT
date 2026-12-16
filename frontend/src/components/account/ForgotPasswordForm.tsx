@@ -10,9 +10,11 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ErrorAlert from "@/components/ErrorAlert";
 import TextField from "@/components/TextField";
+import { useHydrated } from "@/lib/useHydrated";
 
 /** /forgot-password: ask for a reset link. The answer is the same whether or not the account exists. */
 export default function ForgotPasswordForm() {
+  const hydrated = useHydrated();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -48,25 +50,27 @@ export default function ForgotPasswordForm() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-          {error != null && <ErrorAlert error={error} />}
-          <TextField
-            id="reset-email"
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Button type="submit" disabled={busy || !email.trim()} className="w-full md:w-auto">
-            {busy ? "Sending…" : "Send reset link"}
-          </Button>
-          <p className="text-muted text-sm">
-            Remembered it?{" "}
-            <Link href="/login" className="text-primary underline underline-offset-2">
-              Log in
-            </Link>
-          </p>
+        <form onSubmit={submit} noValidate className="mt-6">
+          <fieldset disabled={!hydrated} className="min-w-0 space-y-4">
+            {error != null && <ErrorAlert error={error} />}
+            <TextField
+              id="reset-email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Button type="submit" disabled={busy || !email.trim()} className="w-full md:w-auto">
+              {busy ? "Sending…" : "Send reset link"}
+            </Button>
+            <p className="text-muted text-sm">
+              Remembered it?{" "}
+              <Link href="/login" className="text-primary underline underline-offset-2">
+                Log in
+              </Link>
+            </p>
+          </fieldset>
         </form>
       )}
     </Card>

@@ -49,6 +49,8 @@ test("/planner conflict and Resolve sheet have no serious axe violations", async
   await page.getByRole("button", { name: "Add PSY 101 section 01" }).click();
   const dialog = page.getByRole("dialog", { name: "Resolve a time conflict" });
   await expect(dialog).toBeVisible();
+  // Scan the settled sheet: its buttons are briefly disabled while the add is answered.
+  await expect(dialog.getByRole("button", { name: "Add anyway" })).toBeEnabled();
   expect(await seriousViolations(page)).toEqual([]);
 
   await page.getByRole("button", { name: "Add anyway" }).click();
@@ -56,6 +58,8 @@ test("/planner conflict and Resolve sheet have no serious axe violations", async
   await expect(conflictBanner).toContainText("1 course conflict");
   expect(await seriousViolations(page)).toEqual([]);
 
+  // Start from the top: after the sheet closes, browsers return focus to the button that opened it.
+  await page.getByRole("link", { name: /UCPERT/ }).focus();
   let firstBlockFocused = false;
   for (let index = 0; index < 40; index += 1) {
     await page.keyboard.press("Tab");

@@ -1,0 +1,28 @@
+# BUG-10 – login burst vs. conflict checks (16 Dec 2026, cloud workspace: 2 CPU cores, PostgreSQL 16, 1 uvicorn
+# process; the probe itself runs on the same 2 cores). 60 seeded students, PASSWORD_HASH_ITERATIONS=120000.
+$ uv run python performance/bug10_probe.py      # 8 students check conflicts nonstop, then 30 log in at once
+
+== BEFORE the fix (no limit on concurrent password hashing)
+before burst  n= 692  p50=  37.0 ms  p95=  86.7 ms  max= 140.0 ms
+during burst  n=  10  p50= 468.7 ms  p95= 643.3 ms  max= 643.3 ms
+after burst   n=1493  p50=  41.8 ms  p95=  93.6 ms  max= 183.8 ms
+30 logins: burst lasted 0.7 s, login p50=462 ms, p95=661 ms
+
+before burst  n= 669  p50=  44.2 ms  p95=  76.5 ms  max= 124.1 ms
+during burst  n=  11  p50= 596.4 ms  p95= 641.5 ms  max= 641.5 ms
+after burst   n=1656  p50=  34.2 ms  p95=  76.9 ms  max= 171.7 ms
+30 logins: burst lasted 0.7 s, login p50=495 ms, p95=675 ms
+
+== AFTER the fix (PASSWORD_HASH_CONCURRENCY = half the cores = 1 here)
+before burst  n= 661  p50=  42.3 ms  p95=  93.4 ms  max= 169.3 ms
+during burst  n= 108  p50=  90.3 ms  p95= 173.0 ms  max= 257.1 ms
+after burst   n=1238  p50=  58.5 ms  p95=  93.1 ms  max= 168.1 ms
+30 logins: burst lasted 2.0 s, login p50=1100 ms, p95=1914 ms
+
+before burst  n= 655  p50=  45.2 ms  p95=  85.1 ms  max= 160.3 ms
+during burst  n=  91  p50=  89.3 ms  p95= 274.4 ms  max= 319.5 ms
+after burst   n=1545  p50=  32.5 ms  p95=  84.4 ms  max= 149.3 ms
+30 logins: burst lasted 1.8 s, login p50=1236 ms, p95=1787 ms
+
+# Result: during the burst conflict checks keep flowing (~100 answered instead of ~10) and their p95 falls from
+# ~640 ms to 170–270 ms; the logins of the burst take ~1.1 s instead of ~0.5 s (they queue for a hashing slot).

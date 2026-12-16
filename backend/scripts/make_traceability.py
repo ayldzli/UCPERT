@@ -15,7 +15,6 @@ OUT = ROOT / "docs" / "d4_evidence" / "traceability_matrix.md"
 
 # (id, short text, user stories, test-case ids, test-name regexes, evidence when not an automated test, status)
 # status: "Pass" (automated tests), "Pass (evidence)" (checked by review/tool output), "Pass (frontend E2E)",
-#         "Partly (Chromium only)",
 #         "Process", "Out of scope (release 1)"
 REQS = [
     # --- Functional ---------------------------------------------------------------------------------
@@ -435,8 +434,8 @@ REQS = [
         "–",
         "TC-32",
         [],
-        "Playwright in Chromium only (desktop + Pixel 7 + iPhone 13 emulation); Firefox/Safari not yet run",
-        "Partly (Chromium only)",
+        "CI E2E in Chromium, Firefox and WebKit (Safari), desktop and phone – 93 runs (`frontend_e2e.log`)",
+        "Pass (frontend E2E)",
     ),
     (
         "NFR-COM-02",
@@ -453,8 +452,8 @@ REQS = [
         "–",
         "TC-32",
         [],
-        "Playwright chromium + mobile projects; other engines not yet run",
-        "Partly (Chromium only)",
+        "Playwright projects chromium, firefox, webkit, Pixel 7, iPhone 13 (Chromium + Safari) in CI",
+        "Pass (frontend E2E)",
     ),
 ]
 

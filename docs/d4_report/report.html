@@ -283,8 +283,11 @@ with Python 3.12 (uv), Uvicorn with 2 workers, PostgreSQL 19 and Locust all on t
 production, because the load generator takes CPU away from the server.</li>
 </ul>
 <table class=""><thead><tr><th>Concurrent users</th><th>Total throughput (req/s)</th><th>Conflicts p50 (ms)</th><th>Conflicts p95 – typical (ms)</th><th>Conflicts p95 – worst 10 s (ms)</th><th>Errors</th></tr></thead><tbody><tr><td>10</td><td>10.1</td><td>22</td><td>50</td><td>52</td><td>0 %</td></tr><tr><td>25</td><td>24.0</td><td>26</td><td>53</td><td>69</td><td>0 %</td></tr><tr><td>50</td><td>47.9</td><td>28</td><td>64</td><td>79</td><td>0 %</td></tr><tr><td>75</td><td>34.8</td><td>43</td><td>140</td><td>150</td><td>0 %</td></tr><tr><td>100</td><td>79.3</td><td>190</td><td>580</td><td>2100</td><td>0 %</td></tr></tbody></table>
-<p><b>Whole run, conflicts endpoint:</b> 4,321 requests, median 37 ms, p95 430 ms, p99 1,700 ms, max 30,168 ms, 0 failures.
-<b>All endpoints:</b> 7,443 requests, 41.2 req/s average, 0.00 % error rate (whole-run percentiles include the 100-user overload).</p>
+<p><b>Report summary (Locust, whole run):</b> conflicts endpoint – 4,321 requests, <b>average response time 266 ms</b>,
+median 37 ms, p95 430 ms, p99 1,700 ms, max 30,168 ms, <b>error rate 0.00 %</b> (0 failures). All endpoints – 7,443 requests,
+<b>average response time 269 ms</b>, 41.2 req/s, <b>error rate 0.00 %</b>. The averages are far above the medians because the
+whole run includes the 100-user overload and its ~30 s stall (BUG-27); the per-step table above shows the response times
+at each load level. Source: <code>docs/d4_evidence/locust_stats.csv</code>.</p>
 <p><span class="pass">Result: PASS up to 75 users</span> – at the 50-user target load the conflicts p95 is 79 ms and at 75 users
 150 ms, against a 200 ms target (steady-state windows; the first seconds after each ramp-up are excluded – that slow-down
 was BUG-10, fixed after this run: see its row in the defect report, 5.3).

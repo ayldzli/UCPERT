@@ -62,7 +62,8 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       ) : badLink ? (
         <div className="mt-6 flex flex-col gap-4">
           <Alert tone="red" title="This link does not work">
-            {errors.token ?? "The link is incomplete."} Reset links work once, for 30 minutes.
+            {errors.token ?? "The link is incomplete."} Reset links work only once and expire after
+            a while.
           </Alert>
           <Link
             href="/forgot-password"

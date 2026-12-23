@@ -29,6 +29,7 @@ describe("ElectivePanel", () => {
           fitting_section_ids: [10],
         },
       ],
+      categories: ["ai", "arts", "social", "software"],
     });
     const onAdd = vi.fn();
     const user = userEvent.setup();
@@ -43,6 +44,41 @@ describe("ElectivePanel", () => {
     await user.click(await screen.findByRole("button", { name: "Add elective CS 318 section 01" }));
     expect(onAdd).toHaveBeenCalledWith(10);
     expect(screen.getByText("1. AI")).toBeInTheDocument(); // category shown like the chips, not "ai"
+  });
+
+  it("builds the interest buttons from the curriculum's own categories", async () => {
+    // Arrange – a department curriculum whose electives are grouped differently from the sample data
+    vi.mocked(api.getElectives).mockResolvedValue({
+      available: true,
+      suggestions: [],
+      categories: ["Mesleki Seçmeli", "Sosyal Seçmeli"],
+    });
+    const user = userEvent.setup();
+    render(<ElectivePanel planId={1} busy={false} onAdd={vi.fn()} />);
+    // Act
+    await user.click(await screen.findByRole("button", { name: "Mesleki Seçmeli" }));
+    // Assert – those groups are the filters, and no fixed "AI" button appears
+    expect(screen.getByRole("button", { name: "Sosyal Seçmeli" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "AI" })).not.toBeInTheDocument();
+    expect(api.getElectives).toHaveBeenLastCalledWith({
+      planId: 1,
+      interests: ["Mesleki Seçmeli"],
+      limit: 5,
+    });
+  });
+
+  it("shows no interest buttons when the curriculum has no categories", async () => {
+    vi.mocked(api.getElectives).mockResolvedValue({
+      available: true,
+      suggestions: [],
+      categories: [],
+    });
+    render(<ElectivePanel planId={1} busy={false} onAdd={vi.fn()} />);
+    expect(
+      await screen.findByText("No electives currently fit your prerequisites and timetable."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Elective interests" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Elective interests")).not.toBeInTheDocument();
   });
 
   it("shows unavailable and empty states", async () => {

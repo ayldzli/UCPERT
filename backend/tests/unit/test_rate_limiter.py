@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.rate_limiter import RateLimiter, login_key
+from app.services.rate_limiter import RateLimiter, forget_login_failures, login_key, login_limiter
 
 pytestmark = pytest.mark.unit
 
@@ -84,3 +84,24 @@ def test_old_keys_are_forgotten(limiter, clock):
 def test_login_key_normalises_email_and_handles_missing_ip():
     assert login_key("10.0.0.1", "  Ece@STD.yildiz.edu.tr ") == "10.0.0.1|ece@std.yildiz.edu.tr"
     assert login_key(None, "a@b.co") == "unknown|a@b.co"
+
+
+def test_reset_where_forgets_only_matching_keys(limiter):
+    for _ in range(5):
+        limiter.hit("a|x")
+        limiter.hit("b|y")
+    limiter.reset_where(lambda key: key.endswith("|x"))
+    assert not limiter.is_blocked("a|x")
+    assert limiter.is_blocked("b|y")
+
+
+def test_forget_login_failures_clears_that_email_from_every_ip():
+    for ip in ("10.0.0.1", "10.0.0.2"):
+        for _ in range(login_limiter.max_attempts):
+            login_limiter.hit(login_key(ip, "Ece@Example.edu"))
+    for _ in range(login_limiter.max_attempts):
+        login_limiter.hit(login_key("10.0.0.1", "other@example.edu"))
+    forget_login_failures(" ECE@example.edu ")
+    assert not login_limiter.is_blocked(login_key("10.0.0.1", "ece@example.edu"))
+    assert not login_limiter.is_blocked(login_key("10.0.0.2", "ece@example.edu"))
+    assert login_limiter.is_blocked(login_key("10.0.0.1", "other@example.edu"))  # other accounts untouched

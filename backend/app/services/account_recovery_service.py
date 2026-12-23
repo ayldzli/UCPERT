@@ -24,7 +24,7 @@ from app.services import mailer, security
 from app.services.auth_service import COMMON_MESSAGE, TOO_SHORT, password_problem, token_digest
 from app.services.errors import ServiceUnavailable, TooManyRequests, ValidationFailed
 from app.services.mailer import MailError
-from app.services.rate_limiter import RateLimiter
+from app.services.rate_limiter import RateLimiter, forget_login_failures
 
 log = logging.getLogger("ucpert.recovery")
 
@@ -132,6 +132,7 @@ def confirm_reset(db: Session, token: str, new_password: str) -> None:
         verification.token_digest = None
     _commit(db, "The password could not be changed. Nothing was changed.")
     reset_limiter.reset(user.email)
+    forget_login_failures(user.email)
     log.info("Password reset done user=%s (all sessions ended)", user.id)
 
 

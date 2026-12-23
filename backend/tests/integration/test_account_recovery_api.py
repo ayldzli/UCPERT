@@ -50,6 +50,31 @@ def test_reset_email_link_sets_a_new_password_and_ends_every_session(api, client
     assert again.status_code == 400 and again.json()["details"][0]["field"] == "token"
 
 
+def test_reset_answer_says_how_long_the_link_works(client, student):
+    body = _request_reset(client).json()
+    assert body["expires_minutes"] == config.PASSWORD_RESET_MINUTES
+    # the same for an unknown address, so the answer still reveals nothing
+    assert _request_reset(client, "nobody@std.yildiz.edu.tr").json() == body
+
+
+def test_reset_clears_earlier_failed_logins(client, student):
+    for _ in range(config.LOGIN_RATE_LIMIT):
+        client.post("/auth/login", json={"email": EMAIL, "password": "wrong-guess-1"})
+    blocked = client.post("/auth/login", json={"email": EMAIL, "password": "Secret123!"})
+    assert blocked.status_code == 429  # locked out by the failed tries
+    mailer.SENT.clear()
+    _request_reset(client)
+    token = _link(mailer.SENT[0], "reset-password")
+    assert (
+        client.post(
+            "/auth/password-reset/confirm", json={"token": token, "new_password": "Fresh-Start-2027"}
+        ).status_code
+        == 200
+    )
+    # the owner proved they control the email: the new password works at once, without waiting for the lockout
+    assert client.post("/auth/login", json={"email": EMAIL, "password": "Fresh-Start-2027"}).status_code == 200
+
+
 def test_unknown_email_gets_the_same_answer_and_no_email(client, student):
     mailer.SENT.clear()
     known = _request_reset(client).json()

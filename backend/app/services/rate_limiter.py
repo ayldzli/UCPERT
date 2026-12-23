@@ -58,6 +58,12 @@ class RateLimiter:
         with self._lock:
             self._hits.pop(key, None)
 
+    def reset_where(self, matches: Callable[[str], bool]) -> None:
+        """Forget every key for which `matches(key)` is true."""
+        with self._lock:
+            for key in [k for k in self._hits if matches(k)]:
+                del self._hits[key]
+
     def clear(self) -> None:
         with self._lock:
             self._hits.clear()
@@ -70,3 +76,10 @@ def login_key(client_ip: str | None, email: str) -> str:
     # Per IP *and* email: stops password guessing on one account without locking out a whole
     # campus or lab that shares a single public IP address.
     return f"{client_ip or 'unknown'}|{(email or '').strip().lower()}"
+
+
+def forget_login_failures(email: str) -> None:
+    """After a password reset: the owner proved they control the email, so earlier failed logins (from any IP) no
+    longer block them."""
+    suffix = "|" + (email or "").strip().lower()
+    login_limiter.reset_where(lambda key: key.endswith(suffix))

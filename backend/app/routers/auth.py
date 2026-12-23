@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import Field
 from sqlalchemy.orm import Session
 
+from app import config
 from app.database import get_db
 from app.deps import bearer_token, current_user, get_auth_service
 from app.logging_config import account_ref
@@ -119,7 +120,8 @@ def request_password_reset(body: ResetRequestIn, background: BackgroundTasks, db
     deliver = recovery.request_reset(db, body.email)
     if deliver is not None:
         background.add_task(deliver)
-    return {"message": RESET_SENT}
+    # The link lifetime is the same for every address, so it reveals nothing about whether an account exists.
+    return {"message": RESET_SENT, "expires_minutes": config.PASSWORD_RESET_MINUTES}
 
 
 @router.post("/password-reset/confirm")

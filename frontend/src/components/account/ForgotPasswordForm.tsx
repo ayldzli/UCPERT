@@ -19,13 +19,16 @@ export default function ForgotPasswordForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState<number | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      setSent((await api.requestPasswordReset(email.trim())).message);
+      const answer = await api.requestPasswordReset(email.trim());
+      setMinutes(answer.expires_minutes ?? null);
+      setSent(answer.message);
     } catch (err) {
       setError(err);
     } finally {
@@ -42,7 +45,10 @@ export default function ForgotPasswordForm() {
           <Alert tone="green" title="Check your email">
             <span className="flex items-start gap-2">
               <MailCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              {sent} The link works once, for 30 minutes.
+              {sent}{" "}
+              {minutes
+                ? `The link works once, for ${minutes} minutes.`
+                : "The link works once and expires after a while."}
             </span>
           </Alert>
           <Link href="/login" className="text-primary text-sm underline underline-offset-2">

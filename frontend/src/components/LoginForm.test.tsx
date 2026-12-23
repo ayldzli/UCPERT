@@ -43,6 +43,23 @@ describe("LoginForm", () => {
     expect(push).toHaveBeenCalledWith("/planner");
   });
 
+  it("empties the form after a successful login, so a later visit does not show the last user", async () => {
+    // Arrange – Next.js keeps a visited page alive; after logout the same form is shown again
+    const user = userEvent.setup();
+    login.mockResolvedValue({ id: 1, role: "student" });
+    render(<LoginForm />);
+    // Act
+    await user.type(screen.getByLabelText("Email"), "ece@std.yildiz.edu.tr");
+    await user.type(screen.getByLabelText("Password"), "Secret123!");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    // Assert – no previous email or password, and the button is not stuck on "Logging in…"
+    expect(push).toHaveBeenCalledWith("/planner");
+    expect(screen.getByLabelText("Email")).toHaveValue("");
+    expect(screen.getByLabelText("Password")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Logging in…" })).not.toBeInTheDocument();
+  });
+
   it("sends an advisor to the advisor inbox", async () => {
     const user = userEvent.setup();
     login.mockResolvedValue({ id: 2, role: "advisor" });

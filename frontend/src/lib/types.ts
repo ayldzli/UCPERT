@@ -257,6 +257,8 @@ export interface ElectiveResponse {
   available: boolean;
   suggestions: ElectiveSuggestion[];
   message?: string;
+  /** The elective categories in this curriculum – the planner's interest filters. */
+  categories?: string[];
 }
 
 export interface ElectivesParams {

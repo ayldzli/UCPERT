@@ -14,6 +14,12 @@ def test_elective_suggestions_respect_prereqs_and_rank_by_interest(client, stude
     assert all(s["reasons"] for s in r.json()["suggestions"])
 
 
+def test_elective_answer_lists_the_curriculums_own_categories(client, student):
+    body = client.get("/recommendations/electives", headers=student).json()
+    # the planner builds its interest buttons from these, so they follow the uploaded curriculum
+    assert body["categories"] == ["ai", "arts", "social", "software"]
+
+
 def test_elective_suggestions_skip_courses_that_clash_with_plan(api, client, student):
     plan = api.new_plan(student)
     api.add(student, plan, api.section_id(student, "MATH221"))  # TUE/THU 10:00-11:00

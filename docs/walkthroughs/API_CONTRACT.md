@@ -96,8 +96,10 @@ Locally, emails are written as `.eml` files into `backend/outbox/` (`MAIL_BACKEN
 `MAIL_BACKEND=smtp` and `SMTP_*` in `backend/.env` to really send them.
 
 - **`POST /auth/password-reset/request`** `{ "email": "…" }` → **202** `{ "message": "If an account exists for this
-  email address, we sent a link to reset the password." }` – always the same answer (no hint whether the account
-  exists – also not by timing: the email is sent after the response). The link works once, for 30 minutes; a newer
+  email address, we sent a link to reset the password.", "expires_minutes": 30 }` – always the same answer (no hint
+  whether the account exists – also not by timing: the email is sent after the response). The link works once, for
+  `expires_minutes` (the backend's `PASSWORD_RESET_MINUTES`, default 30) – the frontend shows this number. A
+  successful reset also clears earlier failed logins for that email (any IP), so the owner is not locked out. A newer
   email replaces older links (only once it was really sent – a failed email leaves the earlier link working); at most
   3 emails per account per hour (more requests get the same answer, no email).
 - **`POST /auth/password-reset/confirm`** `{ "token": "…", "new_password": "…" }` → 200 `{ "message": "Password
@@ -334,16 +336,19 @@ None: `{ "section_id": 3, "alternatives": [], "message": "No other section of CS
 ## Recommendations
 
 ### `GET /recommendations/electives?plan_id=&interests=&limit=` → 200
-`interests`: comma-separated categories (`ai,software,social,arts`). `plan_id` optional – with it, only electives that fit the timetable are suggested. `limit` 1–20 (default 5).
+`interests`: comma-separated categories – any of the values in `categories` below. `plan_id` optional – with it, only electives that fit the timetable are suggested. `limit` 1–20 (default 5).
 ```json
 { "available": true,
   "suggestions": [
     { "code": "CS318", "title": "Logic Programming", "category": "ai", "credits": 3, "score": 6,
       "reasons": [ "Matches your interest in ai.", "Builds on a course you have completed.",
                    "Fits your current timetable." ],
-      "fitting_sections": [ "01" ], "fitting_section_ids": [ 10 ] } ] }
+      "fitting_sections": [ "01" ], "fitting_section_ids": [ 10 ] } ],
+  "categories": [ "ai", "arts", "social", "software" ] }
 ```
-- No electives in curriculum: `{ "available": false, "message": "No elective courses are defined in your curriculum.", "suggestions": [] }`
+- `categories`: every elective category in the student's curriculum, sorted – the planner builds its interest buttons
+  from it (so a department's own elective groups work too, not a fixed list).
+- No electives in curriculum: `{ "available": false, "message": "No elective courses are defined in your curriculum.", "suggestions": [], "categories": [] }`
 - `fitting_sections` holds section **codes** (for display); `fitting_section_ids` holds the matching section **ids**
   in the same order – post one to `POST /plans/{id}/sections` to add the elective.
 

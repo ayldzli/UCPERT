@@ -9,8 +9,6 @@ import * as api from "@/lib/api";
 import type { ElectiveResponse } from "@/lib/types";
 import { courseCode } from "@/lib/format";
 
-const INTERESTS = ["ai", "software", "social", "arts"] as const;
-
 /** "ai" → "AI", "social" → "Social". */
 function categoryLabel(category: string | null | undefined): string {
   if (!category) return "Elective";
@@ -29,6 +27,8 @@ export default function ElectivePanel({ planId, busy, refreshKey, onAdd }: Elect
   const [interests, setInterests] = useState<string[]>([]);
   const [result, setResult] = useState<ElectiveResponse | null>(null);
   const [error, setError] = useState<unknown>(null);
+  // Interest filters come from the curriculum itself (its elective categories), not from a fixed list
+  const categories = result?.categories ?? [];
 
   useEffect(() => {
     let cancelled = false;
@@ -59,19 +59,21 @@ export default function ElectivePanel({ planId, busy, refreshKey, onAdd }: Elect
   return (
     <Card className="flex flex-col gap-4 print:hidden">
       <h2 className="text-ink text-xl">Elective suggestions</h2>
-      <div className="flex flex-wrap gap-2" aria-label="Elective interests">
-        {INTERESTS.map((interest) => (
-          <button
-            key={interest}
-            type="button"
-            aria-pressed={interests.includes(interest)}
-            onClick={() => toggleInterest(interest)}
-            className="border-border bg-card text-ink aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary min-h-11 rounded-full border px-4 text-sm font-medium"
-          >
-            {categoryLabel(interest)}
-          </button>
-        ))}
-      </div>
+      {categories.length > 0 && (
+        <div className="flex flex-wrap gap-2" aria-label="Elective interests">
+          {categories.map((interest) => (
+            <button
+              key={interest}
+              type="button"
+              aria-pressed={interests.includes(interest)}
+              onClick={() => toggleInterest(interest)}
+              className="border-border bg-card text-ink aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary min-h-11 rounded-full border px-4 text-sm font-medium"
+            >
+              {categoryLabel(interest)}
+            </button>
+          ))}
+        </div>
+      )}
 
       <ErrorAlert error={error} />
       {!result && !error && <Spinner label="Finding electives…" />}

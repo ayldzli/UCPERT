@@ -176,8 +176,10 @@ export function fieldErrors(e: unknown): Record<string, string> {
 // ---- auth -----------------------------------------------------------------------------------
 
 /** Always answers the same message, whether or not the account exists. */
-export function requestPasswordReset(email: string): Promise<{ message: string }> {
-  return request<{ message: string }>("/auth/password-reset/request", {
+export function requestPasswordReset(
+  email: string,
+): Promise<{ message: string; expires_minutes?: number }> {
+  return request<{ message: string; expires_minutes?: number }>("/auth/password-reset/request", {
     method: "POST",
     json: { email },
     silentUnauthorized: true,

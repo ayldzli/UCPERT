@@ -22,6 +22,9 @@ def electives(
 ):
     _, courses = cat.search_courses(db, user.id, electives_only=True, limit=1000)
     plan = ps.plan_sections(ps.get_plan(db, plan_id, user)) if plan_id else []
+    # The interest filters the planner shows: the elective categories that exist in this curriculum (not a fixed list,
+    # so a department's own elective groups work too).
+    categories = sorted({c.category for c in courses if c.category}, key=str.lower)
     candidates = [
         er.ElectiveCandidate(
             code=c.code,
@@ -36,8 +39,8 @@ def electives(
     try:
         suggestions = er.recommend(candidates, ps.history_of(user), plan, (interests or "").split(","), limit)
     except er.InsufficientData as e:
-        return {"available": False, "message": str(e), "suggestions": []}
-    body = {"available": True, "suggestions": [s.to_dict() for s in suggestions]}
+        return {"available": False, "message": str(e), "suggestions": [], "categories": categories}
+    body = {"available": True, "suggestions": [s.to_dict() for s in suggestions], "categories": categories}
     if not suggestions:
         body["message"] = "No electives currently fit your prerequisites and timetable."
     return body

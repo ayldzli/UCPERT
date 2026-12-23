@@ -265,7 +265,7 @@ You prepare pure TypeScript logic, mock data and component designs, then move th
 
 ### Step 24 · `ElectivePanel` ⟶ uses `fitting_section_ids` (Backend Step 8)
 - **Depends:** Backend Step 8
-- **Do:** interest chips (ai, software, social, arts – multi-select) → `getElectives({ planId, interests })`;
+- **Do:** interest chips built from the `categories` the API returns (ai, software, social, arts for the sample data – multi-select) → `getElectives({ planId, interests })`;
   each suggestion: code, title, credits, category, reasons as bullet points, **Add** (uses the first id in
   `fitting_section_ids`; goes through the same add flow as Step 16). `available: false` → show `message`.
   Empty list → "No electives currently fit your prerequisites and timetable."

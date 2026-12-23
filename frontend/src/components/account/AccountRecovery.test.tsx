@@ -37,13 +37,15 @@ beforeEach(() => {
 
 describe("ForgotPasswordForm", () => {
   it("asks for a link and shows the same answer for every address", async () => {
-    vi.mocked(api.requestPasswordReset).mockResolvedValue({ message: SENT });
+    vi.mocked(api.requestPasswordReset).mockResolvedValue({ message: SENT, expires_minutes: 45 });
     const user = userEvent.setup();
     render(<ForgotPasswordForm />);
     await user.type(screen.getByLabelText("Email"), " ece@std.yildiz.edu.tr ");
     await user.click(screen.getByRole("button", { name: "Send reset link" }));
     expect(api.requestPasswordReset).toHaveBeenCalledWith("ece@std.yildiz.edu.tr");
     expect(await screen.findByText(/we sent a link to reset the password/)).toBeInTheDocument();
+    // the link lifetime comes from the backend's setting, not a fixed "30 minutes"
+    expect(screen.getByText(/The link works once, for 45 minutes\./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to log in" })).toHaveAttribute("href", "/login");
   });
 });

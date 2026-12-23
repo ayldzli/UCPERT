@@ -73,6 +73,13 @@ export default function RegisterForm() {
     // 201 → log the new user in and continue with the curriculum upload.
     try {
       const user = await login(body.email, password);
+      // Reset like LoginForm: Next.js keeps visited pages alive, so a later visit to /register must start empty.
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      setStudentNumber("");
+      setDepartment("");
+      setSubmitting(false);
       router.push(afterSignupPath(user.role));
     } catch {
       setLoginFailed(true);

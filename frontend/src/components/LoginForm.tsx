@@ -39,6 +39,11 @@ export default function LoginForm() {
     setError(null);
     try {
       const user = await login(email.trim(), password);
+      // Next.js keeps a visited page alive in the background: without this reset, coming back to /login after a
+      // logout showed the previous user's email and password and a button stuck on "Logging in…".
+      setEmail("");
+      setPassword("");
+      setSubmitting(false);
       router.push(homePath(user.role));
     } catch (err) {
       setError(err);

@@ -87,6 +87,10 @@ describe("RegisterForm", () => {
     });
     expect(login).toHaveBeenCalledWith("ece@std.yildiz.edu.tr", "Secret123!");
     expect(push).toHaveBeenCalledWith("/upload");
+    // The form is emptied, so a later visit to /register (Next.js keeps the page alive) starts clean
+    expect(screen.getByLabelText("Full name")).toHaveValue("");
+    expect(screen.getByLabelText("Email")).toHaveValue("");
+    expect(screen.getByLabelText("Password")).toHaveValue("");
   });
 
   it("sends the optional student number and department when filled", async () => {

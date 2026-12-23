@@ -35,6 +35,32 @@ test("register → upload curriculum → search the catalogue → log out", asyn
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("after logging out, the login form is empty and a second login works", async ({
+  page,
+  request,
+}) => {
+  // Next.js keeps the visited /login page alive; it used to come back with the last user's email and password
+  // and a button stuck on "Logging in…" (found in the final-demo rehearsal).
+  const first = await createStudent(request);
+  const second = await createStudent(request);
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill(first.email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/planner/);
+
+  await page.getByRole("button", { name: /E2E Tester/ }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Password")).toHaveValue("");
+
+  await page.getByLabel("Email", { exact: true }).fill(second.email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/planner/);
+});
+
 test("a wrong password shows the server's message", async ({ page, request }) => {
   const { email } = await createStudent(request);
   await page.goto("/login");
